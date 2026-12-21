@@ -1,0 +1,33 @@
+{
+  "cli": {
+    "version": ">= 28.1.1",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_DB_URL": "https://matchstickmindpuzzle-3ff05-default-rtdb.firebaseio.com"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_DB_URL": "https://matchstickmindpuzzle-3ff05-default-rtdb.firebaseio.com"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

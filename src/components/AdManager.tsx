@@ -1,0 +1,358 @@
+import React, { useEffect, useState, useMemo } from 'react';
+import { Modal, NativeModules, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useGame } from '../context/GameContext';
+import { ThemeColors } from '../theme';
+
+/**
+ * Google AdMob Test / Configured Unit IDs (synced from Admin Panel /app-config).
+ * When building a production EAS native binary, swap the renderers below with
+ * `react-native-google-mobile-ads` BannerAd / InterstitialAd / RewardedAd.
+ */
+export function useAdConfig() {
+  const { remoteConfig, isAdFree } = useGame();
+  const bannerUnitId =
+    Platform.OS === 'ios'
+      ? remoteConfig.admobIosBannerId || ''
+      : remoteConfig.admobAndroidBannerId || '';
+  const hasLiveBanner = Boolean(bannerUnitId);
+  const hasLiveRewarded = Boolean(remoteConfig.admobRewardedId);
+  const hasNativeAdSdk = Boolean(
+    (NativeModules as Record<string, unknown>)?.RNGoogleMobileAdsModule
+  );
+
+  return {
+    adsEnabled: isAdFree
+      ? false
+      : __DEV__
+        ? remoteConfig.adsEnabled
+        : Boolean(remoteConfig.adsEnabled && hasLiveBanner && hasNativeAdSdk),
+    bannerEnabled: isAdFree
+      ? false
+      : __DEV__
+        ? remoteConfig.adsEnabled && remoteConfig.bannerAdsEnabled
+        : Boolean(
+            remoteConfig.adsEnabled &&
+              remoteConfig.bannerAdsEnabled &&
+              hasLiveBanner &&
+              hasNativeAdSdk
+          ),
+    rewardedEnabled: __DEV__
+      ? Boolean(remoteConfig.adsEnabled && remoteConfig.rewardedAdsEnabled)
+      : Boolean(
+          remoteConfig.adsEnabled &&
+            remoteConfig.rewardedAdsEnabled &&
+            hasLiveRewarded &&
+            hasNativeAdSdk
+        ),
+    interstitialEveryN: Math.max(1, remoteConfig.interstitialEveryNStages || 3),
+    rewardedHints: Math.max(1, remoteConfig.rewardedAdHints || 1),
+    rewardedCoins: Math.max(5, remoteConfig.rewardedAdCoins || 25),
+    bannerUnitId,
+  };
+}
+
+/**
+ * 320x50 Bottom Banner Ad (hidden automatically when user has Ad-Free upgrade).
+ */
+export const AdBannerBar: React.FC = () => {
+  const { colors: _themeColors } = useGame();
+  const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
+  const { isAdFree } = useGame();
+  const { bannerEnabled, bannerUnitId } = useAdConfig();
+  if (isAdFree || !bannerEnabled) return null;
+
+  return (
+    <View style={styles.bannerWrap}>
+      <View style={styles.bannerBox}>
+        <View style={styles.adTag}>
+          <Text style={styles.adTagText}>AD</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.bannerTitle} numberOfLines={1}>
+            Sponsored Ad Banner (320×50)
+          </Text>
+          {bannerUnitId ? (
+            <Text style={styles.bannerSub} numberOfLines={1}>
+              Unit: {bannerUnitId}
+            </Text>
+          ) : null}
+        </View>
+        <Ionicons name="megaphone-outline" size={15} color={_themeColors.accentRed} />
+      </View>
+    </View>
+  );
+};
+
+interface InterstitialAdModalProps {
+  visible: boolean;
+  onClose: () => void;
+}
+
+/**
+ * Full-screen Interstitial Ad with 4-second skip countdown.
+ */
+export const InterstitialAdModal: React.FC<InterstitialAdModalProps> = ({
+  visible,
+  onClose,
+}) => {
+  if (!visible) return null;
+  return <InterstitialAdContent onClose={onClose} />;
+};
+
+const InterstitialAdContent: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { colors: _themeColors } = useGame();
+  const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
+  const [secondsLeft, setSecondsLeft] = useState(4);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.fullBackdrop}>
+        <View style={styles.interstitialCard}>
+          <View style={styles.adHeaderRow}>
+            <View style={styles.adTag}>
+              <Text style={styles.adTagText}>INTERSTITIAL AD</Text>
+            </View>
+            {secondsLeft > 0 ? (
+              <Text style={styles.countdownText}>Close in {secondsLeft}s</Text>
+            ) : (
+              <Pressable onPress={onClose} style={styles.closeAdBtn}>
+                <Ionicons name="close" size={18} color={_themeColors.white} />
+              </Pressable>
+            )}
+          </View>
+
+          <View style={styles.adBody}>
+            <Ionicons name="sparkles" size={44} color={_themeColors.hintYellow} />
+            <Text style={styles.adHeadline}>Sponsored Brain Boost</Text>
+            <Text style={styles.adDesc}>
+              Full-screen Interstitial Ad slot triggered between stages or on pause.
+            </Text>
+          </View>
+
+          <Pressable
+            disabled={secondsLeft > 0}
+            onPress={onClose}
+            style={[styles.adActionBtn, secondsLeft > 0 && { opacity: 0.5 }]}
+          >
+            <Text style={styles.adActionText}>
+              {secondsLeft > 0 ? `PLEASE WAIT (${secondsLeft}s)` : 'CONTINUE GAME'}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+interface RewardedAdModalProps {
+  visible: boolean;
+  onRewardEarned: () => void;
+  onCancel: () => void;
+}
+
+/**
+ * Voluntary Rewarded Video Ad (5s preview) that grants Hints + Coins upon completion.
+ */
+export const RewardedAdModal: React.FC<RewardedAdModalProps> = ({
+  visible,
+  onRewardEarned,
+  onCancel,
+}) => {
+  if (!visible) return null;
+  return <RewardedAdContent onRewardEarned={onRewardEarned} onCancel={onCancel} />;
+};
+
+const RewardedAdContent: React.FC<{
+  onRewardEarned: () => void;
+  onCancel: () => void;
+}> = ({ onRewardEarned, onCancel }) => {
+  const { colors: _themeColors } = useGame();
+  const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
+  const { rewardedHints, rewardedCoins } = useAdConfig();
+  const [secondsLeft, setSecondsLeft] = useState(5);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const completed = secondsLeft <= 0;
+
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onCancel}>
+      <View style={styles.fullBackdrop}>
+        <View style={styles.interstitialCard}>
+          <View style={styles.adHeaderRow}>
+            <View style={[styles.adTag, { backgroundColor: '#2E7D32' }]}>
+              <Text style={styles.adTagText}>REWARDED VIDEO</Text>
+            </View>
+            <Pressable onPress={onCancel} style={styles.skipSmallBtn}>
+              <Text style={styles.skipSmallText}>{completed ? 'Done' : 'Cancel'}</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.adBody}>
+            <Ionicons
+              name={completed ? 'gift' : 'play-circle'}
+              size={52}
+              color={completed ? _themeColors.accentRed : _themeColors.hintYellow}
+            />
+            <Text style={styles.adHeadline}>
+              {completed
+                ? `Reward Unlocked!`
+                : `Watching Ad... (${secondsLeft}s)`}
+            </Text>
+            <Text style={styles.adDesc}>
+              {completed
+                ? `Claim +${rewardedHints} Hint & +${rewardedCoins} Coins!`
+                : `Finish watching to earn +${rewardedHints} Hint & +${rewardedCoins} Coins.`}
+            </Text>
+          </View>
+
+          <Pressable
+            disabled={!completed}
+            onPress={onRewardEarned}
+            style={[
+              styles.adActionBtn,
+              { backgroundColor: completed ? _themeColors.hintYellow : _themeColors.ghostSlot },
+            ]}
+          >
+            <Text style={styles.adActionText}>
+              {completed ? 'CLAIM REWARD' : `WAIT ${secondsLeft}s...`}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
+  bannerWrap: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.background,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.unlockedBorder,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    zIndex: 20,
+  },
+  bannerBox: {
+    width: '100%',
+    maxWidth: 320,
+    height: 50,
+    borderRadius: 8,
+    backgroundColor: COLORS.unlockedTile,
+    borderWidth: 1,
+    borderColor: COLORS.unlockedBorder,
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  adTag: {
+    backgroundColor: COLORS.accentRed,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  adTagText: {
+    color: COLORS.white,
+    fontSize: 9,
+    fontWeight: '900',
+    letterSpacing: 0.6,
+  },
+  bannerTitle: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: COLORS.textPrimary,
+  },
+  bannerSub: {
+    fontSize: 9,
+    color: COLORS.textSecondary,
+  },
+  fullBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(26, 20, 16, 0.88)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 22,
+  },
+  interstitialCard: {
+    width: '100%',
+    maxWidth: 330,
+    backgroundColor: COLORS.background,
+    borderRadius: 18,
+    padding: 20,
+    borderWidth: 2,
+    borderColor: COLORS.hintYellow,
+  },
+  adHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  countdownText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: COLORS.textSecondary,
+  },
+  closeAdBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: COLORS.accentRed,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  skipSmallBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  skipSmallText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+  },
+  adBody: {
+    alignItems: 'center',
+    paddingVertical: 28,
+    gap: 8,
+  },
+  adHeadline: {
+    fontSize: 20,
+    fontWeight: '900',
+    color: COLORS.textPrimary,
+    textAlign: 'center',
+  },
+  adDesc: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    lineHeight: 19,
+  },
+  adActionBtn: {
+    backgroundColor: COLORS.hintYellow,
+    paddingVertical: 13,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  adActionText: {
+    fontSize: 13,
+    fontWeight: '900',
+    color: COLORS.textPrimary,
+    letterSpacing: 0.8,
+  },
+});

@@ -1,0 +1,32 @@
+updaing apk file 
+
+Whenever you make updates to the game, run these commands in D:\xampp\htdocs\Pojects\Matchstick-Puzzle:
+npx eas-cli@latest build --platform android --profile preview --non-interactive
+
+
+1. Build a New / Updated .apk File
+powershell
+npx tsc --noEmit
+npx expo lint
+npx eas-cli@latest build --platform android --profile preview
+
+When it finishes, EAS prints the .apk download link and QR code.
+
+2. Optional: Push JS / UI / Image Updates Without Rebuilding the .apk
+
+To save your free EAS build quota, you can configure EAS Update once:
+
+powershell
+npx eas-cli@latest update:configure --non-interactive
+
+Then build one new .apk (npx eas-cli@latest build --platform android --profile preview). After that, for any JavaScript/UI/asset update, just run:
+
+
+powershell  (Do This If U Don't Want to Install again)
+npx eas-cli@latest update --branch preview --message "Game update"
+
+Players with that .apk installed will receive the update automatically on next app launch.
+
+3. For Google Play Store (.aab Production Build)
+powershell
+npx eas-cli@latest build --platform android --profile production

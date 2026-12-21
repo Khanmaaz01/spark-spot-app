@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MatchStick Control — Studio Admin Panel</title>
+  <style>
+    :root {
+      --bg: #14100D;
+      --surface: #1C1612;
+      --card: #241D18;
+      --card-inner: #191410;
+      --border: #3A2E25;
+      --border-soft: #2E241D;
+      --text: #FAF6F0;
+      --muted: #C5B6A2;
+      --dim: #8C7D70;
+      --emerald: #F7C948;
+      --emerald-bg: rgba(217, 56, 41, 0.18);
+      --emerald-border: rgba(247, 201, 72, 0.45);
+      --blue: #D93829;
+      --amber: #D4A359;
+      --red: #D93829;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 256px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand-row { display: flex; align-items: center; gap: 11px; padding: 4px 6px 18px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #D93829; color: #F7C948;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 17px;
+      border: 1px solid rgba(247, 201, 72, 0.45);
+    }
+    .brand-name { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.15; }
+    .brand-sub { font-size: 9.5px; font-weight: 700; color: var(--dim); letter-spacing: 1.2px; margin-top: 2px; }
+    .ws-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 10px 8px; font-size: 10px; font-weight: 800;
+      color: var(--dim); letter-spacing: 1.2px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      text-align: left; background: transparent; color: var(--muted);
+      border: 1px solid transparent; padding: 10px 12px; border-radius: 10px;
+      font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-btn.active {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: #F7C948;
+      font-weight: 700;
+    }
+    .sidebar-footer { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    .plan-box {
+      background: rgba(247, 201, 72, 0.08);
+      border: 1px solid rgba(247, 201, 72, 0.28);
+      border-radius: 12px; padding: 13px;
+    }
+    .plan-eyebrow { font-size: 9.5px; font-weight: 800; color: #F7C948; letter-spacing: 1px; }
+    .plan-val { font-size: 20px; font-weight: 800; color: var(--text); margin: 4px 0; }
+    .plan-val span { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .plan-desc { font-size: 11px; color: var(--dim); line-height: 1.4; }
+    .ws-user-box {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .ws-avatar {
+      width: 30px; height: 30px; border-radius: 15px;
+      background: var(--emerald-bg); border: 1px solid var(--emerald-border);
+      color: #F7C948; font-weight: 800; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Main Shell */
+    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 58px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 26px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .breadcrumb { font-size: 13px; color: var(--dim); font-weight: 600; }
+    .breadcrumb b { color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .live-pill {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12px; color: var(--muted); font-weight: 600;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
+    .chip-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip-btn:hover { border-color: #334155; }
+
+    .main { flex: 1; padding: 26px 28px 34px; overflow-y: auto; max-width: 1220px; width: 100%; }
+    .eyebrow { font-size: 10.5px; font-weight: 800; color: var(--dim); letter-spacing: 1.4px; text-transform: uppercase; }
+    .page-title { margin: 4px 0 4px; font-size: 24px; font-weight: 800; color: var(--text); }
+    .page-sub { margin: 0 0 22px; font-size: 13px; color: var(--muted); }
+
+    /* Cards & Controls */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .panel-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .panel-title { font-size: 15px; font-weight: 800; color: var(--text); margin: 0; }
+    .panel-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .owner-tag {
+      font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.9px;
+      border: 1px solid var(--border); background: var(--card-inner);
+      padding: 5px 10px; border-radius: 8px;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .stat-lbl { font-size: 10px; font-weight: 800; color: var(--dim); letter-spacing: 1px; }
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--text); margin-top: 6px; }
+    .stat-sub { font-size: 11px; color: var(--emerald); margin-top: 4px; font-weight: 600; }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    input, select, textarea {
+      padding: 10px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card-inner);
+      color: var(--text); font-size: 13px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--emerald); }
+
+    button.btn {
+      padding: 9px 15px; border-radius: 9px; border: 1px solid var(--border);
+      background: #162231; color: var(--text); font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    button.btn:hover { background: #1E2D40; }
+    button.btn-primary { background: #D93829; border-color: #E85A4D; color: #fff; }
+    button.btn-primary:hover { background: #B82B1E; }
+    button.btn-emerald { background: #F7C948; border-color: #E0B232; color: #2C241E; }
+    button.btn-emerald:hover { background: #E0B232; }
+    button.btn-danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.35); color: #FCA5A5; }
+    button.btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 7px; }
+
+    details.acc {
+      border: 1px solid var(--border); background: var(--card-inner);
+      border-radius: 10px; padding: 11px 14px; margin-top: 10px;
+    }
+    details.acc summary {
+      cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--text);
+      list-style: none; display: flex; align-items: center; gap: 8px;
+    }
+    details.acc[open] summary { margin-bottom: 12px; color: #F7C948; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border-soft);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .toggle-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border-soft); font-size: 12.5px; }
+    th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--dim); background: var(--card-inner); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; }
+    .badge-ok { background: rgba(16,185,129,0.16); color: #34D399; }
+    .badge-warn { background: rgba(245,158,11,0.16); color: #FBBF24; }
+    .badge-ban { background: rgba(239,68,68,0.16); color: #F87171; }
+
+    .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 11px; }
+    .bar-lbl { width: 125px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .bar-track { flex: 1; height: 10px; background: var(--card-inner); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--emerald); border-radius: 999px; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .grow { flex: 1; min-width: 220px; }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 24px; z-index: 99;
+      background: #D93829; color: #fff; padding: 11px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; display: none;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+    }
+
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .login-card {
+      width: 100%; max-width: 400px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+    }
+    .login-err {
+      background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.35);
+      color: #FCA5A5; padding: 10px 12px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; margin-bottom: 12px; display: none;
+    }
+    .footer-bar {
+      margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border-soft);
+      display: flex; justify-content: space-between; font-size: 11px; color: var(--dim);
+      flex-wrap: wrap; gap: 8px;
+    }
+    @media (max-width: 860px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    @media print { .sidebar, .topbar, .no-print { display: none !important; } body { background: #fff; color: #000; } }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- Admin Sign-In Gate -->
+  <div id="loginGate" class="login-wrap">
+    <div class="login-card">
+      <div class="eyebrow" style="color:#F7C948;">MATCHSTICK MIND PUZZLE</div>
+      <h1 style="margin:6px 0 4px;font-size:22px;">Control Panel Login</h1>
+      <p style="margin:0 0 18px;font-size:12.5px;color:var(--muted);">
+        Sign in with your administrator credentials to manage ads, players, rewards, and earnings.
+      </p>
+      <div id="loginErr" class="login-err"></div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>ADMIN EMAIL</label>
+        <input id="loginEmail" type="email" placeholder="matchstickmindpuzzle@gmail.com" />
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>PASSWORD</label>
+        <input id="loginPassword" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter') doAdminLogin()" />
+      </div>
+      <button class="btn btn-emerald" style="width:100%;padding:12px;" onclick="doAdminLogin()">
+        SIGN IN TO CONTROL PANEL
+      </button>
+    </div>
+  </div>
+
+  <!-- Dark-Mode Control Panel -->
+  <div id="adminLayout" class="layout" style="display:none;">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-row">
+          <div class="brand-icon">↗</div>
+          <div>
+            <div class="brand-name">MatchStick</div>
+            <div class="brand-sub">MIND PUZZLE STUDIO</div>
+          </div>
+        </div>
+
+        <div class="ws-head"><span>WORKSPACE</span><span>01</span></div>
+        <div class="nav-list">
+          <button class="nav-btn active" id="nav-overview" onclick="showTab('overview', 'Overview', this)">Overview</button>
+          <button class="nav-btn" id="nav-players" onclick="showTab('players', 'Players', this)">Players</button>
+          <button class="nav-btn" id="nav-rewards" onclick="showTab('rewards', 'Star & Hint Manager', this)">Star &amp; Hint Manager</button>
+          <button class="nav-btn" id="nav-shop" onclick="showTab('shop', 'Shop & Equipped CRUD', this)">Shop &amp; Equipped CRUD</button>
+          <button class="nav-btn" id="nav-ads" onclick="showTab('ads', 'Ads & Monetization', this)">Ads &amp; Monetization</button>
+          <button class="nav-btn" id="nav-earnings" onclick="showTab('earnings', 'Earnings & Metrics', this)">Earnings &amp; Metrics</button>
+          <button class="nav-btn" id="nav-messages" onclick="showTab('messages', 'Messages & Announcements', this)">Messages &amp; Announcements</button>
+          <button class="nav-btn" id="nav-settings" onclick="showTab('settings', 'Advanced Settings', this)">▸ Advanced Settings</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="plan-box">
+          <div class="plan-eyebrow">STUDIO REVENUE TARGET</div>
+          <div class="plan-val" id="sbTargetVal">₹0 <span>/ month target</span></div>
+          <div class="plan-desc" id="sbRevenueDesc">Local owner control panel. Configure eCPM &amp; ad rules anytime.</div>
+        </div>
+        <div class="ws-user-box">
+          <div class="ws-avatar">M</div>
+          <div>
+            <div style="font-size:12.5px;font-weight:700;">Studio workspace</div>
+            <div style="font-size:10.5px;color:var(--dim);">Owner workspace</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace / <b id="crumbTitle">Overview</b></div>
+        <div class="topbar-right no-print">
+          <div class="live-pill"><span class="live-dot"></span> Local owner session</div>
+          <button class="chip-btn" onclick="loadAll()">Refresh</button>
+          <button class="chip-btn" onclick="exportCsv()">Export CSV</button>
+          <button class="chip-btn" onclick="doAdminLogout()">Log out</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="eyebrow">MATCHSTICK MIND PUZZLE • 6-IN-1</div>
+        <h1 class="page-title" id="pageTitle">Overview</h1>
+        <p class="page-sub" id="pageSub">Reviewed operations. Clear sources. Real-time local &amp; cloud control.</p>
+
+        <!-- 1. OVERVIEW -->
+        <section id="tab-overview" class="section active">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-lbl">TOTAL PLAYERS</div><div class="stat-val" id="stUsers">0</div><div class="stat-sub" id="stVerifiedSub">0 verified</div></div>
+            <div class="stat-card"><div class="stat-lbl">TOTAL PLAYTIME</div><div class="stat-val" id="stPlaytime">0m</div><div class="stat-sub" id="stSessionsSub">0 sessions</div></div>
+            <div class="stat-card"><div class="stat-lbl">STAGES CLEARED</div><div class="stat-val" id="stCleared">0</div><div class="stat-sub">Across 8 modes</div></div>
+            <div class="stat-card"><div class="stat-lbl">EST. AD EARNINGS</div><div class="stat-val" id="stEarnings">$0.00</div><div class="stat-sub" id="stEcpmSub">eCPM $3.50</div></div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3 class="panel-title">8-Mode Player Activity</h3><div class="panel-sub">Average unlocked level across registered players</div></div>
+                <span class="owner-tag">LIVE METRICS</span>
+              </div>
+              <div id="modeChart"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3 class="panel-title">Recent Audit History</h3><div class="panel-sub">Protected owner operations log</div></div>
+                <span class="owner-tag">AUDIT LOG</span>
+              </div>
+              <div id="overviewAuditList" style="font-size:12px;color:var(--muted);">No admin actions recorded yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PLAYERS -->
+        <section id="tab-players" class="section">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3 class="panel-title">Player Directory &amp; Moderation</h3><div class="panel-sub">View activity, verify accounts, suspend/unsuspend, or remove players</div></div>
+              <span class="owner-tag">OWNER OPERATIONS</span>
+            </div>
+            <div class="toolbar">
+              <input id="searchInput" class="grow" placeholder="Search player by name, email, or phone..." oninput="renderUsers()" />
+              <select id="filterVerify" onchange="renderUsers()">
+                <option value="all">All Statuses</option>
+                <option value="verified">Verified Only</option>
+                <option value="unverified">Unverified Only</option>
+                <option value="suspended">Suspended Only</option>
+              </select>
+            </div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>Player</th><th>Status</th><th>Stars</th><th>Hints</th><th>Cleared</th><th>Playtime</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="usersTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. STAR & HINT MANAGER -->
+        <section id="tab-rewards" class="section">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3 class="panel-title">Star &amp; Hint Reward Manager</h3><div class="panel-sub">Owner-authorized adjustments • exact email • protected audit history</div></div>
+              <span class="owner-tag">OWNER OPERATIONS</span>
+            </div>
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="field">
+                <label>PLAYER EMAIL</label>
+                <input id="rwEmail" list="playerEmailsList" placeholder="Select or type player email" />
+                <datalist id="playerEmailsList"></datalist>
+              </div>
+              <div class="field">
+                <label>STARS DELTA (+ / -)</label>
+                <input id="rwCoins" type="number" value="100" />
+              </div>
+              <div class="field">
+                <label>HINTS DELTA (+ / -)</label>
+                <input id="rwHints" type="number" value="3" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="applyRewardGrant()">Apply Star &amp; Hint Adjustment</button>
+              <button class="btn" onclick="quickSetReward(250, 5)">Preset: +250 Stars, +5 Hints</button>
+              <button class="btn" onclick="quickSetReward(-100, 0)">Preset: -100 Stars</button>
+            </div>
+
+            <details class="acc">
+              <summary>▸ Advanced · Protected Audit History</summary>
+              <div id="rewardsAuditList" style="font-size:12px;color:var(--muted);"></div>
+            </details>
+          </div>
+        </section>
+
+        <!-- 3B. SHOP & EQUIPPED CRUD -->
+        <section id="tab-shop" class="section">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-lbl">TOTAL SALE ITEMS</div><div class="stat-val" id="shopTotalItems">0</div><div class="stat-sub">Avatars, Themes, Skins &amp; Hints</div></div>
+            <div class="stat-card"><div class="stat-lbl">ACTIVE ITEMS</div><div class="stat-val" id="shopActiveItems">0</div><div class="stat-sub">Visible in Shop</div></div>
+            <div class="stat-card"><div class="stat-lbl">TOTAL SOLD</div><div class="stat-val" id="shopTotalSold">0</div><div class="stat-sub">Purchases tracked</div></div>
+            <div class="stat-card"><div class="stat-lbl">TOTAL EQUIPPED</div><div class="stat-val" id="shopTotalEquipped">0</div><div class="stat-sub">Currently equipped</div></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3 class="panel-title">Create / Edit Sale Item</h3><div class="panel-sub">Add new items, update Star prices, or adjust sold &amp; equipped counts</div></div>
+              <span class="owner-tag">CRUD</span>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>ITEM ID (UNIQUE)</label><input id="shopId" placeholder="e.g. avatar_shield or sort_crystal_tube" /></div>
+              <div class="field">
+                <label>CATEGORY</label>
+                <select id="shopCategory">
+                  <option value="avatars">Avatars</option>
+                  <option value="themes">Themes</option>
+                  <option value="hints">Hints</option>
+                  <option value="matchstick">Matchstick</option>
+                  <option value="math">Color Sort</option>
+                  <option value="riddle">Riddle Quest</option>
+                  <option value="block">Block 8×8</option>
+                  <option value="memory">Memory Match</option>
+                  <option value="word">Word Scramble</option>
+                  <option value="crush">Color Flow</option>
+                  <option value="jigsaw">Jigsaw Fit</option>
+                </select>
+              </div>
+              <div class="field"><label>TITLE</label><input id="shopTitle" placeholder="Display title" /></div>
+              <div class="field"><label>DESCRIPTION</label><input id="shopDesc" placeholder="Short item description" /></div>
+              <div class="field"><label>STAR COST (★)</label><input id="shopStarCost" type="number" min="0" value="2500" /></div>
+              <div class="field"><label>SOLD COUNT</label><input id="shopSoldCount" type="number" min="0" value="0" /></div>
+              <div class="field"><label>EQUIPPED COUNT</label><input id="shopEquippedCount" type="number" min="0" value="0" /></div>
+              <div class="field"><label>ICON / COLOR</label><input id="shopBg" placeholder="#D93829" value="#D93829" /></div>
+            </div>
+            <div class="toggle-row" style="margin-top:8px;">
+              <div><div class="toggle-title">Enabled in Shop</div><div class="toggle-sub">Show this item for sale in the mobile app</div></div>
+              <input type="checkbox" id="shopEnabled" checked style="width:20px;height:20px;" />
+            </div>
+            <div style="display:flex;gap:10px;margin-top:12px;">
+              <button class="btn btn-emerald" onclick="saveShopItem()">Save Item</button>
+              <button class="btn" onclick="resetShopForm()">Clear Form</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3 class="panel-title">All Sale Items &amp; Equipped Stats</h3><div class="panel-sub">Live catalog synced to the app</div></div>
+              <span class="owner-tag">INVENTORY</span>
+            </div>
+            <div class="toolbar">
+              <input id="shopSearch" class="grow" placeholder="Search by ID or title..." oninput="renderShopItems()" />
+              <select id="shopFilterCat" onchange="renderShopItems()">
+                <option value="all">All Categories</option>
+                <option value="avatars">Avatars</option>
+                <option value="themes">Themes</option>
+                <option value="hints">Hints</option>
+                <option value="matchstick">Matchstick</option>
+                <option value="math">Color Sort</option>
+                <option value="riddle">Riddle Quest</option>
+                <option value="block">Block 8×8</option>
+                <option value="memory">Memory Match</option>
+                <option value="word">Word Scramble</option>
+                <option value="crush">Color Flow</option>
+                <option value="jigsaw">Jigsaw Fit</option>
+              </select>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Star Cost</th>
+                  <th>Sold</th>
+                  <th>Equipped</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="shopBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. ADS & MONETIZATION -->
+        <section id="tab-ads" class="section">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3 class="panel-title">Ad Placements &amp; Frequency Rules</h3><div class="panel-sub">Control AdMob banners, interstitial frequency, and rewarded video payouts</div></div>
+              <span class="owner-tag">MONETIZATION</span>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-title">Master Ads Switch</div><div class="toggle-sub">Enable or disable banner &amp; interstitial ads globally (Ad-Free users remain ad-free)</div></div>
+              <input type="checkbox" id="cfgAdsEnabled" style="width:20px;height:20px;" />
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-title">320×50 Bottom Banner Ads</div><div class="toggle-sub">Show compact banner ad on Home and inside all 8 puzzle screens</div></div>
+              <input type="checkbox" id="cfgBannerAds" style="width:20px;height:20px;" />
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-title">Rewarded Video Ads</div><div class="toggle-sub">Allow Watch Ad for 2× Stars, +1 Heart / Try / Moves, or +15s Time</div></div>
+              <input type="checkbox" id="cfgRewardedAds" style="width:20px;height:20px;" />
+            </div>
+
+            <div class="form-grid" style="margin-top:14px;">
+              <div class="field"><label>INTERSTITIAL EVERY N STAGES</label><input id="cfgInterstitialN" type="number" min="1" /></div>
+              <div class="field"><label>REWARDED AD HINTS</label><input id="cfgRewardedHints" type="number" min="1" /></div>
+              <div class="field"><label>REWARDED AD STARS</label><input id="cfgRewardedCoins" type="number" min="5" /></div>
+            </div>
+
+            <div class="toggle-row" style="margin-top:14px;">
+              <div><div class="toggle-title">Block 8×8 Hold Box</div><div class="toggle-sub">Allow players to store/swap a shape in HOLD (limited uses + Watch Ad for more)</div></div>
+              <input type="checkbox" id="cfgBlockHoldEnabled" style="width:20px;height:20px;" />
+            </div>
+
+            <div class="form-grid" style="margin-top:10px;">
+              <div class="field"><label>BLOCK FREE HOLDS / STAGE</label><input id="cfgBlockFreeHolds" type="number" min="0" /></div>
+              <div class="field"><label>AD REWARD +HOLDS</label><input id="cfgBlockAdHoldBonus" type="number" min="1" /></div>
+            </div>
+
+            <details class="acc">
+              <summary>▸ Advanced · AdMob Unit IDs (Android &amp; iOS)</summary>
+              <div class="form-grid">
+                <div class="field"><label>ANDROID BANNER UNIT ID</label><input id="cfgAndroidBanner" placeholder="ca-app-pub-xxx/yyy" /></div>
+                <div class="field"><label>IOS BANNER UNIT ID</label><input id="cfgIosBanner" placeholder="ca-app-pub-xxx/yyy" /></div>
+                <div class="field"><label>INTERSTITIAL UNIT ID</label><input id="cfgInterstitialId" placeholder="ca-app-pub-xxx/yyy" /></div>
+                <div class="field"><label>REWARDED VIDEO UNIT ID</label><input id="cfgRewardedId" placeholder="ca-app-pub-xxx/yyy" /></div>
+              </div>
+            </details>
+
+            <div style="margin-top:16px;">
+              <button class="btn btn-emerald" onclick="saveConfig()">Save Ad Configuration</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. EARNINGS & METRICS -->
+        <section id="tab-earnings" class="section">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-lbl">EST. AD REVENUE (USD)</div><div class="stat-val" id="earnAdUsd">$0.00</div><div class="stat-sub">From sessions &amp; clears</div></div>
+            <div class="stat-card"><div class="stat-lbl">EST. AD REVENUE (INR)</div><div class="stat-val" id="earnAdInr">₹0</div><div class="stat-sub">Approx. ₹84 / USD</div></div>
+            <div class="stat-card"><div class="stat-lbl">TOTAL STARS HELD</div><div class="stat-val" id="earnStars">0</div><div class="stat-sub">In-game economy</div></div>
+            <div class="stat-card"><div class="stat-lbl">AVG STAGES / PLAYER</div><div class="stat-val" id="earnAvgStages">0</div><div class="stat-sub">Engagement metric</div></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3 class="panel-title">Earnings Estimator &amp; Studio Target</h3><div class="panel-sub">Adjust eCPM &amp; monthly revenue target for your studio workspace</div></div>
+              <span class="owner-tag">FINANCE</span>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>ESTIMATED eCPM (USD)</label><input id="cfgEcpm" type="number" step="0.1" /></div>
+              <div class="field"><label>MONTHLY TARGET (INR ₹)</label><input id="cfgMonthlyTarget" type="number" step="500" /></div>
+            </div>
+            <div style="margin-top:14px;">
+              <button class="btn btn-primary" onclick="saveConfig()">Update Earnings Parameters</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. MESSAGES & ANNOUNCEMENTS -->
+        <section id="tab-messages" class="section">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3 class="panel-title">In-App Announcements &amp; Maintenance</h3><div class="panel-sub">Broadcast a live banner on HomeScreen across all player devices</div></div>
+              <span class="owner-tag">MESSAGING</span>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-title">Maintenance Mode</div><div class="toggle-sub">Flag maintenance state in remote app config</div></div>
+              <input type="checkbox" id="cfgMaintenance" style="width:20px;height:20px;" />
+            </div>
+            <div class="field" style="margin-top:12px;">
+              <label>HOME BANNER ANNOUNCEMENT TEXT (LEAVE EMPTY TO HIDE)</label>
+              <input id="cfgAnnouncement" placeholder="e.g. New Riddle Quest & 9 Themes now live!" />
+            </div>
+            <div style="margin-top:14px;">
+              <button class="btn btn-emerald" onclick="saveConfig()">Publish Announcement</button>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-head">
+              <div><h3 class="panel-title">Daily Reminder Notification (Firebase)</h3><div class="panel-sub">Controls the daily reminder message &amp; time synced to all players</div></div>
+              <span class="owner-tag" id="notifDeviceBadge">0 DEVICES</span>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-title">Enable Daily Reminders</div><div class="toggle-sub">Automatically remind players to claim gifts &amp; play</div></div>
+              <input type="checkbox" id="notifEnabled" style="width:20px;height:20px;" checked />
+            </div>
+            <div class="field" style="margin-top:12px;">
+              <label>DAILY REMINDER TITLE</label>
+              <input id="notifTitle" placeholder="🔥 MatchStick Mind Puzzle" />
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label>DAILY REMINDER MESSAGE</label>
+              <input id="notifBody" placeholder="Your Daily Free Gift &amp; 10 Brain Games are waiting!" />
+            </div>
+            <div style="display:flex;gap:12px;margin-top:10px;">
+              <div class="field" style="flex:1;">
+                <label>HOUR (0–23)</label>
+                <input id="notifHour" type="number" min="0" max="23" value="19" />
+              </div>
+              <div class="field" style="flex:1;">
+                <label>MINUTE (0–59)</label>
+                <input id="notifMinute" type="number" min="0" max="59" value="0" />
+              </div>
+            </div>
+            <div style="margin-top:14px;">
+              <button class="btn btn-primary" onclick="saveNotificationConfig()">Save Daily Reminder</button>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-head">
+              <div><h3 class="panel-title">Send Instant Push Notification</h3><div class="panel-sub">Send a live push notification right now to all registered mobile devices</div></div>
+              <span class="owner-tag">PUSH NOW</span>
+            </div>
+            <div class="field">
+              <label>PUSH NOTIFICATION TITLE</label>
+              <input id="pushNowTitle" placeholder="e.g. 🎁 Bonus Stars Event Live!" />
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label>PUSH NOTIFICATION MESSAGE</label>
+              <input id="pushNowBody" placeholder="e.g. Open MatchStick Mind Puzzle now and beat Stage 10!" />
+            </div>
+            <div style="margin-top:14px;">
+              <button class="btn btn-emerald" onclick="sendPushNotification()">Send Push Notification Now</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ADVANCED SETTINGS -->
+        <section id="tab-settings" class="section">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3 class="panel-title">App Version &amp; Update Check</h3><div class="panel-sub">Controls the in-app "Check for Updates" response on the About screen</div></div>
+              <span class="owner-tag">RELEASE CONTROL</span>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>LATEST VERSION (SEMVER)</label><input id="cfgLatestVer" placeholder="1.0.0" /></div>
+              <div class="field"><label>ANDROID VERSION</label><input id="cfgAndroidVer" placeholder="1.0.0" /></div>
+              <div class="field"><label>IOS VERSION</label><input id="cfgIosVer" placeholder="1.0.0" /></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+              <button class="btn btn-emerald" onclick="saveConfig()">Save Release Versions</button>
+              <button class="btn" onclick="exportCsv()">Export Players CSV</button>
+              <button class="btn" onclick="window.print()">Print Report</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="footer-bar">
+          <span>MATCHSTICK STUDIO / MatchStick Control</span>
+          <span>Localhost &amp; Cloud Sync • v1.0.0</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3001' : '';
+    let allUsers = [];
+    let allShopItems = [];
+    let currentCfg = {};
+    let adminToken = localStorage.getItem('mm_admin_token') || '';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    async function adminFetch(url, opts = {}) {
+      const headers = Object.assign({}, opts.headers || {}, { 'x-admin-token': adminToken });
+      const res = await fetch(API_BASE + url, { ...opts, headers });
+      if (res.status === 401) {
+        doAdminLogout();
+        throw new Error('Unauthorized');
+      }
+      return res;
+    }
+
+    async function doAdminLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('loginErr');
+      errBox.style.display = 'none';
+      try {
+        const res = await fetch(API_BASE + '/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!data.ok || !data.token) {
+          errBox.textContent = data.error || 'Invalid credentials.';
+          errBox.style.display = 'block';
+          return;
+        }
+        adminToken = data.token;
+        localStorage.setItem('mm_admin_token', adminToken);
+        document.getElementById('loginGate').style.display = 'none';
+        document.getElementById('adminLayout').style.display = 'flex';
+        loadAll();
+      } catch {
+        errBox.textContent = 'Could not reach server.';
+        errBox.style.display = 'block';
+      }
+    }
+
+    function doAdminLogout() {
+      adminToken = '';
+      localStorage.removeItem('mm_admin_token');
+      document.getElementById('adminLayout').style.display = 'none';
+      document.getElementById('loginGate').style.display = 'flex';
+    }
+
+    function showTab(tab, title, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('crumbTitle').textContent = title;
+    }
+
+    async function loadAll() {
+      if (!adminToken) return;
+      loadNotificationAdmin();
+      const [uRes, cRes, aRes, sRes] = await Promise.all([
+        adminFetch('/admin/users'),
+        fetch(API_BASE + '/app-config'),
+        adminFetch('/admin/audit'),
+        adminFetch('/admin/shop-items')
+      ]);
+      const uData = await uRes.json();
+      const cData = await cRes.json();
+      const aData = await aRes.json();
+      const sData = await sRes.json();
+      allUsers = uData.users || [];
+      allShopItems = sData.items || [];
+      currentCfg = cData.config || {};
+      const logs = aData.logs || [];
+      renderStats();
+      renderUsers();
+      renderConfig();
+      renderAudit(logs);
+      renderShopItems();
+    }
+
+    function renderStats() {
+      const count = allUsers.length;
+      const totalSec = allUsers.reduce((s, u) => s + (u.totalPlaySeconds || 0), 0);
+      const totalCleared = allUsers.reduce((s, u) => s + (u.completedCount || 0), 0);
+      const totalCoins = allUsers.reduce((s, u) => s + (u.coins || 0), 0);
+      const totalSessions = allUsers.reduce((s, u) => s + (u.sessionsCount || 1), 0);
+      const verified = allUsers.filter(u => u.emailVerified).length;
+
+      const ecpm = Number(currentCfg.estimatedEcpmUsd ?? 3.5);
+      const estImpressions = totalCleared * 1.4 + totalSessions * 2;
+      const estUsd = (estImpressions / 1000) * ecpm;
+      const estInr = Math.round(estUsd * 84);
+
+      document.getElementById('stUsers').textContent = count;
+      document.getElementById('stVerifiedSub').textContent = verified + ' verified';
+      document.getElementById('stPlaytime').textContent = Math.round(totalSec / 60) + 'm';
+      document.getElementById('stSessionsSub').textContent = totalSessions + ' sessions';
+      document.getElementById('stCleared').textContent = totalCleared;
+      document.getElementById('stEarnings').textContent = '$' + estUsd.toFixed(2);
+      document.getElementById('stEcpmSub').textContent = 'eCPM $' + ecpm.toFixed(2);
+
+      document.getElementById('earnAdUsd').textContent = '$' + estUsd.toFixed(2);
+      document.getElementById('earnAdInr').textContent = '₹' + estInr.toLocaleString();
+      document.getElementById('earnStars').textContent = totalCoins.toLocaleString();
+      document.getElementById('earnAvgStages').textContent = count ? (totalCleared / count).toFixed(1) : '0';
+
+      const targetInr = Number(currentCfg.monthlyTargetInr || 0);
+      document.getElementById('sbTargetVal').innerHTML = '₹' + targetInr.toLocaleString() + ' <span>/ month target</span>';
+
+      const modes = [
+        ['Matchstick', 'matchstick'],
+        ['Color Sort', 'math'],
+        ['Riddle Quest', 'riddle'],
+        ['Block 8×8', 'block'],
+        ['Memory Match', 'memory'],
+        ['Word Scramble', 'word'],
+        ['Match-3 Crush', 'crush'],
+        ['Jigsaw Fit', 'jigsaw'],
+      ];
+      document.getElementById('modeChart').innerHTML = modes.map(([label, key]) => {
+        const avg = count ? allUsers.reduce((s, u) => s + ((u.modeLevels && u.modeLevels[key]) || 1), 0) / count : 0;
+        const pct = Math.min(100, Math.round(avg * 2));
+        return '<div class="bar-row"><div class="bar-lbl">' + label + '</div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div><div style="width:42px;text-align:right;font-size:11.5px;font-weight:700;color:var(--text);">L' + avg.toFixed(1) + '</div></div>';
+      }).join('');
+
+      document.getElementById('playerEmailsList').innerHTML = allUsers.map(u => '<option value="' + u.email + '"></option>').join('');
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const filter = document.getElementById('filterVerify').value;
+      const list = allUsers.filter(u => {
+        const matchQ = !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (u.phone || '').includes(q);
+        const matchF = filter === 'all'
+          || (filter === 'verified' && u.emailVerified)
+          || (filter === 'unverified' && !u.emailVerified)
+          || (filter === 'suspended' && u.suspended);
+        return matchQ && matchF;
+      });
+
+      document.getElementById('usersTbody').innerHTML = list.length ? list.map(u => {
+        const safeEmail = (u.email || '').replace(/'/g, "\\'");
+        const statusBadge = u.suspended
+          ? '<span class="badge badge-ban">SUSPENDED</span>'
+          : (u.emailVerified ? '<span class="badge badge-ok">VERIFIED</span>' : '<span class="badge badge-warn">PENDING</span>');
+        return '<tr>' +
+          '<td><b>' + (u.name || 'Player') + '</b><div style="font-size:11px;color:var(--muted);">' + u.email + '</div></td>' +
+          '<td>' + statusBadge + '</td>' +
+          '<td>' + (u.coins || 0) + '</td>' +
+          '<td>' + (u.hintsRemaining || 0) + '</td>' +
+          '<td>' + (u.completedCount || 0) + '</td>' +
+          '<td>' + Math.round((u.totalPlaySeconds || 0) / 60) + 'm</td>' +
+          '<td style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button class="btn btn-sm" onclick="prefillReward(\'' + safeEmail + '\')">Reward</button>' +
+            '<button class="btn btn-sm" onclick="toggleVerify(\'' + safeEmail + '\')">' + (u.emailVerified ? 'Unverify' : 'Verify') + '</button>' +
+            '<button class="btn btn-sm" onclick="toggleSuspend(\'' + safeEmail + '\')">' + (u.suspended ? 'Unsuspend' : 'Suspend') + '</button>' +
+            '<button class="btn btn-sm btn-danger" onclick="delUser(\'' + safeEmail + '\')">Delete</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No matching players found.</td></tr>';
+    }
+
+    function renderAudit(logs) {
+      const html = logs.length ? logs.slice(0, 12).map(l =>
+        '<div style="padding:8px 0;border-bottom:1px solid var(--border-soft);display:flex;justify-content:space-between;gap:10px;">' +
+          '<span><b style="color:#F7C948;">' + l.action + '</b> · ' + l.detail + '</span>' +
+          '<span style="color:var(--dim);font-size:11px;">' + new Date(l.at).toLocaleTimeString() + '</span>' +
+        '</div>'
+      ).join('') : 'No admin actions recorded yet.';
+      document.getElementById('overviewAuditList').innerHTML = html;
+      document.getElementById('rewardsAuditList').innerHTML = html;
+    }
+
+    function renderConfig() {
+      document.getElementById('cfgAdsEnabled').checked = Boolean(currentCfg.adsEnabled);
+      document.getElementById('cfgBannerAds').checked = Boolean(currentCfg.bannerAdsEnabled);
+      document.getElementById('cfgRewardedAds').checked = Boolean(currentCfg.rewardedAdsEnabled);
+      document.getElementById('cfgInterstitialN').value = currentCfg.interstitialEveryNStages ?? 3;
+      document.getElementById('cfgRewardedHints').value = currentCfg.rewardedAdHints ?? 1;
+      document.getElementById('cfgRewardedCoins').value = currentCfg.rewardedAdCoins ?? 25;
+      document.getElementById('cfgBlockHoldEnabled').checked = currentCfg.blockHoldEnabled !== false;
+      document.getElementById('cfgBlockFreeHolds').value = currentCfg.blockFreeHolds ?? 2;
+      document.getElementById('cfgBlockAdHoldBonus').value = currentCfg.blockAdHoldBonus ?? 1;
+      document.getElementById('cfgAndroidBanner').value = currentCfg.admobAndroidBannerId || '';
+      document.getElementById('cfgIosBanner').value = currentCfg.admobIosBannerId || '';
+      document.getElementById('cfgInterstitialId').value = currentCfg.admobInterstitialId || '';
+      document.getElementById('cfgRewardedId').value = currentCfg.admobRewardedId || '';
+      document.getElementById('cfgMaintenance').checked = Boolean(currentCfg.maintenanceMode);
+      document.getElementById('cfgAnnouncement').value = currentCfg.announcementText || '';
+      document.getElementById('cfgLatestVer').value = currentCfg.latestVersion || '1.0.0';
+      document.getElementById('cfgAndroidVer').value = currentCfg.androidVersion || '1.0.0';
+      document.getElementById('cfgIosVer').value = currentCfg.iosVersion || '1.0.0';
+      document.getElementById('cfgEcpm').value = currentCfg.estimatedEcpmUsd ?? 3.5;
+      document.getElementById('cfgMonthlyTarget').value = currentCfg.monthlyTargetInr ?? 0;
+    }
+
+    function prefillReward(email) {
+      document.getElementById('rwEmail').value = email;
+      showTab('rewards', 'Star & Hint Manager', document.getElementById('nav-rewards'));
+    }
+
+    function quickSetReward(coins, hints) {
+      document.getElementById('rwCoins').value = coins;
+      document.getElementById('rwHints').value = hints;
+    }
+
+    async function applyRewardGrant() {
+      const email = document.getElementById('rwEmail').value.trim();
+      const coins = Number(document.getElementById('rwCoins').value || 0);
+      const hints = Number(document.getElementById('rwHints').value || 0);
+      if (!email) { showToast('Enter a player email first.'); return; }
+      await adminFetch('/admin/grant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, coins, hints })
+      });
+      showToast('Reward adjustment applied!');
+      loadAll();
+    }
+
+    async function toggleVerify(email) {
+      await adminFetch('/admin/user/toggle-verify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email })
+      });
+      showToast('Updated verification status');
+      loadAll();
+    }
+
+    async function toggleSuspend(email) {
+      await adminFetch('/admin/user/toggle-suspend', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email })
+      });
+      showToast('Updated player moderation status');
+      loadAll();
+    }
+
+    async function delUser(email) {
+      if (!confirm('Delete player ' + email + '?')) return;
+      await adminFetch('/admin/users?email=' + encodeURIComponent(email), { method: 'DELETE' });
+      showToast('Player deleted');
+      loadAll();
+    }
+
+    async function saveConfig() {
+      const payload = {
+        adsEnabled: document.getElementById('cfgAdsEnabled').checked,
+        bannerAdsEnabled: document.getElementById('cfgBannerAds').checked,
+        rewardedAdsEnabled: document.getElementById('cfgRewardedAds').checked,
+        interstitialEveryNStages: Number(document.getElementById('cfgInterstitialN').value || 3),
+        rewardedAdHints: Number(document.getElementById('cfgRewardedHints').value || 1),
+        rewardedAdCoins: Number(document.getElementById('cfgRewardedCoins').value || 25),
+        blockHoldEnabled: document.getElementById('cfgBlockHoldEnabled').checked,
+        blockFreeHolds: Math.max(0, Number(document.getElementById('cfgBlockFreeHolds').value ?? 2)),
+        blockAdHoldBonus: Math.max(1, Number(document.getElementById('cfgBlockAdHoldBonus').value || 1)),
+        admobAndroidBannerId: document.getElementById('cfgAndroidBanner').value.trim(),
+        admobIosBannerId: document.getElementById('cfgIosBanner').value.trim(),
+        admobInterstitialId: document.getElementById('cfgInterstitialId').value.trim(),
+        admobRewardedId: document.getElementById('cfgRewardedId').value.trim(),
+        maintenanceMode: document.getElementById('cfgMaintenance').checked,
+        announcementText: document.getElementById('cfgAnnouncement').value.trim(),
+        latestVersion: document.getElementById('cfgLatestVer').value.trim() || '1.0.0',
+        androidVersion: document.getElementById('cfgAndroidVer').value.trim() || '1.0.0',
+        iosVersion: document.getElementById('cfgIosVer').value.trim() || '1.0.0',
+        estimatedEcpmUsd: Number(document.getElementById('cfgEcpm').value || 3.5),
+        monthlyTargetInr: Number(document.getElementById('cfgMonthlyTarget').value || 0),
+      };
+      await adminFetch('/admin/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      showToast('Configuration saved!');
+      loadAll();
+    }
+
+    async function loadNotificationAdmin() {
+      try {
+        const res = await adminFetch('/admin/notifications');
+        const data = await res.json();
+        if (data.ok && data.config) {
+          document.getElementById('notifEnabled').checked = data.config.enabled !== false;
+          document.getElementById('notifTitle').value = data.config.title || '';
+          document.getElementById('notifBody').value = data.config.body || '';
+          document.getElementById('notifHour').value = String(data.config.hour ?? 19);
+          document.getElementById('notifMinute').value = String(data.config.minute ?? 0);
+          document.getElementById('notifDeviceBadge').textContent = (data.deviceCount || 0) + ' DEVICES';
+        }
+      } catch {}
+    }
+
+    async function saveNotificationConfig() {
+      const payload = {
+        enabled: document.getElementById('notifEnabled').checked,
+        title: document.getElementById('notifTitle').value.trim(),
+        body: document.getElementById('notifBody').value.trim(),
+        hour: Number(document.getElementById('notifHour').value ?? 19),
+        minute: Number(document.getElementById('notifMinute').value ?? 0),
+      };
+      const res = await adminFetch('/admin/notifications/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showToast(data.error || 'Failed to save reminder');
+        return;
+      }
+      showToast('Daily reminder saved to Firebase!');
+      loadNotificationAdmin();
+    }
+
+    async function sendPushNotification() {
+      const title = document.getElementById('pushNowTitle').value.trim();
+      const body = document.getElementById('pushNowBody').value.trim();
+      if (!title || !body) {
+        showToast('Enter both title and message');
+        return;
+      }
+      const res = await adminFetch('/admin/notifications/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, body }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showToast(data.error || 'Push failed');
+        return;
+      }
+      document.getElementById('pushNowTitle').value = '';
+      document.getElementById('pushNowBody').value = '';
+      showToast('Sent to ' + data.sentCount + ' device(s)!');
+      loadNotificationAdmin();
+    }
+
+    function exportCsv() {
+      window.location.href = API_BASE + '/admin/export.csv?token=' + encodeURIComponent(adminToken);
+    }
+
+    function renderShopItems() {
+      const q = (document.getElementById('shopSearch')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('shopFilterCat')?.value || 'all';
+      const filtered = allShopItems.filter((it) => {
+        const matchCat = cat === 'all' || it.category === cat;
+        const matchQ = !q || String(it.id).toLowerCase().includes(q) || String(it.title).toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      document.getElementById('shopTotalItems').textContent = allShopItems.length;
+      document.getElementById('shopActiveItems').textContent = allShopItems.filter((i) => i.enabled !== false).length;
+      document.getElementById('shopTotalSold').textContent = allShopItems.reduce((s, i) => s + (Number(i.soldCount) || 0), 0);
+      document.getElementById('shopTotalEquipped').textContent = allShopItems.reduce((s, i) => s + (Number(i.equippedCount) || 0), 0);
+
+      const tbody = document.getElementById('shopBody');
+      tbody.innerHTML = filtered.map((it) => `
+        <tr>
+          <td><strong>${it.title}</strong><div style="font-size:11px;color:var(--dim);">${it.id}</div></td>
+          <td><span class="badge badge-ok">${it.category}</span></td>
+          <td><strong>★ ${Number(it.starCost || 0).toLocaleString()}</strong></td>
+          <td>${Number(it.soldCount || 0)}</td>
+          <td><strong>${Number(it.equippedCount || 0)}</strong></td>
+          <td><span class="badge ${it.enabled !== false ? 'badge-ok' : 'badge-ban'}">${it.enabled !== false ? 'ENABLED' : 'HIDDEN'}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm" onclick="editShopItem('${it.id}')">Edit</button>
+            <button class="btn btn-sm" onclick="toggleShopItem('${it.id}')">${it.enabled !== false ? 'Hide' : 'Show'}</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteShopItem('${it.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editShopItem(id) {
+      const it = allShopItems.find((x) => x.id === id);
+      if (!it) return;
+      document.getElementById('shopId').value = it.id;
+      document.getElementById('shopCategory').value = it.category || 'avatars';
+      document.getElementById('shopTitle').value = it.title || '';
+      document.getElementById('shopDesc').value = it.desc || '';
+      document.getElementById('shopStarCost').value = it.starCost ?? 2500;
+      document.getElementById('shopSoldCount').value = it.soldCount ?? 0;
+      document.getElementById('shopEquippedCount').value = it.equippedCount ?? 0;
+      document.getElementById('shopBg').value = it.bg || '#D93829';
+      document.getElementById('shopEnabled').checked = it.enabled !== false;
+      showToast('Loaded ' + it.title + ' into editor');
+    }
+
+    function resetShopForm() {
+      document.getElementById('shopId').value = '';
+      document.getElementById('shopTitle').value = '';
+      document.getElementById('shopDesc').value = '';
+      document.getElementById('shopStarCost').value = 2500;
+      document.getElementById('shopSoldCount').value = 0;
+      document.getElementById('shopEquippedCount').value = 0;
+      document.getElementById('shopBg').value = '#D93829';
+      document.getElementById('shopEnabled').checked = true;
+    }
+
+    async function saveShopItem() {
+      const payload = {
+        id: document.getElementById('shopId').value.trim(),
+        category: document.getElementById('shopCategory').value,
+        title: document.getElementById('shopTitle').value.trim(),
+        desc: document.getElementById('shopDesc').value.trim(),
+        starCost: Number(document.getElementById('shopStarCost').value || 0),
+        soldCount: Number(document.getElementById('shopSoldCount').value || 0),
+        equippedCount: Number(document.getElementById('shopEquippedCount').value || 0),
+        bg: document.getElementById('shopBg').value.trim() || '#D93829',
+        enabled: document.getElementById('shopEnabled').checked,
+      };
+      if (!payload.id || !payload.title) {
+        showToast('Item ID and Title are required!');
+        return;
+      }
+      await adminFetch('/admin/shop-items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      showToast('Saved shop item ' + payload.title);
+      resetShopForm();
+      loadAll();
+    }
+
+    async function toggleShopItem(id) {
+      const it = allShopItems.find((x) => x.id === id);
+      if (!it) return;
+      await adminFetch('/admin/shop-items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...it, enabled: it.enabled === false }),
+      });
+      showToast('Updated visibility for ' + it.title);
+      loadAll();
+    }
+
+    async function deleteShopItem(id) {
+      if (!confirm('Delete shop item ' + id + '?')) return;
+      await adminFetch('/admin/shop-items?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      showToast('Deleted shop item ' + id);
+      loadAll();
+    }
+
+    if (adminToken) {
+      document.getElementById('loginGate').style.display = 'none';
+      document.getElementById('adminLayout').style.display = 'flex';
+      loadAll();
+    }
+  </script>
+</body>
+</html>

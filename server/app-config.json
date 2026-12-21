@@ -1,0 +1,20 @@
+{
+  "adsEnabled": true,
+  "bannerAdsEnabled": true,
+  "interstitialEveryNStages": 3,
+  "rewardedAdsEnabled": true,
+  "rewardedAdHints": 1,
+  "rewardedAdCoins": 25,
+  "admobAndroidBannerId": "",
+  "admobIosBannerId": "",
+  "admobInterstitialId": "",
+  "admobRewardedId": "",
+  "announcementText": "",
+  "maintenanceMode": false,
+  "latestVersion": "1.0.0",
+  "androidVersion": "1.0.0",
+  "iosVersion": "1.0.0",
+  "estimatedEcpmUsd": 3.5,
+  "monthlyTargetInr": 0,
+  "updatedAt": "2026-12-17T05:38:09.411Z"
+}

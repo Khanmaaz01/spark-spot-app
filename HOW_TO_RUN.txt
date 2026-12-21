@@ -1,0 +1,102 @@
+============================================================
+MATCHSTICK BRAIN PUZZLE - HOW TO RUN LOCALLY (EXPO)
+============================================================
+
+Project Folder:
+d:\xampp\htdocs\Pojects\Matchstick-Puzzle
+
+------------------------------------------------------------
+1. PREREQUISITES (One-Time Setup)
+------------------------------------------------------------
+1. Install Node.js (LTS version recommended).
+2. On your Android/iPhone, install the "Expo Go" app from
+   Google Play Store or Apple App Store.
+3. Make sure your PC and Phone are connected to the SAME Wi-Fi
+   network when testing on a real phone.
+
+------------------------------------------------------------
+2. INSTALL DEPENDENCIES (If fresh folder / new PC)
+------------------------------------------------------------
+Open PowerShell or Terminal inside the project folder and run:
+
+  cd d:\xampp\htdocs\Pojects\Matchstick-Puzzle
+  npm install
+
+------------------------------------------------------------
+3. START BACKEND & ADMIN DASHBOARD SERVER (Terminal 1)
+------------------------------------------------------------
+This starts the API, OTP, Remote Config, and Admin Dashboard:
+
+  cd d:\xampp\htdocs\Pojects\Matchstick-Puzzle
+  node server/otp-server.mjs
+
+- Admin Dashboard URL: http://localhost:3001/admin
+- Keep this terminal window open while using the game/admin.
+
+------------------------------------------------------------
+4. START THE EXPO GAME (Terminal 2)
+------------------------------------------------------------
+Open a SECOND PowerShell or Terminal window and run:
+
+  cd d:\xampp\htdocs\Pojects\Matchstick-Puzzle
+  npx expo start --web --host lan
+
+(Or simply: npx expo start)
+
+------------------------------------------------------------
+5. OPEN THE GAME
+------------------------------------------------------------
+- ON WEB BROWSER:
+  Open http://localhost:8081
+  (Or press "w" in the Expo terminal)
+
+- ON REAL PHONE (Android / iPhone):
+  1. Open the "Expo Go" app on your phone.
+  2. Scan the QR code shown in the Expo terminal.
+  3. Wait for the bundle to load.
+
+- ON ANDROID EMULATOR:
+  Press "a" in the Expo terminal (or run: npx expo start --android)
+
+- ON iOS SIMULATOR (Mac only):
+  Press "i" in the Expo terminal (or run: npx expo start --ios)
+
+------------------------------------------------------------
+6. USEFUL COMMANDS & TROUBLESHOOTING
+------------------------------------------------------------
+- Clear Expo cache if changes don't appear:
+  npx expo start -c
+
+- Check TypeScript errors:
+  npx tsc --noEmit
+
+- Check Lint errors:
+  npx expo lint
+
+- Fix SDK-compatible packages:
+  npx expo install --fix
+
+- If port 8081 or 3001 says "already in use":
+  Close the old terminal running Expo/Node, or stop the old
+  node process and start again.
+============================================================
+
+
+npx eas-cli@latest build --platform android --profile production
+http://localhost:3001/admin
+admin PanelPassword
+matchstickmindpuzzle@gmail.com
+admin123
+
+
+
+Note: When you are ready to serve live AdMob ads in production, run npx expo install react-native-google-mobile-ads, add your real AdMob Android App ID in app.json, and swap the simulated renderers in AdManager.tsx for the native AdMob components.
+How to Host Your Admin Panel Without Buying a Domain
+
+You do not need to buy a domain:
+
+Free/low-cost Node hosts like Render.com, Railway.app, or Fly.io automatically give you a free HTTPS URL (for example, https://matchstick-admin.onrender.com).
+Deploy node server/otp-server.mjs there with ADMIN_PASSWORD set in the host's environment variables.
+Put that free HTTPS URL in EXPO_PUBLIC_API_URL before running your production .aab build (npx eas-cli@latest build --platform android --profile production), and manage your live app anytime at https://matchstick-admin.onrender.com/admin.
+
+npx eas-cli@latest build --platform android --profile preview --non-interactive
