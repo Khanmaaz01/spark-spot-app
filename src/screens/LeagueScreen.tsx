@@ -29,7 +29,16 @@ import { useResponsive } from '../utils/responsive';
 
 export const LeagueScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { colors: _themeColors, modes, completedCount, score } = useGame();
+  const {
+    colors: _themeColors,
+    modes,
+    completedCount,
+    score,
+    coins,
+    hintsRemaining,
+    totalPlaySeconds,
+    sessionsCount,
+  } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
   const { isTabletOrUnfolded, pagePadding } = useResponsive();
   const { user } = useAuth();
@@ -40,7 +49,12 @@ export const LeagueScreen: React.FC = () => {
     useCallback(() => {
       let active = true;
       (async () => {
-        const pid = await syncPlayerToFirebase(modes, completedCount, user);
+        const pid = await syncPlayerToFirebase(modes, completedCount, user, {
+          coins,
+          hintsRemaining,
+          totalPlaySeconds,
+          sessionsCount,
+        });
         const list = await fetchFirebaseLeaderboard();
         if (active) {
           if (pid) setPlayerId(pid);
@@ -50,7 +64,7 @@ export const LeagueScreen: React.FC = () => {
       return () => {
         active = false;
       };
-    }, [modes, completedCount, user])
+    }, [modes, completedCount, user, coins, hintsRemaining, totalPlaySeconds, sessionsCount])
   );
 
   const seasonTimeLeft = getSeasonTimeLeft();

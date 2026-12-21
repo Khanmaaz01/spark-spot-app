@@ -37,6 +37,7 @@ import { LeagueDetailScreen } from './src/screens/LeagueDetailScreen';
 import { ShopDetailScreen } from './src/screens/ShopDetailScreen';
 import { MainTabParamList, RootStackParamList } from './src/types/puzzle';
 import { useResponsive } from './src/utils/responsive';
+import { syncPlayerToFirebase } from './src/utils/firebaseLeaderboard';
 import { setupReminderNotifications } from './src/utils/notifications';
 import { pauseAllSoundEffects, playSoundEffect, syncBackgroundMusic } from './src/utils/soundEffects';
 
@@ -113,8 +114,21 @@ const GAMEPLAY_ROUTES = new Set<string>([
 ]);
 
 function RootApp() {
-  const { isLoaded, darkModeEnabled, colors, privacyConsentUpdatedAt, musicEnabled, soundEnabled } = useGame();
-  const { isAuthLoading } = useAuth();
+  const {
+    isLoaded,
+    darkModeEnabled,
+    colors,
+    privacyConsentUpdatedAt,
+    musicEnabled,
+    soundEnabled,
+    modes,
+    completedCount,
+    coins,
+    hintsRemaining,
+    totalPlaySeconds,
+    sessionsCount,
+  } = useGame();
+  const { isAuthLoading, user } = useAuth();
   const [showSplash, setShowSplash] = useState(true);
   const [activeRouteName, setActiveRouteName] = useState<string>('MainTabs');
   const navRef = useRef<NavigationContainerRef<RootStackParamList>>(null);
@@ -158,15 +172,33 @@ function RootApp() {
   }, [isLoaded]);
 
   useEffect(() => {
+    if (!isLoaded) return;
+    void syncPlayerToFirebase(modes, completedCount, user, {
+      coins,
+      hintsRemaining,
+      totalPlaySeconds,
+      sessionsCount,
+    });
+  }, [isLoaded, modes, completedCount, user, coins, hintsRemaining, totalPlaySeconds, sessionsCount]);
+
+  useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'background' || nextState === 'inactive') {
         pauseAllSoundEffects();
+        if (isLoaded) {
+          void syncPlayerToFirebase(modes, completedCount, user, {
+            coins,
+            hintsRemaining,
+            totalPlaySeconds,
+            sessionsCount,
+          });
+        }
       } else if (nextState === 'active' && isLoaded) {
         syncBackgroundMusic(musicEnabled);
       }
     });
     return () => sub.remove();
-  }, [isLoaded, musicEnabled]);
+  }, [isLoaded, musicEnabled, modes, completedCount, user, coins, hintsRemaining, totalPlaySeconds, sessionsCount]);
 
   const handleGlobalTouch = () => {
     const now = Date.now();

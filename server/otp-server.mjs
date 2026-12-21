@@ -565,6 +565,127 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true });
   }
 
+  if (req.method === 'GET' && reqUrl.pathname === '/admin/firebase-analytics') {
+    if (!requireAdmin(req, res, reqUrl)) return;
+    try {
+      const [lbRes, tokensRes] = await Promise.all([
+        fetch(`${FIREBASE_DB_URL}/leaderboard.json`),
+        fetch(`${FIREBASE_DB_URL}/pushTokens.json`),
+      ]);
+      const lbData = lbRes.ok ? await lbRes.json() : null;
+      const tokensData = tokensRes.ok ? await tokensRes.json() : null;
+      const entries = lbData && typeof lbData === 'object' ? Object.values(lbData).filter(Boolean) : [];
+      const registeredDevices =
+        tokensData && typeof tokensData === 'object' ? Object.keys(tokensData).length : 0;
+
+      const GAME_MODES = [
+        ['matchstick', 'Matchstick'],
+        ['block', 'Block 8×8'],
+        ['spark', 'Spark Focus'],
+        ['fireleap', 'Spark Finder'],
+        ['crush', 'Color Flow'],
+        ['math', 'Color Sort'],
+        ['word', 'Word Scramble'],
+        ['jigsaw', 'Jigsaw Fit'],
+        ['memory', 'Memory Match'],
+        ['riddle', 'Riddle Quest'],
+      ];
+
+      const now = Date.now();
+      const dayAgo = now - 24 * 60 * 60 * 1000;
+      let activeLast24h = 0;
+      let totalSessions = 0;
+      let totalPlaySeconds = 0;
+      let totalCleared = 0;
+      let totalStars = 0;
+      const platforms = { android: 0, ios: 0, web: 0, other: 0 };
+
+      const modeMap = {};
+      for (const [key, label] of GAME_MODES) {
+        modeMap[key] = { key, label, playersPlayed: 0, totalCleared: 0, totalScore: 0, sumLevel: 0, maxLevel: 1 };
+      }
+
+      const players = entries.map((e) => {
+        const allStats = (e.modes && e.modes.all) || { cleared: 0, score: 0, level: 1 };
+        const cleared = Number(allStats.cleared || 0);
+        const score = Number(allStats.score || 0);
+        const playSec = Number(e.totalPlaySeconds || 0);
+        const sessions = Number(e.sessionsCount || 1);
+        const coins = Number(e.coins || 0);
+        const updatedAt = Number(e.updatedAt || 0);
+        const plat = String(e.platform || 'other').toLowerCase();
+
+        if (updatedAt >= dayAgo) activeLast24h += 1;
+        totalSessions += sessions;
+        totalPlaySeconds += playSec;
+        totalCleared += cleared;
+        totalStars += coins;
+        if (plat === 'android' || plat === 'ios' || plat === 'web') platforms[plat] += 1;
+        else platforms.other += 1;
+
+        for (const [key] of GAME_MODES) {
+          const ms = (e.modes && e.modes[key]) || { cleared: 0, score: 0, level: 1 };
+          const mc = Number(ms.cleared || 0);
+          const msc = Number(ms.score || 0);
+          const ml = Number(ms.level || 1);
+          if (mc > 0 || ml > 1) modeMap[key].playersPlayed += 1;
+          modeMap[key].totalCleared += mc;
+          modeMap[key].totalScore += msc;
+          modeMap[key].sumLevel += ml;
+          if (ml > modeMap[key].maxLevel) modeMap[key].maxLevel = ml;
+        }
+
+        return {
+          id: e.id || '',
+          name: e.name || 'Player',
+          avatarId: e.avatarId || 'flame',
+          platform: plat,
+          coins,
+          hintsRemaining: Number(e.hintsRemaining || 0),
+          cleared,
+          score,
+          level: Number(allStats.level || 1),
+          totalPlaySeconds: playSec,
+          sessionsCount: sessions,
+          updatedAt,
+        };
+      });
+
+      players.sort((a, b) => b.score - a.score || b.cleared - a.cleared);
+      const count = entries.length;
+      const modeStats = GAME_MODES.map(([key]) => {
+        const m = modeMap[key];
+        return {
+          key: m.key,
+          label: m.label,
+          playersPlayed: m.playersPlayed,
+          totalCleared: m.totalCleared,
+          totalScore: m.totalScore,
+          avgLevel: count ? Number((m.sumLevel / count).toFixed(1)) : 1,
+          maxLevel: m.maxLevel,
+        };
+      });
+
+      return sendJson(res, 200, {
+        ok: true,
+        summary: {
+          totalPlayers: count,
+          activeLast24h,
+          totalSessions,
+          totalPlaySeconds,
+          totalCleared,
+          totalStars,
+          registeredDevices,
+          platforms,
+        },
+        modeStats,
+        players,
+      });
+    } catch {
+      return sendJson(res, 500, { ok: false, error: 'Failed to load Firebase analytics.' });
+    }
+  }
+
   if (req.method === 'GET' && reqUrl.pathname === '/admin/notifications') {
     if (!requireAdmin(req, res, reqUrl)) return;
     try {

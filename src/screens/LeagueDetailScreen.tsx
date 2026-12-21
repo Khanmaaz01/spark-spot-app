@@ -33,7 +33,16 @@ type Props = NativeStackScreenProps<RootStackParamList, 'LeagueDetail'>;
 
 export const LeagueDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const filter = route.params?.filter ?? 'all';
-  const { colors: _themeColors, modes, completedCount, score, totalPlaySeconds } = useGame();
+  const {
+    colors: _themeColors,
+    modes,
+    completedCount,
+    score,
+    coins,
+    hintsRemaining,
+    totalPlaySeconds,
+    sessionsCount,
+  } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
   const { user } = useAuth();
   const { width } = useWindowDimensions();
@@ -45,7 +54,12 @@ export const LeagueDetailScreen: React.FC<Props> = ({ navigation, route }) => {
     useCallback(() => {
       let active = true;
       (async () => {
-        const pid = await syncPlayerToFirebase(modes, completedCount, user);
+        const pid = await syncPlayerToFirebase(modes, completedCount, user, {
+          coins,
+          hintsRemaining,
+          totalPlaySeconds,
+          sessionsCount,
+        });
         const list = await fetchFirebaseLeaderboard();
         if (active) {
           if (pid) setPlayerId(pid);
@@ -55,7 +69,7 @@ export const LeagueDetailScreen: React.FC<Props> = ({ navigation, route }) => {
       return () => {
         active = false;
       };
-    }, [modes, completedCount, user])
+    }, [modes, completedCount, user, coins, hintsRemaining, totalPlaySeconds, sessionsCount])
   );
 
   const activeMeta = MODE_FILTERS.find((f) => f.key === filter) ?? MODE_FILTERS[0];

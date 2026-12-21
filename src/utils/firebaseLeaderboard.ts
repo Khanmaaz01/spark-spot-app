@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PlayerProfile } from '../context/AuthContext';
 import { ModeProgressData } from '../context/GameContext';
@@ -15,8 +16,20 @@ export interface FirebaseLeaderboardEntry {
   id: string;
   name: string;
   avatarId: string;
+  platform?: string;
+  coins?: number;
+  hintsRemaining?: number;
+  totalPlaySeconds?: number;
+  sessionsCount?: number;
   updatedAt: number;
   modes: Record<'all' | GameMode, FirebaseModeStats>;
+}
+
+export interface PlayerSyncMeta {
+  coins?: number;
+  hintsRemaining?: number;
+  totalPlaySeconds?: number;
+  sessionsCount?: number;
 }
 
 const DEFAULT_FIREBASE_DB_URL = 'https://matchstickmindpuzzle-3ff05-default-rtdb.firebaseio.com';
@@ -54,7 +67,8 @@ export function buildPlayerLeaderboardPayload(
   playerId: string,
   modes: Record<GameMode, ModeProgressData>,
   completedCount: number,
-  user: PlayerProfile | null
+  user: PlayerProfile | null,
+  meta?: PlayerSyncMeta
 ): FirebaseLeaderboardEntry {
   const modeKeys = Object.keys(modes) as GameMode[];
   const perMode = {} as Record<'all' | GameMode, FirebaseModeStats>;
@@ -80,6 +94,11 @@ export function buildPlayerLeaderboardPayload(
     id: playerId,
     name: user?.name?.trim() || 'Player',
     avatarId: user?.avatarId || 'flame',
+    platform: Platform.OS,
+    coins: meta?.coins ?? 0,
+    hintsRemaining: meta?.hintsRemaining ?? 0,
+    totalPlaySeconds: meta?.totalPlaySeconds ?? 0,
+    sessionsCount: meta?.sessionsCount ?? 1,
     updatedAt: Date.now(),
     modes: perMode,
   };
@@ -88,13 +107,14 @@ export function buildPlayerLeaderboardPayload(
 export async function syncPlayerToFirebase(
   modes: Record<GameMode, ModeProgressData>,
   completedCount: number,
-  user: PlayerProfile | null
+  user: PlayerProfile | null,
+  meta?: PlayerSyncMeta
 ): Promise<string | null> {
   const dbUrl = getFirebaseDbUrl();
   if (!dbUrl) return null;
   try {
     const playerId = await getOrCreatePlayerId();
-    const payload = buildPlayerLeaderboardPayload(playerId, modes, completedCount, user);
+    const payload = buildPlayerLeaderboardPayload(playerId, modes, completedCount, user, meta);
     await fetch(`${dbUrl}/leaderboard/${encodeURIComponent(playerId)}.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },

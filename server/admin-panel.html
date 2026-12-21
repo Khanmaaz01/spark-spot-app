@@ -300,7 +300,7 @@
         <div class="plan-box">
           <div class="plan-eyebrow">STUDIO REVENUE TARGET</div>
           <div class="plan-val" id="sbTargetVal">₹0 <span>/ month target</span></div>
-          <div class="plan-desc" id="sbRevenueDesc">Local owner control panel. Configure eCPM &amp; ad rules anytime.</div>
+          <div class="plan-desc" id="sbRevenueDesc">Firebase Live &amp; Cloud control panel. Configure eCPM &amp; ad rules anytime.</div>
         </div>
         <div class="ws-user-box">
           <div class="ws-avatar">M</div>
@@ -316,7 +316,7 @@
       <header class="topbar">
         <div class="breadcrumb">Workspace / <b id="crumbTitle">Overview</b></div>
         <div class="topbar-right no-print">
-          <div class="live-pill"><span class="live-dot"></span> Local owner session</div>
+          <div class="live-pill"><span class="live-dot"></span> Live owner session</div>
           <button class="chip-btn" onclick="loadAll()">Refresh</button>
           <button class="chip-btn" onclick="exportCsv()">Export CSV</button>
           <button class="chip-btn" onclick="doAdminLogout()">Log out</button>
@@ -324,34 +324,38 @@
       </header>
 
       <main class="main">
-        <div class="eyebrow">MATCHSTICK MIND PUZZLE • 6-IN-1</div>
+        <div class="eyebrow">MATCHSTICK MIND PUZZLE • 10-IN-1</div>
         <h1 class="page-title" id="pageTitle">Overview</h1>
-        <p class="page-sub" id="pageSub">Reviewed operations. Clear sources. Real-time local &amp; cloud control.</p>
+        <p class="page-sub" id="pageSub">Real-time Firebase Analytics &amp; Cloud Control across all 10 games.</p>
 
         <!-- 1. OVERVIEW -->
         <section id="tab-overview" class="section active">
           <div class="stats-grid">
-            <div class="stat-card"><div class="stat-lbl">TOTAL PLAYERS</div><div class="stat-val" id="stUsers">0</div><div class="stat-sub" id="stVerifiedSub">0 verified</div></div>
+            <div class="stat-card"><div class="stat-lbl">TOTAL PLAYERS (FIREBASE)</div><div class="stat-val" id="stUsers">0</div><div class="stat-sub" id="stVerifiedSub">0 active today</div></div>
             <div class="stat-card"><div class="stat-lbl">TOTAL PLAYTIME</div><div class="stat-val" id="stPlaytime">0m</div><div class="stat-sub" id="stSessionsSub">0 sessions</div></div>
-            <div class="stat-card"><div class="stat-lbl">STAGES CLEARED</div><div class="stat-val" id="stCleared">0</div><div class="stat-sub">Across 8 modes</div></div>
+            <div class="stat-card"><div class="stat-lbl">STAGES CLEARED</div><div class="stat-val" id="stCleared">0</div><div class="stat-sub" id="stPlatformsSub">Across 10 games</div></div>
             <div class="stat-card"><div class="stat-lbl">EST. AD EARNINGS</div><div class="stat-val" id="stEarnings">$0.00</div><div class="stat-sub" id="stEcpmSub">eCPM $3.50</div></div>
           </div>
 
           <div class="two-col">
             <div class="panel">
               <div class="panel-head">
-                <div><h3 class="panel-title">8-Mode Player Activity</h3><div class="panel-sub">Average unlocked level across registered players</div></div>
-                <span class="owner-tag">LIVE METRICS</span>
+                <div><h3 class="panel-title">10-Game Firebase Play Report</h3><div class="panel-sub">Stages cleared, active players &amp; average level per game</div></div>
+                <span class="owner-tag">FIREBASE LIVE</span>
               </div>
               <div id="modeChart"></div>
             </div>
 
             <div class="panel">
               <div class="panel-head">
-                <div><h3 class="panel-title">Recent Audit History</h3><div class="panel-sub">Protected owner operations log</div></div>
-                <span class="owner-tag">AUDIT LOG</span>
+                <div><h3 class="panel-title">Top Firebase Players</h3><div class="panel-sub">Live leaderboard &amp; playtime across all devices</div></div>
+                <span class="owner-tag">TOP RANKERS</span>
               </div>
-              <div id="overviewAuditList" style="font-size:12px;color:var(--muted);">No admin actions recorded yet.</div>
+              <div id="firebaseTopPlayers" style="font-size:12px;color:var(--muted);">No Firebase players synced yet.</div>
+              <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);">
+                <div class="panel-title" style="font-size:13px;margin-bottom:6px;">Recent Audit History</div>
+                <div id="overviewAuditList" style="font-size:12px;color:var(--muted);">No admin actions recorded yet.</div>
+              </div>
             </div>
           </div>
         </section>
@@ -675,7 +679,7 @@
 
         <div class="footer-bar">
           <span>MATCHSTICK STUDIO / MatchStick Control</span>
-          <span>Localhost &amp; Cloud Sync • v1.0.0</span>
+          <span>Firebase Live &amp; Cloud Sync • v1.0.0</span>
         </div>
       </main>
     </div>
@@ -749,19 +753,23 @@
       document.getElementById('crumbTitle').textContent = title;
     }
 
+    let fbAnalytics = null;
+
     async function loadAll() {
       if (!adminToken) return;
       loadNotificationAdmin();
-      const [uRes, cRes, aRes, sRes] = await Promise.all([
+      const [uRes, cRes, aRes, sRes, fbRes] = await Promise.all([
         adminFetch('/admin/users'),
         fetch(API_BASE + '/app-config'),
         adminFetch('/admin/audit'),
-        adminFetch('/admin/shop-items')
+        adminFetch('/admin/shop-items'),
+        adminFetch('/admin/firebase-analytics').catch(() => null),
       ]);
       const uData = await uRes.json();
       const cData = await cRes.json();
       const aData = await aRes.json();
       const sData = await sRes.json();
+      fbAnalytics = fbRes && fbRes.ok ? await fbRes.json() : null;
       allUsers = uData.users || [];
       allShopItems = sData.items || [];
       currentCfg = cData.config || {};
@@ -774,12 +782,13 @@
     }
 
     function renderStats() {
-      const count = allUsers.length;
-      const totalSec = allUsers.reduce((s, u) => s + (u.totalPlaySeconds || 0), 0);
-      const totalCleared = allUsers.reduce((s, u) => s + (u.completedCount || 0), 0);
-      const totalCoins = allUsers.reduce((s, u) => s + (u.coins || 0), 0);
-      const totalSessions = allUsers.reduce((s, u) => s + (u.sessionsCount || 1), 0);
-      const verified = allUsers.filter(u => u.emailVerified).length;
+      const fbSum = fbAnalytics && fbAnalytics.ok ? fbAnalytics.summary : null;
+      const count = fbSum ? fbSum.totalPlayers : allUsers.length;
+      const activeToday = fbSum ? fbSum.activeLast24h : allUsers.filter(u => u.emailVerified).length;
+      const totalSec = fbSum ? fbSum.totalPlaySeconds : allUsers.reduce((s, u) => s + (u.totalPlaySeconds || 0), 0);
+      const totalCleared = fbSum ? fbSum.totalCleared : allUsers.reduce((s, u) => s + (u.completedCount || 0), 0);
+      const totalCoins = fbSum ? fbSum.totalStars : allUsers.reduce((s, u) => s + (u.coins || 0), 0);
+      const totalSessions = fbSum ? fbSum.totalSessions : allUsers.reduce((s, u) => s + (u.sessionsCount || 1), 0);
 
       const ecpm = Number(currentCfg.estimatedEcpmUsd ?? 3.5);
       const estImpressions = totalCleared * 1.4 + totalSessions * 2;
@@ -787,10 +796,15 @@
       const estInr = Math.round(estUsd * 84);
 
       document.getElementById('stUsers').textContent = count;
-      document.getElementById('stVerifiedSub').textContent = verified + ' verified';
+      document.getElementById('stVerifiedSub').textContent = activeToday + ' active in 24h';
       document.getElementById('stPlaytime').textContent = Math.round(totalSec / 60) + 'm';
       document.getElementById('stSessionsSub').textContent = totalSessions + ' sessions';
       document.getElementById('stCleared').textContent = totalCleared;
+      if (fbSum && fbSum.platforms) {
+        const p = fbSum.platforms;
+        document.getElementById('stPlatformsSub').textContent =
+          'Android: ' + (p.android || 0) + ' • iOS: ' + (p.ios || 0) + ' • Web: ' + (p.web || 0);
+      }
       document.getElementById('stEarnings').textContent = '$' + estUsd.toFixed(2);
       document.getElementById('stEcpmSub').textContent = 'eCPM $' + ecpm.toFixed(2);
 
@@ -802,21 +816,47 @@
       const targetInr = Number(currentCfg.monthlyTargetInr || 0);
       document.getElementById('sbTargetVal').innerHTML = '₹' + targetInr.toLocaleString() + ' <span>/ month target</span>';
 
-      const modes = [
-        ['Matchstick', 'matchstick'],
-        ['Color Sort', 'math'],
-        ['Riddle Quest', 'riddle'],
-        ['Block 8×8', 'block'],
-        ['Memory Match', 'memory'],
-        ['Word Scramble', 'word'],
-        ['Match-3 Crush', 'crush'],
-        ['Jigsaw Fit', 'jigsaw'],
-      ];
-      document.getElementById('modeChart').innerHTML = modes.map(([label, key]) => {
-        const avg = count ? allUsers.reduce((s, u) => s + ((u.modeLevels && u.modeLevels[key]) || 1), 0) / count : 0;
-        const pct = Math.min(100, Math.round(avg * 2));
-        return '<div class="bar-row"><div class="bar-lbl">' + label + '</div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div><div style="width:42px;text-align:right;font-size:11.5px;font-weight:700;color:var(--text);">L' + avg.toFixed(1) + '</div></div>';
+      const fbModes = fbAnalytics && fbAnalytics.ok && Array.isArray(fbAnalytics.modeStats)
+        ? fbAnalytics.modeStats
+        : [
+            { key: 'matchstick', label: 'Matchstick', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'block', label: 'Block 8×8', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'spark', label: 'Spark Focus', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'fireleap', label: 'Spark Finder', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'crush', label: 'Color Flow', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'math', label: 'Color Sort', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'word', label: 'Word Scramble', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'jigsaw', label: 'Jigsaw Fit', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'memory', label: 'Memory Match', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'riddle', label: 'Riddle Quest', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+          ];
+
+      const maxModeCleared = Math.max(1, ...fbModes.map(m => m.totalCleared || 0));
+      document.getElementById('modeChart').innerHTML = fbModes.map((m) => {
+        const pct = Math.max(4, Math.round(((m.totalCleared || 0) / maxModeCleared) * 100));
+        return '<div class="bar-row">' +
+          '<div class="bar-lbl">' + m.label + '</div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+          '<div style="width:140px;text-align:right;font-size:11px;font-weight:700;color:var(--text);">' +
+            (m.totalCleared || 0) + ' stages • ' + (m.playersPlayed || 0) + 'p • L' + (m.avgLevel || 1) +
+          '</div>' +
+        '</div>';
       }).join('');
+
+      const topFb = fbAnalytics && fbAnalytics.ok && Array.isArray(fbAnalytics.players)
+        ? fbAnalytics.players.slice(0, 6)
+        : [];
+      const topEl = document.getElementById('firebaseTopPlayers');
+      if (topEl) {
+        topEl.innerHTML = topFb.length
+          ? topFb.map((p, i) =>
+              '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);">' +
+                '<div><b>#' + (i + 1) + ' ' + (p.name || 'Player') + '</b> <span style="font-size:10.5px;color:var(--muted);">(' + (p.platform || 'app') + ')</span></div>' +
+                '<div style="font-weight:800;color:var(--text);">' + (p.score || 0) + ' pts • ' + (p.cleared || 0) + ' stg • ' + Math.round((p.totalPlaySeconds || 0) / 60) + 'm</div>' +
+              '</div>'
+            ).join('')
+          : 'No Firebase players synced yet.';
+      }
 
       document.getElementById('playerEmailsList').innerHTML = allUsers.map(u => '<option value="' + u.email + '"></option>').join('');
     }
@@ -833,7 +873,34 @@
         return matchQ && matchF;
       });
 
-      document.getElementById('usersTbody').innerHTML = list.length ? list.map(u => {
+      const sourceList = list.length
+        ? list
+        : ((fbAnalytics && fbAnalytics.ok && Array.isArray(fbAnalytics.players)) ? fbAnalytics.players : [])
+            .filter(p => !q || (p.name || '').toLowerCase().includes(q) || (p.id || '').toLowerCase().includes(q))
+            .map(p => ({
+              name: p.name || 'Player',
+              email: (p.platform || 'mobile') + ' • ' + p.id,
+              emailVerified: true,
+              suspended: false,
+              coins: p.coins || 0,
+              hintsRemaining: p.hintsRemaining || 0,
+              completedCount: p.cleared || 0,
+              totalPlaySeconds: p.totalPlaySeconds || 0,
+              isFirebaseOnly: true,
+            }));
+
+      document.getElementById('usersTbody').innerHTML = sourceList.length ? sourceList.map(u => {
+        if (u.isFirebaseOnly) {
+          return '<tr>' +
+            '<td><b>' + u.name + '</b><div style="font-size:11px;color:var(--muted);">' + u.email + '</div></td>' +
+            '<td><span class="badge badge-ok">FIREBASE LIVE</span></td>' +
+            '<td>' + u.coins + '</td>' +
+            '<td>' + u.hintsRemaining + '</td>' +
+            '<td>' + u.completedCount + '</td>' +
+            '<td>' + Math.round((u.totalPlaySeconds || 0) / 60) + 'm</td>' +
+            '<td style="font-size:11px;color:var(--muted);">Synced via Firebase</td>' +
+          '</tr>';
+        }
         const safeEmail = (u.email || '').replace(/'/g, "\\'");
         const statusBadge = u.suspended
           ? '<span class="badge badge-ban">SUSPENDED</span>'
