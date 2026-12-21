@@ -19,6 +19,8 @@ function getDevLanHostname(): string | null {
  * In production builds (!__DEV__), localhost URLs are disabled so the app
  * never attempts cleartext local connections on Play Store user devices.
  */
+const DEFAULT_LIVE_API_URL = 'https://matchstick-puzzle-app.onrender.com';
+
 export function getApiBaseUrl(): string | null {
   const envUrl =
     process.env.EXPO_PUBLIC_API_URL?.trim() || process.env.EXPO_PUBLIC_OTP_API_URL?.trim();
@@ -34,7 +36,7 @@ export function getApiBaseUrl(): string | null {
       }
       return envUrl.replace(/\/$/, '');
     }
-    return null;
+    return DEFAULT_LIVE_API_URL;
   }
 
   if (__DEV__) {
@@ -45,5 +47,5 @@ export function getApiBaseUrl(): string | null {
     return 'http://localhost:3001';
   }
 
-  return null;
+  return DEFAULT_LIVE_API_URL;
 }

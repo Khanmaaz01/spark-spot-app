@@ -128,9 +128,14 @@ const DEFAULT_SHOP_CATALOG = [
   { id: 'theme_emerald', category: 'themes', title: 'Emerald Forest Theme', desc: 'Lush emerald woods &jade tiles', starCost: 3500, icon: 'color-palette', bg: '#15803D', enabled: true, soldCount: 0, equippedCount: 0 },
   { id: 'theme_obsidian', category: 'themes', title: 'Obsidian Night Theme', desc: 'Sleek dark obsidian & crimson glow', starCost: 3500, icon: 'color-palette', bg: '#1E293B', enabled: true, soldCount: 0, equippedCount: 0 },
   // Hints
-  { id: 'h1', category: 'hints', title: '1 Hint', desc: 'Usable across all 8 puzzle games', starCost: 1000, icon: 'bulb', bg: '#F7C948', enabled: true, soldCount: 0, equippedCount: 0 },
-  { id: 'h5', category: 'hints', title: '5 Hints Pack', desc: 'Save 20% across all 8 games', starCost: 4000, icon: 'bulb', bg: '#F7C948', enabled: true, soldCount: 0, equippedCount: 0 },
-  { id: 'h15', category: 'hints', title: '15 Hints Mega Pack', desc: 'Best value hint pack', starCost: 10000, icon: 'bulb', bg: '#F7C948', enabled: true, soldCount: 0, equippedCount: 0 },
+  { id: 'h1', category: 'hints', title: '1 Hint', desc: 'Usable across all 10 puzzle games', starCost: 100, icon: 'bulb', bg: '#F7C948', enabled: true, soldCount: 0, equippedCount: 0 },
+  { id: 'h5', category: 'hints', title: '5 Hints Pack', desc: 'Save 20% across all 10 games', starCost: 400, icon: 'bulb', bg: '#F7C948', enabled: true, soldCount: 0, equippedCount: 0 },
+  { id: 'h15', category: 'hints', title: '15 Hints Mega Pack', desc: 'Best value hint pack', starCost: 1000, icon: 'bulb', bg: '#F7C948', enabled: true, soldCount: 0, equippedCount: 0 },
+  // Spark Person Skins
+  { id: 'sparkskin_obsidian', category: 'sparkpersons', title: 'Royal Obsidian Hero', desc: 'Ebony & crimson Spark Person skin', starCost: 3500, icon: 'flame', bg: '#9E2A2B', enabled: true, soldCount: 0, equippedCount: 0 },
+  { id: 'sparkskin_emerald', category: 'sparkpersons', title: 'Emerald Neon Hero', desc: 'Bamboo & emerald Spark Person skin', starCost: 3500, icon: 'flame', bg: '#2E7D32', enabled: true, soldCount: 0, equippedCount: 0 },
+  { id: 'sparkskin_gold', category: 'sparkpersons', title: 'Midnight Gold Hero', desc: 'Brushed gold & sapphire Spark Person skin', starCost: 3500, icon: 'flame', bg: '#D4A359', enabled: true, soldCount: 0, equippedCount: 0 },
+  { id: 'sparkskin_sunset', category: 'sparkpersons', title: 'Sunset Amber Hero', desc: 'Warm copper & ember Spark Person skin', starCost: 3500, icon: 'flame', bg: '#EA580C', enabled: true, soldCount: 0, equippedCount: 0 },
   // Game Boosts & Cosmetics
   { id: 'match_plasma', category: 'matchstick', title: 'Plasma Flame Tips', desc: 'Blue & violet plasma matchstick tips', starCost: 2500, icon: 'flame', bg: '#7C3AED', enabled: true, soldCount: 0, equippedCount: 0 },
   { id: 'match_carbon', category: 'matchstick', title: 'Carbon Matte Sticks', desc: 'Sleek matte-black carbon sticks', starCost: 2500, icon: 'bonfire', bg: '#1E293B', enabled: true, soldCount: 0, equippedCount: 0 },
@@ -150,6 +155,7 @@ const DEFAULT_SHOP_CATALOG = [
   { id: 'crush_orb', category: 'crush', title: 'Crystal Orb Dots', desc: '3D glossy crystal endpoint orbs', starCost: 2500, icon: 'radio-button-on', bg: '#7C3AED', enabled: true, soldCount: 0, equippedCount: 0 },
   { id: 'jigsaw_museum', category: 'jigsaw', title: 'Gilded Museum Frame', desc: 'Ornate gold picture frame', starCost: 2500, icon: 'easel', bg: '#B45309', enabled: true, soldCount: 0, equippedCount: 0 },
   { id: 'jigsaw_velvet', category: 'jigsaw', title: 'Velvet Tray & Snap Glow', desc: 'Soft velvet piece tray & golden snap', starCost: 2500, icon: 'extension-puzzle', bg: '#0077B6', enabled: true, soldCount: 0, equippedCount: 0 },
+  { id: 'fireleap_rocket', category: 'fireleap', title: 'Golden Matchbox', desc: 'Glowing golden matchbox aura in Spark Finder', starCost: 2500, icon: 'eye', bg: '#D97706', enabled: true, soldCount: 0, equippedCount: 0 },
 ];
 
 function loadShopCatalog() {
@@ -208,7 +214,7 @@ function sendJson(res, status, data) {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, x-admin-token',
   });
   res.end(JSON.stringify(data));
 }
@@ -238,6 +244,10 @@ const server = http.createServer(async (req, res) => {
   }
 
   const reqUrl = new URL(req.url || '/', `http://localhost:${PORT}`);
+
+  if (req.method === 'GET' && reqUrl.pathname === '/health') {
+    return sendJson(res, 200, { ok: true, service: 'matchstick-admin', uptimeSec: Math.round(process.uptime()) });
+  }
 
   if (req.method === 'GET' && reqUrl.pathname === '/admin') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -648,6 +658,7 @@ const server = http.createServer(async (req, res) => {
           totalPlaySeconds: playSec,
           sessionsCount: sessions,
           updatedAt,
+          modes: e.modes || {},
         };
       });
 
@@ -683,6 +694,24 @@ const server = http.createServer(async (req, res) => {
       });
     } catch {
       return sendJson(res, 500, { ok: false, error: 'Failed to load Firebase analytics.' });
+    }
+  }
+
+  if (req.method === 'DELETE' && reqUrl.pathname === '/admin/firebase-player') {
+    if (!requireAdmin(req, res, reqUrl)) return;
+    const id = reqUrl.searchParams.get('id') || '';
+    if (!id) return sendJson(res, 400, { ok: false, error: 'Player id is required.' });
+    try {
+      const fbRes = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(id)}.json`, {
+        method: 'DELETE',
+      });
+      if (!fbRes.ok) {
+        return sendJson(res, 502, { ok: false, error: 'Firebase rejected delete.' });
+      }
+      pushAudit('DELETE_FIREBASE_PLAYER', id);
+      return sendJson(res, 200, { ok: true });
+    } catch {
+      return sendJson(res, 500, { ok: false, error: 'Failed to delete Firebase player.' });
     }
   }
 

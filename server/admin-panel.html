@@ -442,16 +442,19 @@
                 <label>CATEGORY</label>
                 <select id="shopCategory">
                   <option value="avatars">Avatars</option>
+                  <option value="sparkpersons">Spark Person Skins</option>
                   <option value="themes">Themes</option>
                   <option value="hints">Hints</option>
                   <option value="matchstick">Matchstick</option>
-                  <option value="math">Color Sort</option>
-                  <option value="riddle">Riddle Quest</option>
                   <option value="block">Block 8×8</option>
-                  <option value="memory">Memory Match</option>
-                  <option value="word">Word Scramble</option>
+                  <option value="spark">Spark Focus</option>
+                  <option value="fireleap">Spark Finder</option>
                   <option value="crush">Color Flow</option>
+                  <option value="math">Color Sort</option>
+                  <option value="word">Word Scramble</option>
                   <option value="jigsaw">Jigsaw Fit</option>
+                  <option value="memory">Memory Match</option>
+                  <option value="riddle">Riddle Quest</option>
                 </select>
               </div>
               <div class="field"><label>TITLE</label><input id="shopTitle" placeholder="Display title" /></div>
@@ -481,16 +484,19 @@
               <select id="shopFilterCat" onchange="renderShopItems()">
                 <option value="all">All Categories</option>
                 <option value="avatars">Avatars</option>
+                <option value="sparkpersons">Spark Person Skins</option>
                 <option value="themes">Themes</option>
                 <option value="hints">Hints</option>
                 <option value="matchstick">Matchstick</option>
-                <option value="math">Color Sort</option>
-                <option value="riddle">Riddle Quest</option>
                 <option value="block">Block 8×8</option>
-                <option value="memory">Memory Match</option>
-                <option value="word">Word Scramble</option>
+                <option value="spark">Spark Focus</option>
+                <option value="fireleap">Spark Finder</option>
                 <option value="crush">Color Flow</option>
+                <option value="math">Color Sort</option>
+                <option value="word">Word Scramble</option>
                 <option value="jigsaw">Jigsaw Fit</option>
+                <option value="memory">Memory Match</option>
+                <option value="riddle">Riddle Quest</option>
               </select>
             </div>
             <table>
@@ -692,6 +698,15 @@
     let currentCfg = {};
     let adminToken = localStorage.getItem('mm_admin_token') || '';
 
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -878,6 +893,7 @@
         : ((fbAnalytics && fbAnalytics.ok && Array.isArray(fbAnalytics.players)) ? fbAnalytics.players : [])
             .filter(p => !q || (p.name || '').toLowerCase().includes(q) || (p.id || '').toLowerCase().includes(q))
             .map(p => ({
+              id: p.id,
               name: p.name || 'Player',
               email: (p.platform || 'mobile') + ' • ' + p.id,
               emailVerified: true,
@@ -886,19 +902,24 @@
               hintsRemaining: p.hintsRemaining || 0,
               completedCount: p.cleared || 0,
               totalPlaySeconds: p.totalPlaySeconds || 0,
+              modes: p.modes || {},
               isFirebaseOnly: true,
             }));
 
       document.getElementById('usersTbody').innerHTML = sourceList.length ? sourceList.map(u => {
         if (u.isFirebaseOnly) {
+          const safeId = escHtml(u.id).replace(/'/g, '');
           return '<tr>' +
-            '<td><b>' + u.name + '</b><div style="font-size:11px;color:var(--muted);">' + u.email + '</div></td>' +
+            '<td><b>' + escHtml(u.name) + '</b><div style="font-size:11px;color:var(--muted);">' + escHtml(u.email) + '</div></td>' +
             '<td><span class="badge badge-ok">FIREBASE LIVE</span></td>' +
             '<td>' + u.coins + '</td>' +
             '<td>' + u.hintsRemaining + '</td>' +
             '<td>' + u.completedCount + '</td>' +
             '<td>' + Math.round((u.totalPlaySeconds || 0) / 60) + 'm</td>' +
-            '<td style="font-size:11px;color:var(--muted);">Synced via Firebase</td>' +
+            '<td style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button class="btn btn-sm" onclick="viewFirebasePlayer(\'' + safeId + '\')">Stats</button>' +
+              '<button class="btn btn-sm btn-danger" onclick="delFirebasePlayer(\'' + safeId + '\')">Delete</button>' +
+            '</td>' +
           '</tr>';
         }
         const safeEmail = (u.email || '').replace(/'/g, "\\'");
@@ -906,7 +927,7 @@
           ? '<span class="badge badge-ban">SUSPENDED</span>'
           : (u.emailVerified ? '<span class="badge badge-ok">VERIFIED</span>' : '<span class="badge badge-warn">PENDING</span>');
         return '<tr>' +
-          '<td><b>' + (u.name || 'Player') + '</b><div style="font-size:11px;color:var(--muted);">' + u.email + '</div></td>' +
+          '<td><b>' + escHtml(u.name || 'Player') + '</b><div style="font-size:11px;color:var(--muted);">' + escHtml(u.email) + '</div></td>' +
           '<td>' + statusBadge + '</td>' +
           '<td>' + (u.coins || 0) + '</td>' +
           '<td>' + (u.hintsRemaining || 0) + '</td>' +
@@ -920,6 +941,23 @@
           '</td>' +
         '</tr>';
       }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No matching players found.</td></tr>';
+    }
+
+    function viewFirebasePlayer(id) {
+      const p = (fbAnalytics && fbAnalytics.players || []).find(x => x.id === id);
+      if (!p) return;
+      const lines = Object.entries(p.modes || {})
+        .map(([k, v]) => k.toUpperCase() + ': ' + (v.cleared || 0) + ' stages (L' + (v.level || 1) + ', ' + (v.score || 0) + ' pts)');
+      alert('Player: ' + (p.name || 'Player') + '\nID: ' + p.id + '\nPlatform: ' + (p.platform || 'mobile') + '\n\n' + lines.join('\n'));
+    }
+
+    async function delFirebasePlayer(id) {
+      if (!confirm('Remove player "' + id + '" from Firebase Leaderboard?')) return;
+      const res = await adminFetch('/admin/firebase-player?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      const d = await res.json();
+      if (!res.ok || !d.ok) { showToast(d.error || 'Delete failed'); return; }
+      showToast('Firebase player removed');
+      loadAll();
     }
 
     function renderAudit(logs) {
@@ -1026,9 +1064,11 @@
         estimatedEcpmUsd: Number(document.getElementById('cfgEcpm').value || 3.5),
         monthlyTargetInr: Number(document.getElementById('cfgMonthlyTarget').value || 0),
       };
-      await adminFetch('/admin/config', {
+      const res = await adminFetch('/admin/config', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { showToast(data.error || 'Failed to save configuration'); return; }
       showToast('Configuration saved!');
       loadAll();
     }

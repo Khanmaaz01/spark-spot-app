@@ -19,7 +19,7 @@ import {
 import { GameMode } from '../types/puzzle';
 
 const STORAGE_KEY = '@matchstick_puzzle_state_v3';
-const INITIAL_COINS = 10000;
+const INITIAL_COINS = 0;
 const FIRST_CLEAR_COINS = 25;
 const REPLAY_CLEAR_COINS = 5;
 const DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
