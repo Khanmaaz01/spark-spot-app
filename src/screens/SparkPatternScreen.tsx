@@ -52,12 +52,12 @@ function buildPatternRound(level: number, stageId: number, roundIndex: number) {
   const rand = mulberry32(seed);
 
   let gridSize = 3;
-  if (globalStage >= 12) {
+  if (globalStage >= 15) {
     gridSize = roundIndex >= 1 ? 5 : 4;
-  } else if (globalStage >= 3) {
-    gridSize = roundIndex === 0 ? 3 : roundIndex <= 2 ? 4 : 5;
+  } else if (globalStage >= 5) {
+    gridSize = roundIndex === 0 ? 3 : 4;
   } else {
-    gridSize = roundIndex <= 1 ? 3 : 4;
+    gridSize = 3;
   }
 
   const totalCells = gridSize * gridSize;
@@ -77,7 +77,7 @@ function buildPatternRound(level: number, stageId: number, roundIndex: number) {
   return {
     gridSize,
     sequence: indices.slice(0, seqLength),
-    stepMs: Math.max(140, 420 - (globalStage - 1) * 8 - roundIndex * 30),
+    stepMs: Math.max(240, 760 - (globalStage - 1) * 14 - roundIndex * 45),
   };
 }
 
@@ -300,10 +300,10 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
         const onT = setTimeout(() => {
           setActiveFlashCell(cellIdx);
           playSoundEffect('snap', soundEnabled);
-        }, idx * (stepMs + 130) + 250);
+        }, idx * (stepMs + 190) + 300);
         const offT = setTimeout(() => {
           setActiveFlashCell(null);
-        }, idx * (stepMs + 130) + 250 + stepMs);
+        }, idx * (stepMs + 190) + 300 + stepMs);
         timersRef.current.push(onT, offT);
       });
 
@@ -311,7 +311,7 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
         setActiveFlashCell(null);
         setPhase('recall');
         setStatusMsg(`Tap ${seq.length} pads in Spark Person's exact order!`);
-      }, seq.length * (stepMs + 130) + 350);
+      }, seq.length * (stepMs + 190) + 380);
       timersRef.current.push(doneT);
     },
     [clearAllTimers, soundEnabled]
