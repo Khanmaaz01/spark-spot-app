@@ -34,6 +34,12 @@ type Props = NativeStackScreenProps<RootStackParamList, 'SparkJumpPuzzle'>;
 
 const ROUNDS_PER_STAGE = 4;
 
+const SIMILAR_THEME_GROUPS: MatchstickThemeId[][] = [
+  ['classic', 'sunset', 'crimson'],
+  ['royal', 'midnight', 'ocean'],
+  ['emerald', 'ocean', 'classic'],
+];
+
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -49,9 +55,10 @@ interface SpotterRound {
   gridSize: number;
   mode: 'odd' | 'match';
   targetThemeId: MatchstickThemeId;
-  targetIndex: number;
+  targetIndices: number[];
   cellThemes: MatchstickThemeId[];
   timeSeconds: number;
+  shuffleMs: number;
 }
 
 function buildSpotterRound(level: number, stageId: number, roundIndex: number): SpotterRound {
@@ -59,47 +66,66 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
   const seed = ((level * 81911) ^ (stageId * 1777) ^ ((roundIndex + 1) * 439) ^ 0x3c91a2) >>> 0;
   const rand = mulberry32(seed);
 
-  let gridSize = 2;
-  if (globalStage >= 10) {
-    gridSize = roundIndex >= 2 ? 5 : 4;
-  } else if (globalStage >= 3) {
-    gridSize = roundIndex === 0 ? 3 : roundIndex <= 2 ? 4 : 5;
+  let gridSize = 3;
+  if (globalStage >= 12) {
+    gridSize = roundIndex >= 2 ? 6 : 5;
+  } else if (globalStage >= 4) {
+    gridSize = roundIndex === 0 ? 4 : roundIndex <= 2 ? 5 : 6;
   } else {
-    gridSize = roundIndex === 0 ? 2 : roundIndex <= 2 ? 3 : 4;
+    gridSize = roundIndex === 0 ? 3 : roundIndex <= 2 ? 4 : 5;
   }
 
   const total = gridSize * gridSize;
-  const themeIds = MATCHSTICK_THEMES.map((t) => t.id);
-  const tIdx = Math.floor(rand() * themeIds.length);
-  const targetThemeId = themeIds[tIdx];
-  const otherThemes = themeIds.filter((id) => id !== targetThemeId);
+  const group = SIMILAR_THEME_GROUPS[Math.floor(rand() * SIMILAR_THEME_GROUPS.length)];
+  const allIds = MATCHSTICK_THEMES.map((t) => t.id);
+  const targetThemeId = group[Math.floor(rand() * group.length)];
+  const closeOthers = group.filter((id) => id !== targetThemeId);
+  const fallbackOthers = allIds.filter((id) => id !== targetThemeId);
+  const decoyPool = closeOthers.length > 0 ? closeOthers : fallbackOthers;
 
   const mode: 'odd' | 'match' = roundIndex % 2 === 0 ? 'odd' : 'match';
-  const targetIndex = Math.floor(rand() * total);
+  const targetCount =
+    roundIndex >= 2 || globalStage >= 6 ? Math.min(3, 1 + Math.floor((roundIndex + 1) / 2)) : 1;
+
+  const indices = Array.from({ length: total }, (_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = indices[i];
+    indices[i] = indices[j];
+    indices[j] = tmp;
+  }
+  const targetIndices = indices.slice(0, targetCount);
+  const targetSet = new Set(targetIndices);
 
   const cellThemes: MatchstickThemeId[] = [];
   if (mode === 'odd') {
-    const baseTheme = otherThemes[Math.floor(rand() * otherThemes.length)];
+    const baseTheme = decoyPool[Math.floor(rand() * decoyPool.length)];
     for (let i = 0; i < total; i++) {
-      cellThemes.push(i === targetIndex ? targetThemeId : baseTheme);
+      cellThemes.push(targetSet.has(i) ? targetThemeId : baseTheme);
     }
   } else {
     for (let i = 0; i < total; i++) {
       cellThemes.push(
-        i === targetIndex
+        targetSet.has(i)
           ? targetThemeId
-          : otherThemes[Math.floor(rand() * otherThemes.length)]
+          : decoyPool[Math.floor(rand() * decoyPool.length)]
       );
     }
   }
 
-  const timeSeconds = Math.max(12, 22 - Math.floor((globalStage - 1) / 6) - roundIndex);
-  return { gridSize, mode, targetThemeId, targetIndex, cellThemes, timeSeconds };
+  const timeSeconds = Math.max(10, 17 - Math.floor((globalStage - 1) / 6) - roundIndex);
+  const shuffleMs =
+    roundIndex >= 2 || globalStage >= 5
+      ? Math.max(1100, 2100 - (globalStage - 1) * 20 - roundIndex * 180)
+      : 0;
+
+  return { gridSize, mode, targetThemeId, targetIndices, cellThemes, timeSeconds, shuffleMs };
 }
 
 interface SpotterCell3DProps {
   cellSize: number;
   themeId: MatchstickThemeId;
+  isFound: boolean;
   isHinted: boolean;
   isWrong: boolean;
   isDark: boolean;
@@ -109,6 +135,7 @@ interface SpotterCell3DProps {
 const SpotterCell3DInner: React.FC<SpotterCell3DProps> = ({
   cellSize,
   themeId,
+  isFound,
   isHinted,
   isWrong,
   isDark,
@@ -121,49 +148,58 @@ const SpotterCell3DInner: React.FC<SpotterCell3DProps> = ({
       withSpring(1.06, { damping: 9, stiffness: 260 }),
       withSpring(1, { damping: 12 })
     );
-  }, [themeId, popScale]);
+  }, [themeId, isFound, popScale]);
 
   const animStyle = useAnimatedStyle(() => ({
     transform: [{ scale: popScale.value }],
   }));
 
-  const bg = isWrong
+  const bg = isFound
     ? isDark
-      ? '#4C1D1D'
-      : '#FEE2E2'
-    : isHinted
+      ? '#14532D'
+      : '#DCFCE7'
+    : isWrong
       ? isDark
-        ? '#4A3808'
-        : '#FEF3C7'
-      : isDark
-        ? '#262C3A'
-        : '#FFF8EE';
+        ? '#4C1D1D'
+        : '#FEE2E2'
+      : isHinted
+        ? isDark
+          ? '#4A3808'
+          : '#FEF3C7'
+        : isDark
+          ? '#262C3A'
+          : '#FFF8EE';
 
-  const borderCol = isWrong
-    ? '#EF4444'
-    : isHinted
-      ? '#F59E0B'
-      : isDark
-        ? '#374151'
-        : '#E6D6C1';
+  const borderCol = isFound
+    ? '#22C55E'
+    : isWrong
+      ? '#EF4444'
+      : isHinted
+        ? '#F59E0B'
+        : isDark
+          ? '#374151'
+          : '#E6D6C1';
 
-  const lipCol = isWrong
-    ? '#991B1B'
-    : isHinted
-      ? '#B45309'
-      : isDark
-        ? '#141821'
-        : '#D5C3AC';
+  const lipCol = isFound
+    ? '#15803D'
+    : isWrong
+      ? '#991B1B'
+      : isHinted
+        ? '#B45309'
+        : isDark
+          ? '#141821'
+          : '#D5C3AC';
 
   return (
     <Animated.View style={animStyle}>
       <Pressable
         onPressIn={onPress}
+        disabled={isFound}
         style={({ pressed }) => [
           {
             width: cellSize,
             height: cellSize,
-            borderRadius: 18,
+            borderRadius: cellSize < 52 ? 13 : 17,
             backgroundColor: bg,
             borderWidth: 2,
             borderColor: borderCol,
@@ -176,19 +212,19 @@ const SpotterCell3DInner: React.FC<SpotterCell3DProps> = ({
           },
         ]}
       >
-        <ThemedSparkPersonSvg size={Math.max(32, cellSize * 0.72)} themeId={themeId} />
-        {isHinted && (
+        <ThemedSparkPersonSvg size={Math.max(28, cellSize * 0.72)} themeId={themeId} />
+        {isHinted && !isFound && (
           <View
             style={{
               position: 'absolute',
-              top: 3,
+              top: 2,
               backgroundColor: '#FBBF24',
-              paddingHorizontal: 6,
+              paddingHorizontal: 5,
               paddingVertical: 1,
-              borderRadius: 8,
+              borderRadius: 7,
             }}
           >
-            <Text style={{ fontSize: 9, fontWeight: '900', color: '#1E1B18' }}>TAP</Text>
+            <Text style={{ fontSize: 8.5, fontWeight: '900', color: '#1E1B18' }}>TAP</Text>
           </View>
         )}
       </Pressable>
@@ -239,6 +275,7 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
 
   const [roundData, setRoundData] = useState(() => buildSpotterRound(level, stageId, 0));
   const [secondsLeft, setSecondsLeft] = useState(roundData.timeSeconds);
+  const [foundCells, setFoundCells] = useState<Set<number>>(new Set());
   const [wrongCells, setWrongCells] = useState<Set<number>>(new Set());
   const [hintActive, setHintActive] = useState(false);
 
@@ -261,6 +298,7 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
       setRoundData(next);
       setRoundIndex(targetRound);
       setSecondsLeft(next.timeSeconds);
+      setFoundCells(new Set());
       setWrongCells(new Set());
       setHintActive(false);
     },
@@ -274,6 +312,7 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
     !showRoundComplete &&
     !showExitConfirm;
 
+  // Countdown timer
   useEffect(() => {
     if (!isPlaying) return;
     const t = setInterval(() => {
@@ -296,28 +335,62 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
     return () => clearInterval(t);
   }, [isPlaying, roundData.timeSeconds, soundEnabled]);
 
+  // Live position swapper on harder rounds so the board stays dynamic
+  useEffect(() => {
+    if (!isPlaying || roundData.shuffleMs <= 0) return;
+    const interval = setInterval(() => {
+      setRoundData((prev) => {
+        const total = prev.cellThemes.length;
+        if (total < 4) return prev;
+        const a = Math.floor(Math.random() * total);
+        let b = Math.floor(Math.random() * total);
+        while (b === a) b = Math.floor(Math.random() * total);
+        if (foundCells.has(a) || foundCells.has(b)) return prev;
+
+        const nextThemes = [...prev.cellThemes];
+        const tmp = nextThemes[a];
+        nextThemes[a] = nextThemes[b];
+        nextThemes[b] = tmp;
+
+        const nextTargets = prev.targetIndices.map((idx) =>
+          idx === a ? b : idx === b ? a : idx
+        );
+        return { ...prev, cellThemes: nextThemes, targetIndices: nextTargets };
+      });
+      playSoundEffect('tap', soundEnabled);
+    }, roundData.shuffleMs);
+    return () => clearInterval(interval);
+  }, [foundCells, isPlaying, roundData.shuffleMs, soundEnabled]);
+
   const handleCellPress = useCallback(
     (idx: number) => {
-      if (!isPlaying) return;
+      if (!isPlaying || foundCells.has(idx)) return;
 
-      if (idx === roundData.targetIndex) {
+      if (roundData.targetIndices.includes(idx)) {
         playSoundEffect('coin', soundEnabled);
         if (hapticsEnabled) {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         }
-        if (roundIndex + 1 < ROUNDS_PER_STAGE) {
+        const nextFound = new Set(foundCells).add(idx);
+        setFoundCells(nextFound);
+
+        if (nextFound.size >= roundData.targetIndices.length) {
           playSoundEffect('clear', soundEnabled);
-          setShowRoundComplete(true);
-          const t = setTimeout(() => {
-            setShowRoundComplete(false);
-            loadRound(roundIndex + 1);
-          }, 950);
-          timersRef.current.push(t);
-        } else {
-          playSoundEffect('clear', soundEnabled);
-          const res = completeStage(level, stageId, 'sparkjump');
-          setEarnedCoins(res.earnedCoins);
-          setShowClearStamp(true);
+          if (hapticsEnabled) {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+          }
+          if (roundIndex + 1 < ROUNDS_PER_STAGE) {
+            setShowRoundComplete(true);
+            const t = setTimeout(() => {
+              setShowRoundComplete(false);
+              loadRound(roundIndex + 1);
+            }, 950);
+            timersRef.current.push(t);
+          } else {
+            const res = completeStage(level, stageId, 'sparkjump');
+            setEarnedCoins(res.earnedCoins);
+            setShowClearStamp(true);
+          }
         }
       } else {
         playSoundEffect('error', soundEnabled);
@@ -336,11 +409,12 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
     [
       completeStage,
       failedAttempts,
+      foundCells,
       hapticsEnabled,
       isPlaying,
       level,
       loadRound,
-      roundData.targetIndex,
+      roundData.targetIndices,
       roundIndex,
       soundEnabled,
       stageId,
@@ -374,8 +448,8 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
     navigateAfterClear();
   }, [adsEnabled, interstitialEveryN, navigateAfterClear, stageId]);
 
-  const gap = roundData.gridSize >= 5 ? 7 : 10;
-  const maxBoard = Math.min(width - 40, height - 380, 420);
+  const gap = roundData.gridSize >= 5 ? 6 : 9;
+  const maxBoard = Math.min(width - 36, height - 370, 420);
   const cellSize = Math.floor((maxBoard - gap * (roundData.gridSize - 1)) / roundData.gridSize);
 
   return (
@@ -399,40 +473,46 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
                 Round {roundIndex + 1}/{ROUNDS_PER_STAGE} • {roundData.gridSize}×{roundData.gridSize}
               </Text>
             </View>
+            <View style={styles.pill}>
+              <Ionicons name="eye" size={15} color="#F59E0B" />
+              <Text style={styles.pillText}>
+                {foundCells.size}/{roundData.targetIndices.length}
+              </Text>
+            </View>
             <TimerBadge secondsLeft={secondsLeft} />
           </View>
 
-          {/* Brain Prompt Banner */}
           <View style={styles.promptCard}>
             {roundData.mode === 'odd' ? (
               <Text style={styles.promptTitle}>
-                Spot the <Text style={{ color: '#D93829' }}>DIFFERENT</Text> Spark Person!
+                Spot {roundData.targetIndices.length > 1 ? `ALL ${roundData.targetIndices.length}` : 'the'}{' '}
+                <Text style={{ color: '#D93829' }}>DIFFERENT</Text> Spark!
               </Text>
             ) : (
               <View style={styles.matchRow}>
-                <Text style={styles.promptTitle}>Find this EXACT Spark:</Text>
-                <ThemedSparkPersonSvg size={38} themeId={roundData.targetThemeId} />
+                <Text style={styles.promptTitle}>
+                  Find {roundData.targetIndices.length > 1 ? `${roundData.targetIndices.length}×` : 'this'} Spark:
+                </Text>
+                <ThemedSparkPersonSvg size={36} themeId={roundData.targetThemeId} />
               </View>
             )}
           </View>
 
-          {/* 3D Spark Grid */}
           <View style={{ gap }}>
             {Array.from({ length: roundData.gridSize }, (_, r) => (
               <View key={r} style={{ flexDirection: 'row', gap }}>
                 {Array.from({ length: roundData.gridSize }, (_, c) => {
                   const idx = r * roundData.gridSize + c;
+                  const isTarget = roundData.targetIndices.includes(idx);
                   const isTutorial =
-                    level === 1 &&
-                    stageId === 1 &&
-                    roundIndex === 0 &&
-                    idx === roundData.targetIndex;
+                    level === 1 && stageId === 1 && roundIndex === 0 && isTarget;
                   return (
                     <SpotterCell3D
                       key={c}
                       cellSize={cellSize}
                       themeId={roundData.cellThemes[idx]}
-                      isHinted={(hintActive || isTutorial) && idx === roundData.targetIndex}
+                      isFound={foundCells.has(idx)}
+                      isHinted={(hintActive || isTutorial) && isTarget}
                       isWrong={wrongCells.has(idx)}
                       isDark={isDark}
                       onPress={() => handleCellPress(idx)}
@@ -445,7 +525,11 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
 
           <View style={styles.controlsRow}>
             <HintButton hintsRemaining={hintsRemaining} onPress={handleHint} />
-            <Text style={styles.hintCaption}>Hint highlights the target Spark!</Text>
+            <Text style={styles.hintCaption}>
+              {roundData.shuffleMs > 0
+                ? 'Watch out — Spark Persons swap spots!'
+                : 'Hint highlights the target Spark!'}
+            </Text>
           </View>
         </View>
 
@@ -535,28 +619,28 @@ const makeStyles = (colors: ThemeColors) =>
       flex: 1,
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 16,
+      paddingHorizontal: 14,
       paddingVertical: 8,
     },
     infoRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 10,
+      gap: 8,
     },
     pill: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 6,
+      gap: 5,
       backgroundColor: colors.cardBackground,
       borderWidth: 1.5,
       borderBottomWidth: 4,
       borderColor: colors.unlockedBorder,
-      paddingHorizontal: 12,
+      paddingHorizontal: 11,
       paddingVertical: 6,
       borderRadius: 999,
     },
     pillText: {
-      fontSize: 13,
+      fontSize: 12.5,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -566,13 +650,13 @@ const makeStyles = (colors: ThemeColors) =>
       borderBottomWidth: 4,
       borderColor: colors.unlockedBorder,
       borderRadius: 18,
-      paddingHorizontal: 18,
-      paddingVertical: 8,
+      paddingHorizontal: 16,
+      paddingVertical: 7,
       alignItems: 'center',
       justifyContent: 'center',
     },
     promptTitle: {
-      fontSize: 15,
+      fontSize: 14.5,
       fontWeight: '900',
       color: colors.textPrimary,
     },
@@ -584,7 +668,7 @@ const makeStyles = (colors: ThemeColors) =>
     controlsRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 14,
+      gap: 12,
     },
     hintCaption: {
       fontSize: 12,
