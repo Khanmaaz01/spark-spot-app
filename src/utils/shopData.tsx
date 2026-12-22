@@ -87,6 +87,30 @@ export const GAME_UPGRADES: GameUpgradeCardDef[] = [
     accent: '#D97706',
     iconBg: '#FEF3C7',
   },
+  {
+    mode: 'sparkjump',
+    game: 'Spark Spotter',
+    product: PLAY_PRODUCTS.SPARKSPOTTER_PRO,
+    icon: 'sparkles',
+    accent: '#10B981',
+    iconBg: '#D1FAE5',
+  },
+  {
+    mode: 'sparkpattern',
+    game: 'Spark Pattern',
+    product: PLAY_PRODUCTS.SPARKPATTERN_PRO,
+    icon: 'apps',
+    accent: '#EC4899',
+    iconBg: '#FCE7F3',
+  },
+  {
+    mode: 'sparkreflex',
+    game: 'Spark Reflex',
+    product: PLAY_PRODUCTS.SPARKREFLEX_PRO,
+    icon: 'flash',
+    accent: '#0EA5E9',
+    iconBg: '#E0F2FE',
+  },
 ];
 
 export interface GameCosmeticDef {
@@ -140,6 +164,36 @@ export const GAME_COSMETICS: GameCosmeticDef[] = [
     icon: 'eye',
     accent: '#D97706',
     iconBg: '#FEF3C7',
+  },
+  {
+    id: 'spotter_neon_frame',
+    mode: 'sparkjump',
+    category: 'GRID SKIN',
+    title: 'Emerald Neon Pads',
+    desc: 'Glowing emerald 3D pads in Spark Spotter',
+    icon: 'sparkles',
+    accent: '#10B981',
+    iconBg: '#D1FAE5',
+  },
+  {
+    id: 'pattern_ruby_pads',
+    mode: 'sparkpattern',
+    category: 'PAD SKIN',
+    title: 'Ruby Glow Pads',
+    desc: 'Rich ruby flash aura on Spark Pattern pads',
+    icon: 'apps',
+    accent: '#EC4899',
+    iconBg: '#FCE7F3',
+  },
+  {
+    id: 'reflex_lightning',
+    mode: 'sparkreflex',
+    category: 'SPARK SKIN',
+    title: 'Electric Bolt Aura',
+    desc: 'High-voltage cyan glow when catching Sparks in Spark Reflex',
+    icon: 'flash',
+    accent: '#0EA5E9',
+    iconBg: '#E0F2FE',
   },
 ];
 

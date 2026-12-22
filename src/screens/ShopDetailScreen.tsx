@@ -127,6 +127,12 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
       unlockGameUpgrades(['spark']);
     } else if (sku === PLAY_PRODUCTS.FIRELEAP_PRO.sku) {
       unlockGameUpgrades(['fireleap']);
+    } else if (sku === PLAY_PRODUCTS.SPARKSPOTTER_PRO.sku) {
+      unlockGameUpgrades(['sparkjump']);
+    } else if (sku === PLAY_PRODUCTS.SPARKPATTERN_PRO.sku) {
+      unlockGameUpgrades(['sparkpattern']);
+    } else if (sku === PLAY_PRODUCTS.SPARKREFLEX_PRO.sku) {
+      unlockGameUpgrades(['sparkreflex']);
     }
   };
 
@@ -395,7 +401,7 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           <>
             <View style={styles.topActionRow}>
               <Text style={[styles.sectionSub, { flex: 1 }]}>
-                Changes matchsticks, tiles &amp; accents across all 8 games.
+                Changes matchsticks, tiles &amp; accents across all 6 games.
               </Text>
               <Pressable
                 onPress={() =>
