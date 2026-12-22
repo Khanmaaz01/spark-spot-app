@@ -63,6 +63,7 @@ interface ReflexBox3DProps {
   cellSize: number;
   state: CellPop;
   isDark: boolean;
+  isTutorial?: boolean;
   sparkSkinId: MatchstickThemeId;
   onPress: () => void;
 }
@@ -71,6 +72,7 @@ const ReflexBox3DInner: React.FC<ReflexBox3DProps> = ({
   cellSize,
   state,
   isDark,
+  isTutorial = false,
   sparkSkinId,
   onPress,
 }) => {
@@ -198,9 +200,27 @@ const ReflexBox3DInner: React.FC<ReflexBox3DProps> = ({
             },
           ]}
         >
-          <Ionicons name="water" size={Math.max(22, cellSize * 0.34)} color="#FFFFFF" />
+        <Ionicons name="water" size={Math.max(22, cellSize * 0.34)} color="#FFFFFF" />
         </Animated.View>
       ) : null}
+      {isTutorial && state === 'spark' && (
+        <View
+          style={{
+            position: 'absolute',
+            top: 4,
+            backgroundColor: '#FBBF24',
+            paddingHorizontal: 6,
+            paddingVertical: 1,
+            borderRadius: 8,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 2,
+          }}
+        >
+          <Ionicons name="arrow-down" size={10} color="#1E1B18" />
+          <Text style={{ fontSize: 9, fontWeight: '900', color: '#1E1B18' }}>TAP</Text>
+        </View>
+      )}
     </Pressable>
   );
 };
@@ -472,6 +492,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
                       cellSize={cellSize}
                       state={cells[idx] ?? 'empty'}
                       isDark={isDark}
+                      isTutorial={level === 1 && stageId === 1 && roundIndex === 0}
                       sparkSkinId={sparkSkinId}
                       onPress={() => handleCellPress(idx)}
                     />

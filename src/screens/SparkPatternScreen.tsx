@@ -478,12 +478,18 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
               <View key={r} style={{ flexDirection: 'row', gap }}>
                 {Array.from({ length: roundData.gridSize }, (_, c) => {
                   const idx = r * roundData.gridSize + c;
+                  const isTutorial =
+                    level === 1 &&
+                    stageId === 1 &&
+                    roundIndex === 0 &&
+                    phase === 'recall' &&
+                    roundData.sequence[userStep] === idx;
                   return (
                     <PatternCell3D
                       key={c}
                       cellSize={cellSize}
                       isFlashing={activeFlashCell === idx}
-                      isHint={hintFlashCell === idx}
+                      isHint={hintFlashCell === idx || isTutorial}
                       disabled={phase !== 'recall'}
                       isDark={isDark}
                       sparkSkinId={sparkSkinId}

@@ -567,7 +567,15 @@ export const FireLeapScreen: React.FC<Props> = ({ navigation, route }) => {
               cellH={cellSize}
               hasSpark={config.initialSparkIndices.includes(boxId)}
               isLifted={liftedBoxes.has(boxId)}
-              isHinted={hintBoxId === boxId}
+              isHinted={
+                hintBoxId === boxId ||
+                (level === 1 &&
+                  stageId === 1 &&
+                  roundIndex === 0 &&
+                  phase === 'pick' &&
+                  config.initialSparkIndices.includes(boxId) &&
+                  !foundSparks.has(boxId))
+              }
               isShaking={shakingBoxes.has(boxId)}
               phase={phase}
               swapDurationMs={config.swapDurationMs}

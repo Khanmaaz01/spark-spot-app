@@ -521,6 +521,16 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
     navigateAfterClear();
   }, [adsEnabled, interstitialEveryN, navigateAfterClear, stageId]);
 
+  const tutorialTargetCoord = useMemo(() => {
+    if (level !== 1 || stageId !== 1 || roundIndex !== 0 || isIgniting) return null;
+    const unaligned = grid.flat().find((cell) => {
+      if (!cell.onSolutionPath || !cell.rotatable) return false;
+      if (cell.shape === 'straight') return cell.rotation % 2 !== cell.solvedRotation % 2;
+      return cell.rotation !== cell.solvedRotation;
+    });
+    return unaligned ? `${unaligned.row},${unaligned.col}` : 'IGNITE';
+  }, [grid, isIgniting, level, roundIndex, stageId]);
+
   const gridSize = grid.length || 3;
   const targetCount = useMemo(
     () => grid.flat().filter((c) => c.kind === 'target').length,
@@ -594,7 +604,9 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
                         cell={cell}
                         cellSize={cellSize}
                         isLit={isLit}
-                        isHinted={hintedCoord === `${r},${c}`}
+                        isHinted={
+                          hintedCoord === `${r},${c}` || tutorialTargetCoord === `${r},${c}`
+                        }
                         isDark={isDark}
                         onPress={() => handleTilePress(r, c)}
                       />
@@ -635,7 +647,11 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
             >
               <Ionicons name="flame" size={22} color="#FFFFFF" />
               <Text style={styles.igniteBtnText}>
-                {isIgniting ? 'IGNITING...' : 'LIGHT MATCH!'}
+                {isIgniting
+                  ? 'IGNITING...'
+                  : tutorialTargetCoord === 'IGNITE'
+                    ? 'TAP LIGHT MATCH! ↑'
+                    : 'LIGHT MATCH!'}
               </Text>
             </Pressable>
 

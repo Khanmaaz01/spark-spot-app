@@ -221,6 +221,12 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
           return (off + lane.dir + COLS) % COLS;
         })
       );
+      // Ride along with the moving raft so water never replaces the box under Spark Person
+      setPlayerPos((prev) => {
+        const lane = roundData.lanes[prev.row];
+        if (!lane || !lane.moving) return prev;
+        return { row: prev.row, col: (prev.col + lane.dir + COLS) % COLS };
+      });
     }, tickMs);
     return () => clearInterval(interval);
   }, [
@@ -439,10 +445,17 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
                           ? '#0A2847'
                           : '#93C5FD';
 
+                  const isTutorial =
+                    level === 1 &&
+                    stageId === 1 &&
+                    roundIndex === 0 &&
+                    r === Math.max(0, playerPos.row - 1) &&
+                    ((r === 0 && c === roundData.goalCol) || (r > 0 && safe && !isPlayer));
+
                   return (
                     <Pressable
                       key={c}
-                      onPress={() => {
+                      onPressIn={() => {
                         const dr = r - playerPos.row;
                         const dc = c - playerPos.col;
                         if (Math.abs(dr) + Math.abs(dc) === 1) {
@@ -454,8 +467,8 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
                         height: cellSize,
                         borderRadius: 14,
                         backgroundColor: bg,
-                        borderWidth: isHint ? 2.5 : 1.5,
-                        borderColor: isHint
+                        borderWidth: isHint || isTutorial ? 2.5 : 1.5,
+                        borderColor: isHint || isTutorial
                           ? '#FBBF24'
                           : safe || lane.isSafeBank
                             ? 'rgba(0,0,0,0.12)'
@@ -486,6 +499,12 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
                           color={isDark ? '#60A5FA' : '#2563EB'}
                         />
                       ) : null}
+                      {isTutorial && !isPlayer && (
+                        <View style={styles.tutorialPill}>
+                          <Ionicons name="arrow-down" size={11} color="#1E1B18" />
+                          <Text style={styles.tutorialPillText}>TAP</Text>
+                        </View>
+                      )}
                     </Pressable>
                   );
                 })}
@@ -494,26 +513,16 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
           </View>
 
           <Text style={styles.statusText}>
-            {statusMsg ?? 'Tap an adjacent tile or use the arrows below to jump!'}
+            {statusMsg ?? 'Tap any adjacent wooden raft to hop!'}
           </Text>
 
-          {/* Controls */}
+          {/* Touch-only Controls */}
           <View style={styles.controlsRow}>
             <HintButton hintsRemaining={hintsRemaining} onPress={handleHint} />
-            <View style={styles.dpad}>
-              <Pressable onPressIn={() => handleMove(0, -1)} style={styles.dirBtn}>
-                <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
-              </Pressable>
-              <Pressable onPressIn={() => handleMove(-1, 0)} style={styles.jumpUpBtn}>
-                <Ionicons name="arrow-up" size={26} color="#FFFFFF" />
-              </Pressable>
-              <Pressable onPressIn={() => handleMove(0, 1)} style={styles.dirBtn}>
-                <Ionicons name="arrow-forward" size={24} color={colors.textPrimary} />
-              </Pressable>
+            <View style={styles.touchHintPill}>
+              <Ionicons name="finger-print" size={18} color="#10B981" />
+              <Text style={styles.touchHintText}>Tap rafts directly to hop!</Text>
             </View>
-            <Pressable onPressIn={() => handleMove(1, 0)} style={styles.dirBtn}>
-              <Ionicons name="arrow-down" size={22} color={colors.textPrimary} />
-            </Pressable>
           </View>
         </View>
 
@@ -658,27 +667,41 @@ const makeStyles = (colors: ThemeColors) =>
       maxWidth: 420,
       paddingBottom: 4,
     },
-    dpad: {
+    touchHintPill: {
+      flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 10,
-    },
-    dirBtn: {
-      width: 50,
+      justifyContent: 'center',
+      gap: 8,
       height: 50,
       borderRadius: 25,
       backgroundColor: colors.cardBackground,
       borderWidth: 1.5,
+      borderBottomWidth: 4,
       borderColor: colors.unlockedBorder,
-      alignItems: 'center',
-      justifyContent: 'center',
+      paddingHorizontal: 14,
     },
-    jumpUpBtn: {
-      width: 60,
-      height: 60,
-      borderRadius: 30,
-      backgroundColor: '#10B981',
+    touchHintText: {
+      fontSize: 13,
+      fontWeight: '800',
+      color: colors.textPrimary,
+    },
+    tutorialPill: {
+      position: 'absolute',
+      top: -10,
+      flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
+      gap: 2,
+      backgroundColor: '#FBBF24',
+      paddingHorizontal: 6,
+      paddingVertical: 1,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: '#B45309',
+    },
+    tutorialPillText: {
+      fontSize: 9,
+      fontWeight: '900',
+      color: '#1E1B18',
     },
   });

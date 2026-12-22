@@ -597,7 +597,15 @@ export const SparkPuzzleScreen: React.FC<Props> = ({ navigation, route }) => {
                 isTarget={config.initialTargetIndices.includes(personId)}
                 isFound={foundTargets.has(personId)}
                 isWrong={wrongPicks.has(personId)}
-                isHinted={hintPersonId === personId}
+                isHinted={
+                  hintPersonId === personId ||
+                  (level === 1 &&
+                    stageId === 1 &&
+                    roundIndex === 0 &&
+                    phase === 'pick' &&
+                    config.initialTargetIndices.includes(personId) &&
+                    !foundTargets.has(personId))
+                }
                 phase={phase}
                 swapDurationMs={config.swapDurationMs}
                 shuffleFadeMs={Math.max(
