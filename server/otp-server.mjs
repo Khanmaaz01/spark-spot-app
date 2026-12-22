@@ -246,7 +246,7 @@ const server = http.createServer(async (req, res) => {
   const reqUrl = new URL(req.url || '/', `http://localhost:${PORT}`);
 
   if (req.method === 'GET' && reqUrl.pathname === '/health') {
-    return sendJson(res, 200, { ok: true, service: 'matchstick-admin', uptimeSec: Math.round(process.uptime()) });
+    return sendJson(res, 200, { ok: true, service: 'sparkspot-admin', uptimeSec: Math.round(process.uptime()) });
   }
 
   if (req.method === 'GET' && reqUrl.pathname === '/admin') {
@@ -471,7 +471,7 @@ const server = http.createServer(async (req, res) => {
         coins: coins ?? 100,
         hintsRemaining: hintsRemaining ?? 3,
         completedCount: completedCount ?? 0,
-        modeLevels: modeLevels ?? { matchstick: 1, math: 1, oneline: 1, block: 1, memory: 1, word: 1 },
+        modeLevels: modeLevels ?? { matchstick: 1, spark: 1, fireleap: 1, sparkjump: 1, sparkpattern: 1, sparkreflex: 1 },
         updatedAt: new Date().toISOString(),
       };
       users.push(record);
