@@ -11,7 +11,7 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://matchstick-puzzle-app.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://spark-spot-app.onrender.com",
         "EXPO_PUBLIC_FIREBASE_DB_URL": "https://sparkspot-59a2f-default-rtdb.firebaseio.com"
       },
       "android": {
@@ -21,7 +21,7 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://matchstick-puzzle-app.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://spark-spot-app.onrender.com",
         "EXPO_PUBLIC_FIREBASE_DB_URL": "https://sparkspot-59a2f-default-rtdb.firebaseio.com"
       },
       "android": {

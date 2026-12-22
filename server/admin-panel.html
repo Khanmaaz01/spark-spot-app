@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MatchStick Control — Studio Admin Panel</title>
+  <title>Spark Spot Control — Studio Admin Panel</title>
   <style>
     :root {
       --bg: #14100D;
@@ -278,7 +278,7 @@
         <div class="brand-row">
           <div class="brand-icon">↗</div>
           <div>
-            <div class="brand-name">MatchStick</div>
+            <div class="brand-name">Spark Spot</div>
             <div class="brand-sub">MIND PUZZLE STUDIO</div>
           </div>
         </div>
@@ -324,9 +324,9 @@
       </header>
 
       <main class="main">
-        <div class="eyebrow">SPARK SPOT • 3-IN-1</div>
+        <div class="eyebrow">SPARK SPOT • 6-IN-1</div>
         <h1 class="page-title" id="pageTitle">Overview</h1>
-        <p class="page-sub" id="pageSub">Real-time Firebase Analytics &amp; Cloud Control across all 3 games.</p>
+        <p class="page-sub" id="pageSub">Real-time Firebase Analytics &amp; Cloud Control across all 6 games.</p>
 
         <!-- 1. OVERVIEW -->
         <section id="tab-overview" class="section active">
@@ -445,9 +445,12 @@
                   <option value="sparkpersons">Spark Person Skins</option>
                   <option value="themes">Themes</option>
                   <option value="hints">Hints</option>
-                  <option value="matchstick">Matchstick</option>
+                  <option value="matchstick">Spark Match</option>
                   <option value="spark">Spark Focus</option>
                   <option value="fireleap">Spark Finder</option>
+                  <option value="sparkjump">Spark Jump</option>
+                  <option value="sparkpattern">Spark Pattern</option>
+                  <option value="sparkreflex">Spark Reflex</option>
                 </select>
               </div>
               <div class="field"><label>TITLE</label><input id="shopTitle" placeholder="Display title" /></div>
@@ -480,9 +483,12 @@
                 <option value="sparkpersons">Spark Person Skins</option>
                 <option value="themes">Themes</option>
                 <option value="hints">Hints</option>
-                <option value="matchstick">Matchstick</option>
+                <option value="matchstick">Spark Match</option>
                 <option value="spark">Spark Focus</option>
                 <option value="fireleap">Spark Finder</option>
+                <option value="sparkjump">Spark Jump</option>
+                <option value="sparkpattern">Spark Pattern</option>
+                <option value="sparkreflex">Spark Reflex</option>
               </select>
             </div>
             <table>
@@ -670,7 +676,7 @@
         </section>
 
         <div class="footer-bar">
-          <span>MATCHSTICK STUDIO / MatchStick Control</span>
+          <span>SPARK SPOT STUDIO / Admin Control</span>
           <span>Firebase Live &amp; Cloud Sync • v1.0.0</span>
         </div>
       </main>
@@ -820,9 +826,12 @@
       const fbModes = fbAnalytics && fbAnalytics.ok && Array.isArray(fbAnalytics.modeStats)
         ? fbAnalytics.modeStats
         : [
-            { key: 'matchstick', label: 'Matchstick', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'matchstick', label: 'Spark Match', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
             { key: 'spark', label: 'Spark Focus', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
             { key: 'fireleap', label: 'Spark Finder', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'sparkjump', label: 'Spark Jump', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'sparkpattern', label: 'Spark Pattern', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
+            { key: 'sparkreflex', label: 'Spark Reflex', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
           ];
 
       const maxModeCleared = Math.max(1, ...fbModes.map(m => m.totalCleared || 0));

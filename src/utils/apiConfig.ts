@@ -19,7 +19,7 @@ function getDevLanHostname(): string | null {
  * In production builds (!__DEV__), localhost URLs are disabled so the app
  * never attempts cleartext local connections on Play Store user devices.
  */
-const DEFAULT_LIVE_API_URL = 'https://matchstick-puzzle-app.onrender.com';
+const DEFAULT_LIVE_API_URL = 'https://spark-spot-app.onrender.com';
 
 export function getApiBaseUrl(): string | null {
   const envUrl =

@@ -589,9 +589,12 @@ const server = http.createServer(async (req, res) => {
         tokensData && typeof tokensData === 'object' ? Object.keys(tokensData).length : 0;
 
       const GAME_MODES = [
-        ['matchstick', 'Matchstick'],
+        ['matchstick', 'Spark Match'],
         ['spark', 'Spark Focus'],
         ['fireleap', 'Spark Finder'],
+        ['sparkjump', 'Spark Jump'],
+        ['sparkpattern', 'Spark Pattern'],
+        ['sparkreflex', 'Spark Reflex'],
       ];
 
       const now = Date.now();
