@@ -60,7 +60,7 @@ function buildJumpRound(level: number, stageId: number, roundIndex: number) {
   const rand = mulberry32(seed);
 
   const baseLanes = globalStage >= 6 ? 6 : 5;
-  const laneCount = Math.min(9, baseLanes + roundIndex);
+  const laneCount = Math.min(7, baseLanes + Math.floor(roundIndex / 2) + (roundIndex === 3 ? 1 : 0));
   const baseSpeed = Math.max(290, 780 - (globalStage - 1) * 10 - roundIndex * 75);
 
   const lanes: LaneConfig[] = [];
@@ -445,12 +445,16 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
                           ? '#0A2847'
                           : '#93C5FD';
 
-                  const isTutorial =
-                    level === 1 &&
-                    stageId === 1 &&
-                    roundIndex === 0 &&
-                    r === Math.max(0, playerPos.row - 1) &&
-                    ((r === 0 && c === roundData.goalCol) || (r > 0 && safe && !isPlayer));
+                  const tutorialCol =
+                    level === 1 && stageId === 1 && roundIndex === 0 && r === Math.max(0, playerPos.row - 1)
+                      ? r === 0
+                        ? roundData.goalCol
+                        : Array.from({ length: COLS }, (_, ci) => ci).find(
+                            (ci) =>
+                              Math.abs(ci - playerPos.col) <= 1 && isCellSafe(r, ci, laneOffsets)
+                          )
+                      : undefined;
+                  const isTutorial = tutorialCol === c && !isPlayer;
 
                   return (
                     <Pressable
@@ -458,7 +462,7 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
                       onPressIn={() => {
                         const dr = r - playerPos.row;
                         const dc = c - playerPos.col;
-                        if (Math.abs(dr) + Math.abs(dc) === 1) {
+                        if (Math.abs(dr) <= 1 && Math.abs(dc) <= 1 && (dr !== 0 || dc !== 0)) {
                           handleMove(dr, dc);
                         }
                       }}
@@ -688,7 +692,7 @@ const makeStyles = (colors: ThemeColors) =>
     },
     tutorialPill: {
       position: 'absolute',
-      top: -10,
+      top: 2,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 2,
