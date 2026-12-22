@@ -375,6 +375,7 @@ export const FireLeapScreen: React.FC<Props> = ({ navigation, route }) => {
         const tCloseShake = setTimeout(() => {
           setLiftedBoxes(new Set());
           setShakingBoxes(new Set(cfg.initialSparkIndices));
+          playSoundEffect('blast', soundEnabled);
           setStatusTip('SHAKE & SHUFFLE! Keep your eyes locked!');
         }, 340);
 
@@ -696,9 +697,11 @@ const makeStyles = (COLORS: ThemeColors) =>
       borderRadius: 11,
       backgroundColor: COLORS.unlockedTile,
       borderWidth: 1.5,
+      borderBottomWidth: 4,
       borderColor: COLORS.unlockedBorder,
       alignItems: 'center',
       justifyContent: 'center',
+      elevation: 3,
     },
     titleWrap: { alignItems: 'center', flex: 1 },
     modeTitle: { fontSize: 15, fontWeight: '900', color: '#D97706', letterSpacing: 1 },
@@ -709,10 +712,12 @@ const makeStyles = (COLORS: ThemeColors) =>
       marginTop: 8,
       backgroundColor: COLORS.tintYellow,
       borderWidth: 1.5,
+      borderBottomWidth: 4,
       borderColor: COLORS.hintYellowDark,
       paddingHorizontal: 14,
       paddingVertical: 5,
       borderRadius: 999,
+      elevation: 2,
     },
     tipText: { fontSize: 11.5, fontWeight: '900', color: '#8A5600', textAlign: 'center' },
     boardOuter: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
@@ -738,16 +743,20 @@ const makeStyles = (COLORS: ThemeColors) =>
       backgroundColor: COLORS.unlockedTile,
       borderRadius: 22,
       borderWidth: 2,
+      borderBottomWidth: 7,
       borderColor: '#F59E0B',
       padding: 18,
       gap: 12,
+      elevation: 8,
     },
     soundTitle: { fontSize: 16, fontWeight: '900', color: COLORS.textPrimary, textAlign: 'center' },
     soundRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     soundLabel: { fontSize: 14, fontWeight: '700', color: COLORS.textPrimary },
     soundDoneBtn: {
       backgroundColor: '#F59E0B',
-      borderRadius: 12,
+      borderRadius: 14,
+      borderBottomWidth: 4,
+      borderBottomColor: '#B45309',
       paddingVertical: 10,
       alignItems: 'center',
       marginTop: 4,

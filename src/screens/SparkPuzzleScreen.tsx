@@ -392,7 +392,7 @@ export const SparkPuzzleScreen: React.FC<Props> = ({ navigation, route }) => {
       // Step 2: Disguise all Spark Persons to look identical
       const tDisguise = setTimeout(() => {
         setPhase('disguise');
-        playSoundEffect('snap', soundEnabled);
+        playSoundEffect('blast', soundEnabled);
         setStatusTip('GET READY! KEEP YOUR EYES LOCKED!');
 
         // Step 3: Shuffle around the circle
@@ -735,9 +735,11 @@ const makeStyles = (COLORS: ThemeColors) =>
       borderRadius: 12,
       backgroundColor: COLORS.unlockedTile,
       borderWidth: 1.5,
+      borderBottomWidth: 4,
       borderColor: COLORS.unlockedBorder,
       alignItems: 'center',
       justifyContent: 'center',
+      elevation: 3,
     },
     pressed: {
       opacity: 0.75,
