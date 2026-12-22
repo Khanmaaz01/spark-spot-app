@@ -4,12 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSequence,
-  withSpring,
-} from 'react-native-reanimated';
 import { AnimatedBackground } from '../components/AnimatedBackground';
 import { AdBannerBar, InterstitialAdModal, useAdConfig } from '../components/AdManager';
 import {
@@ -32,105 +26,28 @@ import { playSoundEffect } from '../utils/soundEffects';
 type Props = NativeStackScreenProps<RootStackParamList, 'SparkJumpPuzzle'>;
 
 const ROUNDS_PER_STAGE = 4;
-const COLS = 5;
+const PLAYER_SIZE = 50;
+const PLAYER_X = 52;
+const GRAVITY = -1650; // px/s^2 (y is height above ground)
+const JUMP_VELOCITY = 630;
 
-interface LaneConfig {
-  row: number;
-  isSafeBank: boolean;
-  safeCols: number[];
-  moving: boolean;
-  dir: 1 | -1;
-  speedMs: number;
+interface WorldEntity {
+  id: number;
+  kind: 'water' | 'airWater' | 'spark' | 'platform';
+  x: number;
+  y: number; // height above ground
+  w: number;
+  h: number;
+  collected?: boolean;
 }
 
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function buildJumpRound(level: number, stageId: number, roundIndex: number) {
+function buildJumpConfig(level: number, stageId: number, roundIndex: number) {
   const globalStage = (level - 1) * 50 + stageId;
-  const seed = ((level * 99991) ^ (stageId * 1307) ^ ((roundIndex + 1) * 541) ^ 0x91e5a3) >>> 0;
-  const rand = mulberry32(seed);
-
-  const baseLanes = globalStage >= 6 ? 6 : 5;
-  const laneCount = Math.min(7, baseLanes + Math.floor(roundIndex / 2) + (roundIndex === 3 ? 1 : 0));
-  const baseSpeed = Math.max(290, 780 - (globalStage - 1) * 10 - roundIndex * 75);
-
-  const lanes: LaneConfig[] = [];
-  for (let r = 0; r < laneCount; r++) {
-    if (r === 0 || r === laneCount - 1) {
-      lanes.push({
-        row: r,
-        isSafeBank: true,
-        safeCols: [0, 1, 2, 3, 4],
-        moving: false,
-        dir: 1,
-        speedMs: 0,
-      });
-    } else {
-      const safeCount = r % 2 === 1 ? (level > 10 || roundIndex >= 2 ? 1 : 2) : 2;
-      const startCol = Math.floor(rand() * COLS);
-      const safeCols: number[] = [];
-      for (let i = 0; i < safeCount; i++) {
-        safeCols.push((startCol + i) % COLS);
-      }
-      const moving = stageId > 1 || level > 1 || roundIndex > 0;
-      lanes.push({
-        row: r,
-        isSafeBank: false,
-        safeCols,
-        moving,
-        dir: r % 2 === 0 ? 1 : -1,
-        speedMs: Math.max(380, baseSpeed - (r % 3) * 65),
-      });
-    }
-  }
-
-  return {
-    laneCount,
-    goalCol: Math.floor(rand() * COLS),
-    lanes,
-  };
+  const targetSparks = Math.min(14, 4 + roundIndex * 2 + Math.floor((globalStage - 1) / 4));
+  const speed = Math.min(340, 175 + (globalStage - 1) * 5 + roundIndex * 24);
+  const spawnIntervalMs = Math.max(760, 1320 - (globalStage - 1) * 14 - roundIndex * 85);
+  return { targetSparks, speed, spawnIntervalMs, globalStage };
 }
-
-interface SparkPlayer3DProps {
-  posKey: string;
-  size: number;
-  themeId: MatchstickThemeId;
-}
-
-const SparkPlayer3D: React.FC<SparkPlayer3DProps> = ({ posKey, size, themeId }) => {
-  const hopScale = useSharedValue(1);
-  const hopY = useSharedValue(0);
-
-  useEffect(() => {
-    hopScale.value = withSequence(
-      withSpring(1.22, { damping: 8, stiffness: 280 }),
-      withSpring(1, { damping: 12 })
-    );
-    hopY.value = withSequence(
-      withSpring(-8, { damping: 8, stiffness: 280 }),
-      withSpring(0, { damping: 12 })
-    );
-  }, [posKey, hopScale, hopY]);
-
-  const animStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: hopY.value }, { scale: hopScale.value }],
-  }));
-
-  return (
-    <Animated.View style={animStyle}>
-      <ThemedSparkPersonSvg size={size} themeId={themeId} />
-    </Animated.View>
-  );
-};
 
 export const SparkJumpScreen: React.FC<Props> = ({ navigation, route }) => {
   const level = route.params?.level ?? 1;
@@ -162,6 +79,10 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
   const { adsEnabled, interstitialEveryN } = useAdConfig();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
+  const arenaW = Math.min(width - 28, 460);
+  const arenaH = Math.max(250, Math.min(height - 340, 380));
+  const groundH = 44;
+
   const [showStartModal, setShowStartModal] = useState(true);
   const [roundIndex, setRoundIndex] = useState(0);
   const [failedAttempts, setFailedAttempts] = useState(0);
@@ -171,17 +92,35 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
   const [showClearStamp, setShowClearStamp] = useState(false);
   const [showInterstitial, setShowInterstitial] = useState(false);
   const [earnedCoins, setEarnedCoins] = useState(0);
-  const [hintCol, setHintCol] = useState<{ row: number; col: number } | null>(null);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [hasJumpedOnce, setHasJumpedOnce] = useState(false);
 
-  const [roundData, setRoundData] = useState(() => buildJumpRound(level, stageId, 0));
-  const [playerPos, setPlayerPos] = useState({ row: roundData.laneCount - 1, col: 2 });
-  const [laneOffsets, setLaneOffsets] = useState<number[]>(() =>
-    Array.from({ length: roundData.laneCount }, () => 0)
+  const cfg = useMemo(
+    () => buildJumpConfig(level, stageId, roundIndex),
+    [level, stageId, roundIndex]
   );
 
-  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // Render state driven by 60fps ref simulation
+  const [playerY, setPlayerY] = useState(0);
+  const [entities, setEntities] = useState<WorldEntity[]>([]);
+  const [sparksCollected, setSparksCollected] = useState(0);
+  const [shieldMs, setShieldMs] = useState(0);
+  const [groundScroll, setGroundScroll] = useState(0);
 
+  const simRef = useRef({
+    py: 0,
+    vy: 0,
+    jumpsUsed: 0,
+    entities: [] as WorldEntity[],
+    nextId: 1,
+    spawnTimerMs: 600,
+    sparks: 0,
+    invincibleMs: 0,
+    shieldMs: 0,
+    scroll: 0,
+    roundWon: false,
+  });
+
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
@@ -193,167 +132,280 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
 
   usePreventSystemBack(!showClearStamp && !showFailedModal);
 
+  const resetSimForRound = useCallback(() => {
+    simRef.current = {
+      py: 0,
+      vy: 0,
+      jumpsUsed: 0,
+      entities: [
+        {
+          id: 9001,
+          kind: 'spark',
+          x: arenaW * 0.62,
+          y: 64,
+          w: 36,
+          h: 36,
+        },
+        {
+          id: 9002,
+          kind: 'water',
+          x: arenaW * 0.88,
+          y: 0,
+          w: 42,
+          h: 34,
+        },
+      ],
+      nextId: 1,
+      spawnTimerMs: 400,
+      sparks: 0,
+      invincibleMs: 0,
+      shieldMs: 0,
+      scroll: 0,
+      roundWon: false,
+    };
+    setPlayerY(0);
+    setEntities(simRef.current.entities);
+    setSparksCollected(0);
+    setShieldMs(0);
+  }, [arenaW]);
+
   const loadRound = useCallback(
     (targetRound: number) => {
       clearAllTimers();
-      const next = buildJumpRound(level, stageId, targetRound);
-      setRoundData(next);
       setRoundIndex(targetRound);
-      setPlayerPos({ row: next.laneCount - 1, col: 2 });
-      setLaneOffsets(Array.from({ length: next.laneCount }, () => 0));
-      setHintCol(null);
-      setStatusMsg(null);
+      resetSimForRound();
     },
-    [clearAllTimers, level, stageId]
+    [clearAllTimers, resetSimForRound]
   );
 
-  // Moving platform ticker
-  useEffect(() => {
+  const handleRoundWin = useCallback(() => {
+    playSoundEffect('clear', soundEnabled);
+    if (hapticsEnabled) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }
+    if (roundIndex + 1 < ROUNDS_PER_STAGE) {
+      setShowRoundComplete(true);
+      const t = setTimeout(() => {
+        setShowRoundComplete(false);
+        loadRound(roundIndex + 1);
+      }, 1050);
+      timersRef.current.push(t);
+    } else {
+      const res = completeStage(level, stageId, 'sparkjump');
+      setEarnedCoins(res.earnedCoins);
+      setShowClearStamp(true);
+    }
+  }, [completeStage, hapticsEnabled, level, loadRound, roundIndex, soundEnabled, stageId]);
+
+  const handleTapJump = useCallback(() => {
     if (showStartModal || showClearStamp || showFailedModal || showRoundComplete || showExitConfirm) {
       return;
     }
-    const tickMs = Math.max(320, 780 - level * 18 - stageId * 6 - roundIndex * 70);
-    const interval = setInterval(() => {
-      setLaneOffsets((prev) =>
-        prev.map((off, idx) => {
-          const lane = roundData.lanes[idx];
-          if (!lane || !lane.moving) return off;
-          return (off + lane.dir + COLS) % COLS;
-        })
-      );
-      // Ride along with the moving raft so water never replaces the box under Spark Person
-      setPlayerPos((prev) => {
-        const lane = roundData.lanes[prev.row];
-        if (!lane || !lane.moving) return prev;
-        return { row: prev.row, col: (prev.col + lane.dir + COLS) % COLS };
-      });
-    }, tickMs);
-    return () => clearInterval(interval);
+    const sim = simRef.current;
+    if (sim.roundWon || sim.jumpsUsed >= 2) return;
+
+    sim.vy = sim.jumpsUsed === 0 ? JUMP_VELOCITY : JUMP_VELOCITY * 0.88;
+    sim.jumpsUsed += 1;
+    setHasJumpedOnce(true);
+
+    playSoundEffect(sim.jumpsUsed === 1 ? 'jump' : 'blast', soundEnabled);
+    if (hapticsEnabled) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
   }, [
-    level,
-    roundData.lanes,
-    roundIndex,
+    hapticsEnabled,
     showClearStamp,
     showExitConfirm,
     showFailedModal,
     showRoundComplete,
     showStartModal,
-    stageId,
+    soundEnabled,
   ]);
-
-  const isCellSafe = useCallback(
-    (row: number, col: number, offsets: number[]) => {
-      const lane = roundData.lanes[row];
-      if (!lane) return false;
-      if (lane.isSafeBank) return true;
-      const offset = offsets[row] ?? 0;
-      return lane.safeCols.some((sc) => (sc + offset) % COLS === col);
-    },
-    [roundData.lanes]
-  );
-
-  const handleMove = useCallback(
-    (dr: number, dc: number) => {
-      if (showStartModal || showClearStamp || showFailedModal || showRoundComplete) return;
-
-      const nr = Math.max(0, Math.min(roundData.laneCount - 1, playerPos.row + dr));
-      const nc = Math.max(0, Math.min(COLS - 1, playerPos.col + dc));
-      if (nr === playerPos.row && nc === playerPos.col) return;
-
-      setHintCol(null);
-
-      // Check goal
-      if (nr === 0) {
-        if (nc === roundData.goalCol || Math.abs(nc - roundData.goalCol) <= 1) {
-          playSoundEffect('clear', soundEnabled);
-          if (hapticsEnabled) {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-          }
-          setPlayerPos({ row: 0, col: roundData.goalCol });
-
-          if (roundIndex + 1 < ROUNDS_PER_STAGE) {
-            setShowRoundComplete(true);
-            const t = setTimeout(() => {
-              setShowRoundComplete(false);
-              loadRound(roundIndex + 1);
-            }, 1050);
-            timersRef.current.push(t);
-          } else {
-            const res = completeStage(level, stageId, 'sparkjump');
-            setEarnedCoins(res.earnedCoins);
-            setShowClearStamp(true);
-          }
-          return;
-        }
-      }
-
-      if (isCellSafe(nr, nc, laneOffsets)) {
-        playSoundEffect('jump', soundEnabled);
-        if (hapticsEnabled) {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-        }
-        setPlayerPos({ row: nr, col: nc });
-        setStatusMsg(null);
-      } else {
-        playSoundEffect('pour', soundEnabled);
-        if (hapticsEnabled) {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-        }
-        const nextFailed = failedAttempts + 1;
-        setFailedAttempts(nextFailed);
-        setPlayerPos({ row: roundData.laneCount - 1, col: 2 });
-        setStatusMsg('Splash! Land on the wooden matchbox rafts!');
-        if (nextFailed >= MAX_ATTEMPTS) {
-          setShowFailedModal(true);
-        }
-      }
-    },
-    [
-      completeStage,
-      failedAttempts,
-      hapticsEnabled,
-      isCellSafe,
-      laneOffsets,
-      level,
-      loadRound,
-      playerPos.col,
-      playerPos.row,
-      roundData.goalCol,
-      roundData.laneCount,
-      roundIndex,
-      showClearStamp,
-      showFailedModal,
-      showRoundComplete,
-      showStartModal,
-      soundEnabled,
-      stageId,
-    ]
-  );
 
   const handleHint = useCallback(() => {
     if (hintsRemaining <= 0 || showStartModal || showClearStamp || showFailedModal) return;
-    const targetRow = Math.max(0, playerPos.row - 1);
-    const lane = roundData.lanes[targetRow];
-    if (!lane) return;
-    const safeCol =
-      targetRow === 0
-        ? roundData.goalCol
-        : (lane.safeCols[0] + (laneOffsets[targetRow] ?? 0)) % COLS;
-
     if (!consumeHint()) return;
     playSoundEffect('coin', soundEnabled);
-    setHintCol({ row: targetRow, col: safeCol });
-    setStatusMsg('Golden beacon marks a safe platform ahead!');
+    const sim = simRef.current;
+    sim.shieldMs = 3500;
+    sim.sparks += 2;
+    setShieldMs(3500);
+    setSparksCollected(sim.sparks);
+    if (sim.sparks >= cfg.targetSparks && !sim.roundWon) {
+      sim.roundWon = true;
+      handleRoundWin();
+    }
   }, [
+    cfg.targetSparks,
     consumeHint,
+    handleRoundWin,
     hintsRemaining,
-    laneOffsets,
-    playerPos.row,
-    roundData.goalCol,
-    roundData.lanes,
     showClearStamp,
     showFailedModal,
     showStartModal,
+    soundEnabled,
+  ]);
+
+  const isPlaying =
+    !showStartModal &&
+    !showClearStamp &&
+    !showFailedModal &&
+    !showRoundComplete &&
+    !showExitConfirm;
+
+  // Main 60fps runner loop
+  useEffect(() => {
+    if (!isPlaying) return;
+    let rafId = 0;
+    let lastTime = Date.now();
+
+    const step = () => {
+      const now = Date.now();
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const sim = simRef.current;
+      if (sim.roundWon) return;
+
+      // Update timers
+      if (sim.invincibleMs > 0) sim.invincibleMs = Math.max(0, sim.invincibleMs - dt * 1000);
+      if (sim.shieldMs > 0) sim.shieldMs = Math.max(0, sim.shieldMs - dt * 1000);
+
+      // Physics
+      sim.vy += GRAVITY * dt;
+      let nextPy = sim.py + sim.vy * dt;
+      if (nextPy <= 0) {
+        nextPy = 0;
+        sim.vy = 0;
+        sim.jumpsUsed = 0;
+      }
+
+      // Move entities
+      sim.scroll = (sim.scroll + cfg.speed * dt) % 44;
+      const moved: WorldEntity[] = [];
+      for (const ent of sim.entities) {
+        const nx = ent.x - cfg.speed * dt;
+        if (nx + ent.w < -20 || ent.collected) continue;
+
+        // Platform landing
+        if (ent.kind === 'platform') {
+          const pRight = PLAYER_X + PLAYER_SIZE * 0.78;
+          const pLeft = PLAYER_X + PLAYER_SIZE * 0.22;
+          const overlapsX = pRight > nx && pLeft < nx + ent.w;
+          const platTop = ent.y + ent.h;
+          if (overlapsX && sim.vy <= 0 && sim.py >= platTop - 10 && nextPy <= platTop) {
+            nextPy = platTop;
+            sim.vy = 0;
+            sim.jumpsUsed = 0;
+          }
+        }
+
+        // Collision box
+        const pL = PLAYER_X + 8;
+        const pR = PLAYER_X + PLAYER_SIZE - 8;
+        const pB = nextPy + 4;
+        const pT = nextPy + PLAYER_SIZE - 6;
+
+        const eL = nx + 4;
+        const eR = nx + ent.w - 4;
+        const eB = ent.y + 2;
+        const eT = ent.y + ent.h - 2;
+
+        const hit = pR > eL && pL < eR && pT > eB && pB < eT;
+
+        if (hit && ent.kind === 'spark') {
+          ent.collected = true;
+          sim.sparks += 1;
+          playSoundEffect('coin', soundEnabled);
+          if (hapticsEnabled) {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+          }
+          if (sim.sparks >= cfg.targetSparks && !sim.roundWon) {
+            sim.roundWon = true;
+            setSparksCollected(sim.sparks);
+            handleRoundWin();
+            return;
+          }
+          continue;
+        }
+
+        if (hit && (ent.kind === 'water' || ent.kind === 'airWater')) {
+          if (sim.invincibleMs <= 0 && sim.shieldMs <= 0) {
+            sim.invincibleMs = 1200;
+            playSoundEffect('pour', soundEnabled);
+            if (hapticsEnabled) {
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+            }
+            setFailedAttempts((prev) => {
+              const nextF = prev + 1;
+              if (nextF >= MAX_ATTEMPTS) {
+                setShowFailedModal(true);
+              }
+              return nextF;
+            });
+          }
+        }
+
+        moved.push({ ...ent, x: nx });
+      }
+
+      // Spawn new entities
+      sim.spawnTimerMs -= dt * 1000;
+      if (sim.spawnTimerMs <= 0) {
+        sim.spawnTimerMs = cfg.spawnIntervalMs * (0.85 + Math.random() * 0.35);
+        const roll = Math.random();
+        const idBase = sim.nextId++;
+
+        if (roll < 0.36) {
+          // Ground water + high spark above it
+          moved.push({ id: idBase * 10 + 1, kind: 'water', x: arenaW + 10, y: 0, w: 42, h: 34 });
+          moved.push({ id: idBase * 10 + 2, kind: 'spark', x: arenaW + 14, y: 92, w: 34, h: 34 });
+        } else if (roll < 0.68) {
+          // Elevated 3D matchbox platform + spark on top
+          const platY = 64 + Math.floor(Math.random() * 34);
+          moved.push({ id: idBase * 10 + 1, kind: 'platform', x: arenaW + 10, y: platY, w: 84, h: 18 });
+          moved.push({
+            id: idBase * 10 + 2,
+            kind: 'spark',
+            x: arenaW + 34,
+            y: platY + 26,
+            w: 34,
+            h: 34,
+          });
+        } else if (roll < 0.85 && (roundIndex >= 1 || cfg.globalStage >= 2)) {
+          // Mid-air floating water drop + ground spark
+          moved.push({ id: idBase * 10 + 1, kind: 'airWater', x: arenaW + 12, y: 88, w: 36, h: 36 });
+          moved.push({ id: idBase * 10 + 2, kind: 'spark', x: arenaW + 14, y: 10, w: 34, h: 34 });
+        } else {
+          // Pair of sparks!
+          moved.push({ id: idBase * 10 + 1, kind: 'spark', x: arenaW + 10, y: 14, w: 34, h: 34 });
+          moved.push({ id: idBase * 10 + 2, kind: 'spark', x: arenaW + 64, y: 74, w: 34, h: 34 });
+        }
+      }
+
+      sim.py = nextPy;
+      sim.entities = moved;
+      setPlayerY(nextPy);
+      setEntities(moved);
+      setSparksCollected(sim.sparks);
+      setShieldMs(sim.shieldMs);
+      setGroundScroll(sim.scroll);
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [
+    arenaW,
+    cfg.globalStage,
+    cfg.spawnIntervalMs,
+    cfg.speed,
+    cfg.targetSparks,
+    handleRoundWin,
+    hapticsEnabled,
+    isPlaying,
+    roundIndex,
     soundEnabled,
   ]);
 
@@ -377,10 +429,7 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
     navigateAfterClear();
   }, [adsEnabled, interstitialEveryN, navigateAfterClear, stageId]);
 
-  const boardW = Math.min(width - 36, 420);
-  const cellSize = Math.floor(
-    Math.min((boardW - 24) / COLS, (height - 390) / roundData.laneCount)
-  );
+  const showTutorial = level === 1 && stageId === 1 && roundIndex === 0 && !hasJumpedOnce;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -398,134 +447,170 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
         <View style={styles.content}>
           <View style={styles.infoRow}>
             <View style={styles.pill}>
-              <Ionicons name="flame" size={15} color="#10B981" />
+              <Ionicons name="rocket" size={15} color="#10B981" />
               <Text style={styles.pillText}>
                 Round {roundIndex + 1}/{ROUNDS_PER_STAGE}
               </Text>
             </View>
             <View style={styles.pill}>
-              <Ionicons name="layers" size={15} color="#F59E0B" />
-              <Text style={styles.pillText}>{roundData.laneCount} Lanes</Text>
+              <Ionicons name="sparkles" size={15} color="#F59E0B" />
+              <Text style={styles.pillText}>
+                {sparksCollected}/{cfg.targetSparks} Sparks
+              </Text>
             </View>
           </View>
 
-          <Text style={styles.instruction}>
-            Hop across the wooden matchbox rafts to reach the Golden Flame!
-          </Text>
+          {/* 3D Side-Scrolling Runner Arena */}
+          <Pressable
+            onPressIn={handleTapJump}
+            style={[
+              styles.arena,
+              {
+                width: arenaW,
+                height: arenaH,
+                backgroundColor: isDark ? '#182234' : '#FFF8EC',
+                borderColor: shieldMs > 0 ? '#FBBF24' : colors.unlockedBorder,
+              },
+            ]}
+          >
+            {/* Background decorative clouds/embers */}
+            <View style={[styles.skyGlow, { opacity: isDark ? 0.14 : 0.35 }]} />
 
-          {/* Grid */}
-          <View style={styles.gridWrap}>
-            {roundData.lanes.map((lane, r) => (
-              <View key={r} style={{ flexDirection: 'row', gap: 6 }}>
-                {Array.from({ length: COLS }, (_, c) => {
-                  const isPlayer = playerPos.row === r && playerPos.col === c;
-                  const isGoal = r === 0 && c === roundData.goalCol;
-                  const safe = isCellSafe(r, c, laneOffsets);
-                  const isHint = hintCol?.row === r && hintCol?.col === c;
-
-                  let bg = isDark ? '#0D3B66' : '#CFE9FF';
-                  if (lane.isSafeBank) {
-                    bg = isDark ? '#1F2937' : '#EFE7DA';
-                  } else if (safe) {
-                    bg = isDark ? '#92400E' : '#F5D08A';
-                  }
-                  if (isGoal) {
-                    bg = isDark ? '#78350F' : '#FEF3C7';
-                  }
-
-                  const lipCol = isGoal
-                    ? '#D97706'
-                    : lane.isSafeBank
-                      ? isDark
-                        ? '#111827'
-                        : '#D3C5B0'
-                      : safe
-                        ? '#9A3412'
-                        : isDark
-                          ? '#0A2847'
-                          : '#93C5FD';
-
-                  const tutorialCol =
-                    level === 1 && stageId === 1 && roundIndex === 0 && r === Math.max(0, playerPos.row - 1)
-                      ? r === 0
-                        ? roundData.goalCol
-                        : Array.from({ length: COLS }, (_, ci) => ci).find(
-                            (ci) =>
-                              Math.abs(ci - playerPos.col) <= 1 && isCellSafe(r, ci, laneOffsets)
-                          )
-                      : undefined;
-                  const isTutorial = tutorialCol === c && !isPlayer;
-
-                  return (
-                    <Pressable
-                      key={c}
-                      onPressIn={() => {
-                        const dr = r - playerPos.row;
-                        const dc = c - playerPos.col;
-                        if (Math.abs(dr) <= 1 && Math.abs(dc) <= 1 && (dr !== 0 || dc !== 0)) {
-                          handleMove(dr, dc);
-                        }
-                      }}
-                      style={{
-                        width: cellSize,
-                        height: cellSize,
-                        borderRadius: 14,
-                        backgroundColor: bg,
-                        borderWidth: isHint || isTutorial ? 2.5 : 1.5,
-                        borderColor: isHint || isTutorial
-                          ? '#FBBF24'
-                          : safe || lane.isSafeBank
-                            ? 'rgba(0,0,0,0.12)'
-                            : 'rgba(30,136,229,0.35)',
-                        borderBottomWidth: 5,
-                        borderBottomColor: lipCol,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        shadowColor: '#000',
-                        shadowOffset: { width: 0, height: 3 },
-                        shadowOpacity: 0.14,
-                        shadowRadius: 4,
-                        elevation: 3,
-                      }}
-                    >
-                      {isPlayer ? (
-                        <SparkPlayer3D
-                          posKey={`${playerPos.row}-${playerPos.col}`}
-                          size={Math.max(30, cellSize * 0.72)}
-                          themeId={sparkSkinId}
-                        />
-                      ) : isGoal ? (
-                        <Ionicons name="trophy" size={Math.max(20, cellSize * 0.48)} color="#F59E0B" />
-                      ) : !lane.isSafeBank && !safe ? (
-                        <Ionicons
-                          name="water"
-                          size={Math.max(16, cellSize * 0.36)}
-                          color={isDark ? '#60A5FA' : '#2563EB'}
-                        />
-                      ) : null}
-                      {isTutorial && !isPlayer && (
-                        <View style={styles.tutorialPill}>
-                          <Ionicons name="arrow-down" size={11} color="#1E1B18" />
-                          <Text style={styles.tutorialPillText}>TAP</Text>
-                        </View>
-                      )}
-                    </Pressable>
-                  );
-                })}
+            {showTutorial && (
+              <View style={styles.tutorialBanner}>
+                <Ionicons name="arrow-up" size={16} color="#1E1B18" />
+                <Text style={styles.tutorialBannerText}>TAP ANYWHERE TO JUMP &amp; DOUBLE-JUMP!</Text>
               </View>
-            ))}
-          </View>
+            )}
 
-          <Text style={styles.statusText}>
-            {statusMsg ?? 'Tap any adjacent wooden raft to hop!'}
-          </Text>
+            {/* Entities */}
+            {entities.map((ent) => {
+              const bottom = groundH + ent.y;
+              if (ent.kind === 'platform') {
+                return (
+                  <View
+                    key={ent.id}
+                    style={{
+                      position: 'absolute',
+                      left: ent.x,
+                      bottom,
+                      width: ent.w,
+                      height: ent.h,
+                      borderRadius: 8,
+                      backgroundColor: '#D97706',
+                      borderWidth: 1.5,
+                      borderColor: '#F59E0B',
+                      borderBottomWidth: 5,
+                      borderBottomColor: '#78350F',
+                    }}
+                  />
+                );
+              }
+              if (ent.kind === 'spark') {
+                return (
+                  <View
+                    key={ent.id}
+                    style={{
+                      position: 'absolute',
+                      left: ent.x,
+                      bottom,
+                      width: ent.w,
+                      height: ent.h,
+                      borderRadius: ent.w / 2,
+                      backgroundColor: '#F59E0B',
+                      borderWidth: 2,
+                      borderColor: '#FDE68A',
+                      borderBottomWidth: 4,
+                      borderBottomColor: '#B45309',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons name="sparkles" size={18} color="#FFFFFF" />
+                  </View>
+                );
+              }
+              return (
+                <View
+                  key={ent.id}
+                  style={{
+                    position: 'absolute',
+                    left: ent.x,
+                    bottom,
+                    width: ent.w,
+                    height: ent.h,
+                    borderRadius: 12,
+                    backgroundColor: '#3B82F6',
+                    borderWidth: 1.5,
+                    borderColor: '#93C5FD',
+                    borderBottomWidth: 5,
+                    borderBottomColor: '#1E40AF',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Ionicons name="water" size={20} color="#FFFFFF" />
+                </View>
+              );
+            })}
 
-          {/* Touch-only Controls */}
+            {/* 3D Spark Person Runner */}
+            <View
+              style={{
+                position: 'absolute',
+                left: PLAYER_X,
+                bottom: groundH + playerY,
+                width: PLAYER_SIZE,
+                height: PLAYER_SIZE,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: PLAYER_SIZE / 2,
+                backgroundColor: shieldMs > 0 ? 'rgba(251, 191, 36, 0.28)' : 'transparent',
+                borderWidth: shieldMs > 0 ? 2 : 0,
+                borderColor: '#FBBF24',
+              }}
+            >
+              <ThemedSparkPersonSvg size={PLAYER_SIZE} themeId={sparkSkinId} />
+            </View>
+
+            {/* 3D Scrolling Wooden Ground Track */}
+            <View
+              style={[
+                styles.groundTrack,
+                {
+                  height: groundH,
+                  backgroundColor: isDark ? '#3F2712' : '#C98D3B',
+                  borderTopColor: '#F5D08A',
+                },
+              ]}
+            >
+              <View
+                style={{
+                  flexDirection: 'row',
+                  gap: 24,
+                  transform: [{ translateX: -groundScroll }],
+                }}
+              >
+                {Array.from({ length: 14 }, (_, i) => (
+                  <View
+                    key={i}
+                    style={{
+                      width: 20,
+                      height: 6,
+                      borderRadius: 3,
+                      backgroundColor: isDark ? '#78350F' : '#8A5A1E',
+                    }}
+                  />
+                ))}
+              </View>
+            </View>
+          </Pressable>
+
           <View style={styles.controlsRow}>
             <HintButton hintsRemaining={hintsRemaining} onPress={handleHint} />
             <View style={styles.touchHintPill}>
-              <Ionicons name="finger-print" size={18} color="#10B981" />
-              <Text style={styles.touchHintText}>Tap rafts directly to hop!</Text>
+              <Ionicons name="hand-left" size={18} color="#10B981" />
+              <Text style={styles.touchHintText}>Tap screen to Jump &amp; Double-Jump!</Text>
             </View>
           </View>
         </View>
@@ -538,9 +623,12 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
           level={level}
           stageId={stageId}
           roundsLabel="4 Rounds"
-          movesLabel={`${roundData.laneCount} Lanes`}
+          movesLabel={`Collect ${cfg.targetSparks} Sparks`}
           rewardCoins={10 + level * 2}
-          onStart={() => setShowStartModal(false)}
+          onStart={() => {
+            resetSimForRound();
+            setShowStartModal(false);
+          }}
           onBack={() => navigation.goBack()}
         />
 
@@ -552,7 +640,7 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
 
         <ChallengeFailedModal
           visible={showFailedModal}
-          reason="Spark fell into the water 3 times!"
+          reason="Spark Person hit Water 3 times!"
           resourceType="hearts"
           resourceLeft={0}
           maxResource={MAX_ATTEMPTS}
@@ -561,7 +649,7 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
           onWatchAdHeart={() => {
             setShowFailedModal(false);
             setFailedAttempts(MAX_ATTEMPTS - 1);
-            setPlayerPos({ row: roundData.laneCount - 1, col: 2 });
+            simRef.current.invincibleMs = 1500;
           }}
           onRetry={() => {
             setShowFailedModal(false);
@@ -615,7 +703,7 @@ const makeStyles = (colors: ThemeColors) =>
       flex: 1,
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 16,
+      paddingHorizontal: 14,
       paddingVertical: 8,
     },
     infoRow: {
@@ -627,7 +715,8 @@ const makeStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       gap: 6,
       backgroundColor: colors.cardBackground,
-      borderWidth: 1,
+      borderWidth: 1.5,
+      borderBottomWidth: 4,
       borderColor: colors.unlockedBorder,
       paddingHorizontal: 12,
       paddingVertical: 6,
@@ -638,37 +727,58 @@ const makeStyles = (colors: ThemeColors) =>
       fontWeight: '700',
       color: colors.textPrimary,
     },
-    instruction: {
-      fontSize: 13,
-      fontWeight: '600',
-      color: colors.textSecondary,
-      textAlign: 'center',
+    arena: {
+      borderRadius: 24,
+      borderWidth: 2,
+      borderBottomWidth: 8,
+      overflow: 'hidden',
+      position: 'relative',
+      elevation: 6,
     },
-    gridWrap: {
-      gap: 6,
-      alignItems: 'center',
-      justifyContent: 'center',
+    skyGlow: {
+      position: 'absolute',
+      top: -40,
+      right: -30,
+      width: 160,
+      height: 160,
+      borderRadius: 80,
+      backgroundColor: '#FDE68A',
     },
-    sparkBadge: {
-      width: '74%',
-      height: '74%',
+    tutorialBanner: {
+      position: 'absolute',
+      top: 16,
+      alignSelf: 'center',
+      backgroundColor: '#FBBF24',
+      borderWidth: 1.5,
+      borderColor: '#B45309',
       borderRadius: 999,
-      backgroundColor: '#EA580C',
+      paddingHorizontal: 14,
+      paddingVertical: 6,
+      flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
+      gap: 6,
+      zIndex: 10,
     },
-    statusText: {
-      fontSize: 12,
-      fontWeight: '600',
-      color: colors.textSecondary,
-      textAlign: 'center',
+    tutorialBannerText: {
+      fontSize: 11.5,
+      fontWeight: '900',
+      color: '#1E1B18',
+    },
+    groundTrack: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      borderTopWidth: 4,
+      justifyContent: 'center',
+      overflow: 'hidden',
     },
     controlsRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
+      gap: 12,
       width: '100%',
-      maxWidth: 420,
+      maxWidth: 440,
       paddingBottom: 4,
     },
     touchHintPill: {
@@ -689,23 +799,5 @@ const makeStyles = (colors: ThemeColors) =>
       fontSize: 13,
       fontWeight: '800',
       color: colors.textPrimary,
-    },
-    tutorialPill: {
-      position: 'absolute',
-      top: 2,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 2,
-      backgroundColor: '#FBBF24',
-      paddingHorizontal: 6,
-      paddingVertical: 1,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: '#B45309',
-    },
-    tutorialPillText: {
-      fontSize: 9,
-      fontWeight: '900',
-      color: '#1E1B18',
     },
   });

@@ -52,7 +52,7 @@ const MODE_CARDS: ModeCardDef[] = [
   { mode: 'matchstick', title: 'Spark Match', tagline: 'Rotate & ignite!', tag: 'CLASSIC', icon: 'flame', accent: '#E53935', iconBg: '#FFEBEE' },
   { mode: 'spark', title: 'Spark Focus', tagline: 'Track the Spark!', tag: 'IQ', icon: 'scan', accent: '#7C3AED', iconBg: '#F3E8FF' },
   { mode: 'fireleap', title: 'Spark Finder', tagline: 'Find the box!', tag: 'IQ', icon: 'eye', accent: '#D97706', iconBg: '#FEF3C7' },
-  { mode: 'sparkjump', title: 'Spark Jump', tagline: 'Hop the rafts!', tag: 'ARCADE', icon: 'rocket', accent: '#10B981', iconBg: '#D1FAE5' },
+  { mode: 'sparkjump', title: 'Spark Jump', tagline: 'Jump & collect!', tag: 'ARCADE', icon: 'rocket', accent: '#10B981', iconBg: '#D1FAE5' },
   { mode: 'sparkpattern', title: 'Spark Pattern', tagline: 'Remember order!', tag: 'MEMORY', icon: 'apps', accent: '#EC4899', iconBg: '#FCE7F3' },
   { mode: 'sparkreflex', title: 'Spark Reflex', tagline: 'Catch Sparks!', tag: 'SPEED', icon: 'flash', accent: '#0EA5E9', iconBg: '#E0F2FE' },
 ];

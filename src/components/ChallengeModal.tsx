@@ -122,9 +122,9 @@ const MODE_GUIDES: Record<string, string[]> = {
     'Tap LIGHT MATCH! to ignite the chain — clear all 4 rounds using your 3 hearts (♥)!',
   ],
   'Spark Jump': [
-    'Tap adjacent wooden matchbox rafts or use the arrows to hop forward.',
-    'Avoid falling into the Water lanes as platforms shift.',
-    'Reach the Golden Trophy at the top in all 4 rounds using your 3 hearts (♥)!',
+    'Tap anywhere on the arena to make Spark Person Jump — tap again mid-air to Double-Jump!',
+    'Land on 3D matchbox platforms, collect Golden Sparks, and dodge Water hazards.',
+    'Collect the target Sparks across all 4 rounds using your 3 hearts (♥)!',
   ],
   'Spark Pattern': [
     'Watch closely as the Spark lanterns flash in a specific order.',
