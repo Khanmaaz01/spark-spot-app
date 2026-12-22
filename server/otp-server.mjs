@@ -27,7 +27,7 @@ const FIREBASE_DB_URL = (
 const DB_PATH = path.join(process.cwd(), 'server', 'users-db.json');
 const CONFIG_PATH = path.join(process.cwd(), 'server', 'app-config.json');
 const SHOP_CATALOG_PATH = path.join(process.cwd(), 'server', 'shop-catalog.json');
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'matchstickmindpuzzle@gmail.com').trim().toLowerCase();
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'sparkspotstudios@gmail.com').trim().toLowerCase();
 const ADMIN_PASSWORD =
   process.env.ADMIN_PASSWORD ||
   (() => {

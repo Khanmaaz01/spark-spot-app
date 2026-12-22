@@ -146,7 +146,7 @@ export const SettingsScreen: React.FC = () => {
           <View style={styles.brandTextCol}>
             <Text style={[styles.brandTitle, { color: ui.text }]}>Spark Spot</Text>
             <Text style={[styles.brandSub, { color: ui.subtext }]}>Version 1.0.0 • 3 Brain Modes</Text>
-            <Text style={[styles.brandEmail, { color: ui.accent }]}>matchstickmindpuzzle@gmail.com</Text>
+            <Text style={[styles.brandEmail, { color: ui.accent }]}>sparkspotstudios@gmail.com</Text>
           </View>
         </View>
 
@@ -434,7 +434,7 @@ export const SettingsScreen: React.FC = () => {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.prefTitle, { color: ui.text }]}>Contact Support</Text>
-                <Text style={[styles.prefSub, { color: ui.subtext }]}>matchstickmindpuzzle@gmail.com</Text>
+                <Text style={[styles.prefSub, { color: ui.subtext }]}>sparkspotstudios@gmail.com</Text>
               </View>
             </View>
             <Ionicons name="open-outline" size={18} color={ui.subtext} />
@@ -451,7 +451,7 @@ export const SettingsScreen: React.FC = () => {
         </View>
 
         <Text style={[styles.versionText, { color: ui.subtext }]}>
-          Spark Spot • matchstickmindpuzzle@gmail.com
+          Spark Spot • sparkspotstudios@gmail.com
         </Text>
       </ScrollView>
 

@@ -48,8 +48,8 @@ export const PrivacyPolicyScreen: React.FC<Props> = ({ navigation }) => {
           </View>
           <View style={styles.metaRow}>
             <Text style={styles.metaLabel}>Contact Email:</Text>
-            <Pressable onPress={() => Linking.openURL('mailto:matchstickmindpuzzle@gmail.com')}>
-              <Text style={styles.linkText}>matchstickmindpuzzle@gmail.com</Text>
+            <Pressable onPress={() => Linking.openURL('mailto:sparkspotstudios@gmail.com')}>
+              <Text style={styles.linkText}>sparkspotstudios@gmail.com</Text>
             </Pressable>
           </View>
         </View>
@@ -152,7 +152,7 @@ export const PrivacyPolicyScreen: React.FC<Props> = ({ navigation }) => {
             MatchStick Mind Puzzle is intended for a general audience and is not directed to children
             under the age of 13 (or the applicable age of digital consent in your jurisdiction). We
             do not knowingly collect personal information from children. If you believe a child has
-            provided personal data, please contact matchstickmindpuzzle@gmail.com so we can promptly
+            provided personal data, please contact sparkspotstudios@gmail.com so we can promptly
             remove it.
           </Text>
         </View>
@@ -171,7 +171,7 @@ export const PrivacyPolicyScreen: React.FC<Props> = ({ navigation }) => {
             • Delete your synced account anytime in-app via Settings → Profile → Delete Account.
           </Text>
           <Text style={styles.bulletText}>
-            • Request web/email account deletion at matchstickmindpuzzle@gmail.com or via our
+            • Request web/email account deletion at sparkspotstudios@gmail.com or via our
             online support page.
           </Text>
         </View>

@@ -85,7 +85,7 @@ Open a SECOND PowerShell or Terminal window and run:
 npx eas-cli@latest build --platform android --profile production
 http://localhost:3001/admin
 admin PanelPassword
-matchstickmindpuzzle@gmail.com
+sparkspotstudios@gmail.com
 admin123
 
 

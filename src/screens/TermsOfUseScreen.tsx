@@ -48,8 +48,8 @@ export const TermsOfUseScreen: React.FC<Props> = ({ navigation }) => {
           </View>
           <View style={styles.metaRow}>
             <Text style={styles.metaLabel}>Contact Email:</Text>
-            <Pressable onPress={() => Linking.openURL('mailto:matchstickmindpuzzle@gmail.com')}>
-              <Text style={styles.linkText}>matchstickmindpuzzle@gmail.com</Text>
+            <Pressable onPress={() => Linking.openURL('mailto:sparkspotstudios@gmail.com')}>
+              <Text style={styles.linkText}>sparkspotstudios@gmail.com</Text>
             </Pressable>
           </View>
         </View>
@@ -137,7 +137,7 @@ export const TermsOfUseScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={styles.sectionHeading}>7. Contact Information</Text>
           <Text style={styles.bodyText}>
             If you have questions regarding these Terms of Use, please contact us at
-            matchstickmindpuzzle@gmail.com.
+            sparkspotstudios@gmail.com.
           </Text>
         </View>
 

@@ -27,7 +27,7 @@ const APP_VERSION = appConfig.expo.version ?? '1.0.0';
 const BUILD_CODE = appConfig.expo.android?.versionCode ?? 1;
 const ANDROID_PACKAGE = appConfig.expo.android?.package ?? 'com.matchstickmindpuzzle.app';
 const STUDIO_NAME = 'Spark Spot Studio';
-const SUPPORT_EMAIL = 'matchstickmindpuzzle@gmail.com';
+const SUPPORT_EMAIL = 'sparkspotstudios@gmail.com';
 
 function compareSemver(a: string, b: string): number {
   const pa = a.split('.').map((n) => parseInt(n, 10) || 0);
