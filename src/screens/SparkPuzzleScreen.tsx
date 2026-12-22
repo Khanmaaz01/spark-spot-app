@@ -40,7 +40,7 @@ import { playSoundEffect } from '../utils/soundEffects';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SparkPuzzle'>;
 
-const ROUNDS_PER_STAGE = 3;
+const ROUNDS_PER_STAGE = 4;
 const MAX_TRIES = 3;
 
 type RoundPhase = 'highlight' | 'disguise' | 'shuffling' | 'pick';

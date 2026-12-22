@@ -40,7 +40,7 @@ import { playSoundEffect } from '../utils/soundEffects';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'FireLeapPuzzle'>;
 
-const ROUNDS_PER_STAGE = 3;
+const ROUNDS_PER_STAGE = 4;
 const MAX_TRIES = 3;
 
 const MatchboxSvg: React.FC<{ width: number; height: number }> = ({ width, height }) => (

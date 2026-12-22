@@ -42,13 +42,13 @@ export function generateSparkFocusRound(
   }
 
   const swapCount =
-    5 +
-    Math.floor((personCount - 4) * 1.3) +
-    roundIndex * 2 +
-    Math.min(6, Math.floor((globalStage - 1) / 5));
+    8 +
+    Math.floor((personCount - 4) * 1.5) +
+    roundIndex * 3 +
+    Math.min(8, Math.floor((globalStage - 1) / 4));
   const swapDurationMs = Math.max(
-    190,
-    540 - (personCount - 4) * 28 - roundIndex * 35 - Math.min(45, Math.floor((globalStage - 1) * 1.1))
+    160,
+    450 - (personCount - 4) * 28 - roundIndex * 35 - Math.min(50, Math.floor((globalStage - 1) * 1.2))
   );
 
   const allIndices = Array.from({ length: personCount }, (_, i) => i);

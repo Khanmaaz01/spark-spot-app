@@ -31,7 +31,7 @@ import { playSoundEffect } from '../utils/soundEffects';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SparkJumpPuzzle'>;
 
-const ROUNDS_PER_STAGE = 3;
+const ROUNDS_PER_STAGE = 4;
 const COLS = 5;
 
 interface LaneConfig {
@@ -55,11 +55,13 @@ function mulberry32(seed: number): () => number {
 }
 
 function buildJumpRound(level: number, stageId: number, roundIndex: number) {
+  const globalStage = (level - 1) * 50 + stageId;
   const seed = ((level * 99991) ^ (stageId * 1307) ^ ((roundIndex + 1) * 541) ^ 0x91e5a3) >>> 0;
   const rand = mulberry32(seed);
 
-  const laneCount = level <= 2 && stageId <= 10 ? 5 : level <= 10 ? 6 : 7;
-  const baseSpeed = Math.max(420, 1050 - level * 22 - stageId * 7 - roundIndex * 70);
+  const baseLanes = globalStage >= 6 ? 6 : 5;
+  const laneCount = Math.min(9, baseLanes + roundIndex);
+  const baseSpeed = Math.max(290, 780 - (globalStage - 1) * 10 - roundIndex * 75);
 
   const lanes: LaneConfig[] = [];
   for (let r = 0; r < laneCount; r++) {
@@ -73,13 +75,13 @@ function buildJumpRound(level: number, stageId: number, roundIndex: number) {
         speedMs: 0,
       });
     } else {
-      const safeCount = r % 2 === 1 ? (level > 15 ? 2 : 3) : 2;
+      const safeCount = r % 2 === 1 ? (level > 10 || roundIndex >= 2 ? 1 : 2) : 2;
       const startCol = Math.floor(rand() * COLS);
       const safeCols: number[] = [];
       for (let i = 0; i < safeCount; i++) {
         safeCols.push((startCol + i) % COLS);
       }
-      const moving = stageId > 2 || level > 1 || roundIndex > 0;
+      const moving = stageId > 1 || level > 1 || roundIndex > 0;
       lanes.push({
         row: r,
         isSafeBank: false,
@@ -210,7 +212,7 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
     if (showStartModal || showClearStamp || showFailedModal || showRoundComplete || showExitConfirm) {
       return;
     }
-    const tickMs = Math.max(420, 980 - level * 20 - stageId * 6 - roundIndex * 70);
+    const tickMs = Math.max(320, 780 - level * 18 - stageId * 6 - roundIndex * 70);
     const interval = setInterval(() => {
       setLaneOffsets((prev) =>
         prev.map((off, idx) => {
@@ -280,14 +282,14 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
       }
 
       if (isCellSafe(nr, nc, laneOffsets)) {
-        playSoundEffect('tap', soundEnabled);
+        playSoundEffect('jump', soundEnabled);
         if (hapticsEnabled) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         }
         setPlayerPos({ row: nr, col: nc });
         setStatusMsg(null);
       } else {
-        playSoundEffect('error', soundEnabled);
+        playSoundEffect('pour', soundEnabled);
         if (hapticsEnabled) {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
         }
@@ -499,17 +501,17 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
           <View style={styles.controlsRow}>
             <HintButton hintsRemaining={hintsRemaining} onPress={handleHint} />
             <View style={styles.dpad}>
-              <Pressable onPress={() => handleMove(0, -1)} style={styles.dirBtn}>
+              <Pressable onPressIn={() => handleMove(0, -1)} style={styles.dirBtn}>
                 <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
               </Pressable>
-              <Pressable onPress={() => handleMove(-1, 0)} style={styles.jumpUpBtn}>
+              <Pressable onPressIn={() => handleMove(-1, 0)} style={styles.jumpUpBtn}>
                 <Ionicons name="arrow-up" size={26} color="#FFFFFF" />
               </Pressable>
-              <Pressable onPress={() => handleMove(0, 1)} style={styles.dirBtn}>
+              <Pressable onPressIn={() => handleMove(0, 1)} style={styles.dirBtn}>
                 <Ionicons name="arrow-forward" size={24} color={colors.textPrimary} />
               </Pressable>
             </View>
-            <Pressable onPress={() => handleMove(1, 0)} style={styles.dirBtn}>
+            <Pressable onPressIn={() => handleMove(1, 0)} style={styles.dirBtn}>
               <Ionicons name="arrow-down" size={22} color={colors.textPrimary} />
             </Pressable>
           </View>
@@ -522,7 +524,7 @@ const SparkJumpContent: React.FC<Props> = ({ navigation, route }) => {
           modeName="Spark Jump"
           level={level}
           stageId={stageId}
-          roundsLabel="3 Rounds"
+          roundsLabel="4 Rounds"
           movesLabel={`${roundData.laneCount} Lanes`}
           rewardCoins={10 + level * 2}
           onStart={() => setShowStartModal(false)}

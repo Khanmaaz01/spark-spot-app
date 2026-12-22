@@ -88,19 +88,24 @@ export function generateMatchIgniteRound(
     ((level * 100003) ^ (stageId * 1009) ^ ((roundIndex + 1) * 977) ^ 0x5a17f9) >>> 0;
   const rand = mulberry32(seed);
 
-  let size = 3;
-  if (level === 1 && stageId <= 10) size = 3;
-  else if (level <= 5) size = 4;
-  else if (level <= 20) size = 5;
-  else size = 6;
+  const globalStage = (level - 1) * 50 + stageId;
+  let baseSize = 3;
+  if (globalStage >= 35) baseSize = 6;
+  else if (globalStage >= 12) baseSize = 5;
+  else if (globalStage >= 3) baseSize = 4;
+
+  // Step up grid size on final round of each stage so every round progresses
+  const size = Math.min(7, baseSize + (roundIndex === 3 ? 1 : 0));
 
   let targetCount = 1;
-  if (size === 4) {
-    targetCount = roundIndex === 2 || stageId > 25 || level > 2 ? 2 : 1;
+  if (size === 3) {
+    targetCount = roundIndex >= 2 ? 2 : 1;
+  } else if (size === 4) {
+    targetCount = roundIndex >= 2 ? 2 : 1;
   } else if (size === 5) {
-    targetCount = roundIndex === 2 || level > 10 ? 3 : 2;
-  } else if (size === 6) {
-    targetCount = roundIndex >= 1 ? 3 : 2;
+    targetCount = roundIndex >= 2 ? 3 : 2;
+  } else {
+    targetCount = roundIndex >= 2 ? 4 : 3;
   }
 
   const key = (r: number, c: number) => `${r},${c}`;
@@ -207,10 +212,10 @@ export function generateMatchIgniteRound(
   const shuffledNonTree = shuffle(nonTree, rand);
 
   let maxWater = 0;
-  if (size === 3) maxWater = stageId >= 5 ? 1 : 0;
-  else if (size === 4) maxWater = Math.min(3, 1 + Math.floor((stageId + roundIndex) / 18));
-  else if (size === 5) maxWater = Math.min(5, 2 + Math.floor((stageId + roundIndex) / 14));
-  else maxWater = Math.min(7, 3 + Math.floor((stageId + roundIndex) / 12));
+  if (size === 3) maxWater = stageId >= 2 ? 1 : 0;
+  else if (size === 4) maxWater = Math.min(4, 2 + Math.floor((stageId + roundIndex) / 10));
+  else if (size === 5) maxWater = Math.min(6, 3 + Math.floor((stageId + roundIndex) / 10));
+  else maxWater = Math.min(10, 4 + Math.floor((stageId + roundIndex) / 8));
 
   const waterCount = Math.min(maxWater, Math.max(0, shuffledNonTree.length - 1));
   const waterSet = new Set(
@@ -272,10 +277,10 @@ export function generateMatchIgniteRound(
         let initialRot = 0;
         if (!isCross) {
           if (shape === 'straight') {
-            initialRot = rand() < 0.78 ? (rand() < 0.5 ? 1 : 3) : 0;
+            initialRot = rand() < 0.9 ? (rand() < 0.5 ? 1 : 3) : 0;
           } else {
             const choices = [1, 2, 3];
-            initialRot = rand() < 0.85 ? choices[Math.floor(rand() * choices.length)] : 0;
+            initialRot = rand() < 0.93 ? choices[Math.floor(rand() * choices.length)] : 0;
           }
         }
         row.push({

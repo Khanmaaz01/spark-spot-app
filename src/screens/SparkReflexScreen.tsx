@@ -33,16 +33,30 @@ import { playSoundEffect } from '../utils/soundEffects';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SparkReflexPuzzle'>;
 
-const ROUNDS_PER_STAGE = 3;
+const ROUNDS_PER_STAGE = 4;
 
 type CellPop = 'empty' | 'spark' | 'water';
 
 function buildReflexConfig(level: number, stageId: number, roundIndex: number) {
-  const gridSize = level <= 3 && stageId <= 20 ? 3 : 4;
-  const targetSparks = Math.min(16, 6 + roundIndex * 2 + Math.floor(level / 5));
-  const timeSeconds = Math.max(16, 26 - Math.floor(level / 10));
-  const spawnMs = Math.max(420, 880 - level * 16 - stageId * 5 - roundIndex * 55);
-  return { gridSize, targetSparks, timeSeconds, spawnMs };
+  const globalStage = (level - 1) * 50 + stageId;
+  // Every round steps up the grid or decoy count so no two rounds feel identical
+  let gridSize = 3;
+  if (globalStage >= 6) {
+    gridSize = roundIndex >= 2 ? 5 : 4;
+  } else if (globalStage >= 2) {
+    gridSize = roundIndex === 0 ? 3 : roundIndex <= 2 ? 4 : 5;
+  } else {
+    gridSize = roundIndex === 0 ? 3 : roundIndex <= 2 ? 4 : 5;
+  }
+  if (globalStage >= 20 && roundIndex === 3) {
+    gridSize = 5;
+  }
+
+  const targetSparks = Math.min(24, 6 + roundIndex * 3 + Math.min(8, globalStage - 1));
+  const timeSeconds = Math.max(13, 22 - Math.floor((globalStage - 1) / 4) - roundIndex);
+  const spawnMs = Math.max(420, 860 - (globalStage - 1) * 10 - roundIndex * 65);
+  const maxWater = Math.min(4, 1 + roundIndex + Math.floor((globalStage - 1) / 8));
+  return { gridSize, targetSparks, timeSeconds, spawnMs, maxWater };
 }
 
 interface ReflexBox3DProps {
@@ -115,7 +129,8 @@ const ReflexBox3DInner: React.FC<ReflexBox3DProps> = ({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPressIn={onPress}
+      hitSlop={4}
       style={({ pressed }) => [
         {
           width: cellSize,
@@ -297,24 +312,22 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
     const interval = setInterval(() => {
       setCells(() => {
         const next: CellPop[] = Array.from({ length: total }, () => 'empty');
-        const sparkIdx = Math.floor(Math.random() * total);
-        next[sparkIdx] = 'spark';
-        if (Math.random() < 0.72) {
-          let waterIdx = Math.floor(Math.random() * total);
-          if (waterIdx === sparkIdx) waterIdx = (sparkIdx + 1) % total;
-          next[waterIdx] = 'water';
+        const sparkCount = cfg.gridSize >= 5 ? 2 : cfg.gridSize >= 4 && Math.random() < 0.65 ? 2 : 1;
+        for (let s = 0; s < sparkCount; s++) {
+          const idx = Math.floor(Math.random() * total);
+          next[idx] = 'spark';
         }
-        if (cfg.gridSize >= 4 && Math.random() < 0.5) {
-          const extraIdx = Math.floor(Math.random() * total);
-          if (next[extraIdx] === 'empty') {
-            next[extraIdx] = Math.random() < 0.55 ? 'spark' : 'water';
+        for (let w = 0; w < cfg.maxWater; w++) {
+          const idx = Math.floor(Math.random() * total);
+          if (next[idx] === 'empty') {
+            next[idx] = 'water';
           }
         }
         return next;
       });
     }, cfg.spawnMs);
     return () => clearInterval(interval);
-  }, [cfg.gridSize, cfg.spawnMs, isPlaying]);
+  }, [cfg.gridSize, cfg.maxWater, cfg.spawnMs, isPlaying]);
 
   const handleRoundWin = useCallback(() => {
     playSoundEffect('clear', soundEnabled);
@@ -344,7 +357,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
       setCells((prev) => prev.map((v, i) => (i === idx ? 'empty' : v)));
 
       if (type === 'spark') {
-        playSoundEffect('tap', soundEnabled);
+        playSoundEffect('coin', soundEnabled);
         if (hapticsEnabled) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         }
@@ -354,7 +367,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
           handleRoundWin();
         }
       } else {
-        playSoundEffect('error', soundEnabled);
+        playSoundEffect('pour', soundEnabled);
         if (hapticsEnabled) {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
         }
@@ -432,7 +445,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
             <View style={styles.pill}>
               <Ionicons name="flash" size={15} color="#0EA5E9" />
               <Text style={styles.pillText}>
-                Round {roundIndex + 1}/{ROUNDS_PER_STAGE}
+                Round {roundIndex + 1}/{ROUNDS_PER_STAGE} • {cfg.gridSize}×{cfg.gridSize}
               </Text>
             </View>
             <View style={styles.pill}>
@@ -482,7 +495,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
           level={level}
           stageId={stageId}
           timeSeconds={cfg.timeSeconds}
-          roundsLabel="3 Rounds"
+          roundsLabel="4 Rounds"
           movesLabel={`Catch ${cfg.targetSparks} Sparks`}
           rewardCoins={10 + level * 2}
           onStart={() => setShowStartModal(false)}

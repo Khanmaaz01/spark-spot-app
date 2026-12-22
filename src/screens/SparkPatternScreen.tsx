@@ -32,7 +32,7 @@ import { playSoundEffect } from '../utils/soundEffects';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SparkPatternPuzzle'>;
 
-const ROUNDS_PER_STAGE = 3;
+const ROUNDS_PER_STAGE = 4;
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -46,14 +46,23 @@ function mulberry32(seed: number): () => number {
 }
 
 function buildPatternRound(level: number, stageId: number, roundIndex: number) {
+  const globalStage = (level - 1) * 50 + stageId;
   const seed = ((level * 77711) ^ (stageId * 1993) ^ ((roundIndex + 1) * 313) ^ 0x4b2f19) >>> 0;
   const rand = mulberry32(seed);
 
-  const gridSize = level <= 2 && stageId <= 15 ? 3 : level <= 12 ? 4 : 5;
+  let gridSize = 3;
+  if (globalStage >= 12) {
+    gridSize = roundIndex >= 1 ? 5 : 4;
+  } else if (globalStage >= 3) {
+    gridSize = roundIndex === 0 ? 3 : roundIndex <= 2 ? 4 : 5;
+  } else {
+    gridSize = roundIndex <= 1 ? 3 : 4;
+  }
+
   const totalCells = gridSize * gridSize;
   const seqLength = Math.min(
     totalCells,
-    3 + roundIndex + Math.floor(stageId / 12) + Math.floor(level / 4)
+    3 + roundIndex + Math.min(6, Math.floor((globalStage - 1) / 2))
   );
 
   const indices = Array.from({ length: totalCells }, (_, i) => i);
@@ -67,7 +76,7 @@ function buildPatternRound(level: number, stageId: number, roundIndex: number) {
   return {
     gridSize,
     sequence: indices.slice(0, seqLength),
-    stepMs: Math.max(260, 520 - level * 10 - stageId * 3 - roundIndex * 25),
+    stepMs: Math.max(180, 420 - (globalStage - 1) * 6 - roundIndex * 30),
   };
 }
 
@@ -144,7 +153,7 @@ const PatternCell3DInner: React.FC<PatternCell3DProps> = ({
   return (
     <Animated.View style={cardAnimStyle}>
       <Pressable
-        onPress={onPress}
+        onPressIn={onPress}
         disabled={disabled}
         style={({ pressed }) => [
           {
@@ -289,7 +298,7 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
       seq.forEach((cellIdx, idx) => {
         const onT = setTimeout(() => {
           setActiveFlashCell(cellIdx);
-          playSoundEffect('tap', soundEnabled);
+          playSoundEffect('snap', soundEnabled);
         }, idx * (stepMs + 130) + 250);
         const offT = setTimeout(() => {
           setActiveFlashCell(null);
@@ -331,7 +340,7 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
       setHintFlashCell(null);
 
       if (cellIdx === expected) {
-        playSoundEffect('tap', soundEnabled);
+        playSoundEffect('coin', soundEnabled);
         if (hapticsEnabled) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         }
@@ -513,7 +522,7 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
           modeName="Spark Pattern"
           level={level}
           stageId={stageId}
-          roundsLabel="3 Rounds"
+          roundsLabel="4 Rounds"
           movesLabel={`${roundData.gridSize}×${roundData.gridSize} Grid`}
           rewardCoins={10 + level * 2}
           onStart={() => {

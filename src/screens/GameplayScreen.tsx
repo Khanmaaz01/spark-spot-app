@@ -12,6 +12,7 @@ import {
   ExitConfirmModal,
   RoundCompleteOverlay,
   StageStartModal,
+  TimerBadge,
   usePreventSystemBack,
 } from '../components/ChallengeModal';
 import { ClearStamp } from '../components/ClearStamp';
@@ -30,7 +31,12 @@ import { playSoundEffect } from '../utils/soundEffects';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Gameplay'>;
 
-const ROUNDS_PER_STAGE = 3;
+const ROUNDS_PER_STAGE = 4;
+
+function getRoundSeconds(size: number, level: number, roundIndex: number): number {
+  const base = size <= 3 ? 28 : size === 4 ? 35 : size === 5 ? 42 : 48;
+  return Math.max(20, base - Math.floor(level / 8) - roundIndex * 2);
+}
 
 const ARM_COORDS: { x2: number; y2: number; tipX: number; tipY: number }[] = [
   { x2: 50, y2: 0, tipX: 50, tipY: 14 }, // 0: UP
@@ -258,6 +264,9 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
   const [grid, setGrid] = useState<IgniteCell[][]>(
     () => generateMatchIgniteRound(level, stageId, 0).grid
   );
+  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
+    getRoundSeconds(generateMatchIgniteRound(level, stageId, 0).size, level, 0)
+  );
   const [isIgniting, setIsIgniting] = useState(false);
   const [litWave, setLitWave] = useState<number[][] | null>(null);
   const [visibleWave, setVisibleWave] = useState<number>(-1);
@@ -273,6 +282,37 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
     return () => clearTimers();
   }, [clearTimers]);
 
+  const isPlayingRound =
+    !showStartModal &&
+    !showClearStamp &&
+    !showFailedModal &&
+    !showRoundComplete &&
+    !showExitConfirm &&
+    !isIgniting;
+
+  useEffect(() => {
+    if (!isPlayingRound) return;
+    const interval = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          playSoundEffect('error', soundEnabled);
+          setFailedAttempts((f) => {
+            const nextF = f + 1;
+            if (nextF >= MAX_ATTEMPTS) {
+              setShowFailedModal(true);
+            } else {
+              setStatusMessage('Time up! Lost 1 Heart — hurry!');
+            }
+            return nextF;
+          });
+          return getRoundSeconds(grid.length || 4, level, roundIndex);
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [grid.length, isPlayingRound, level, roundIndex, soundEnabled]);
+
   usePreventSystemBack(!showClearStamp && !showFailedModal);
 
   const loadRound = useCallback(
@@ -280,6 +320,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
       clearTimers();
       const generated = generateMatchIgniteRound(level, stageId, targetRound);
       setGrid(generated.grid);
+      setSecondsLeft(getRoundSeconds(generated.size, level, targetRound));
       setRoundIndex(targetRound);
       setRotationsUsed(0);
       setIsIgniting(false);
@@ -299,7 +340,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
       const target = grid[r]?.[c];
       if (!target || !target.rotatable) return;
 
-      playSoundEffect('tap', soundEnabled);
+      playSoundEffect('snap', soundEnabled);
       if (hapticsEnabled) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
       }
@@ -389,14 +430,14 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
     const sim = simulateFireSpread(grid);
     setLitWave(sim.litWave);
     setVisibleWave(0);
-    playSoundEffect('snap', soundEnabled);
+    playSoundEffect('blast', soundEnabled);
 
     const stepMs = 135;
     for (let w = 1; w <= sim.maxWave; w++) {
       const t = setTimeout(() => {
         setVisibleWave(w);
         if (w % 2 === 1) {
-          playSoundEffect('tap', soundEnabled);
+          playSoundEffect('snap', soundEnabled);
         }
       }, w * stepMs);
       timersRef.current.push(t);
@@ -522,6 +563,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
               <Ionicons name="refresh" size={15} color={colors.accentRed} />
               <Text style={styles.pillText}>Taps: {rotationsUsed}</Text>
             </View>
+            <TimerBadge secondsLeft={secondsLeft} />
           </View>
 
           <Text style={styles.instruction}>
@@ -618,7 +660,8 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
           modeName="Spark Match"
           level={level}
           stageId={stageId}
-          roundsLabel="3 Rounds"
+          timeSeconds={secondsLeft}
+          roundsLabel="4 Rounds"
           movesLabel={`${gridSize}×${gridSize} Grid`}
           rewardCoins={10 + level * 2}
           onStart={() => setShowStartModal(false)}
@@ -642,6 +685,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
           onWatchAdHeart={() => {
             setShowFailedModal(false);
             setFailedAttempts(MAX_ATTEMPTS - 1);
+            setSecondsLeft(getRoundSeconds(grid.length || 4, level, roundIndex));
             setLitWave(null);
             setVisibleWave(-1);
           }}
