@@ -121,10 +121,10 @@ const MODE_GUIDES: Record<string, string[]> = {
     'Connect the Starter Flame to every green Target Lantern (avoid Water tiles!).',
     'Tap LIGHT MATCH! to ignite the chain — clear all 4 rounds using your 3 hearts (♥)!',
   ],
-  'Spark Jump': [
-    'Tap anywhere on the arena to make Spark Person Jump — tap again mid-air to Double-Jump!',
-    'Land on 3D matchbox platforms, collect Golden Sparks, and dodge Water hazards.',
-    'Collect the target Sparks across all 4 rounds using your 3 hearts (♥)!',
+  'Spark Spotter': [
+    'On Odd rounds, spot the 1 different 3D Spark Person hiding in the grid.',
+    'On Match rounds, find the exact Spark Person shown at the top!',
+    'Clear all 4 increasingly larger grids before time runs out using your 3 hearts (♥)!',
   ],
   'Spark Pattern': [
     'Watch closely as the Spark lanterns flash in a specific order.',

@@ -68,8 +68,8 @@ const MODE_THEMES: Record<GameMode, ModeTheme> = {
     nodeRadius: 26,
   },
   sparkjump: {
-    label: 'SPARK JUMP',
-    icon: 'rocket',
+    label: 'SPARK SPOTTER',
+    icon: 'sparkles',
     accent: '#10B981',
     pathColor: '#34D399',
     bgTint: '#D1FAE5',

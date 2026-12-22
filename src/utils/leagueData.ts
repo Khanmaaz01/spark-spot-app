@@ -28,7 +28,7 @@ export const MODE_FILTERS: {
   { key: 'matchstick', label: 'SPARK MATCH', subtitle: 'Ignite Chain Puzzles', icon: 'flame', accent: '#D93829' },
   { key: 'spark', label: 'SPARK FOCUS', subtitle: 'Attention Track IQ', icon: 'scan', accent: '#7C3AED' },
   { key: 'fireleap', label: 'SPARK FINDER', subtitle: 'Matchbox Shuffle IQ', icon: 'eye', accent: '#D97706' },
-  { key: 'sparkjump', label: 'SPARK JUMP', subtitle: 'Hop Across Matchboxes', icon: 'rocket', accent: '#10B981' },
+  { key: 'sparkjump', label: 'SPARK SPOTTER', subtitle: 'Odd & Match Brain IQ', icon: 'sparkles', accent: '#10B981' },
   { key: 'sparkpattern', label: 'SPARK PATTERN', subtitle: 'Memory Sequence IQ', icon: 'apps', accent: '#EC4899' },
   { key: 'sparkreflex', label: 'SPARK REFLEX', subtitle: 'Catch Sparks Fast', icon: 'flash', accent: '#0EA5E9' },
 ];

@@ -592,7 +592,7 @@ const server = http.createServer(async (req, res) => {
         ['matchstick', 'Spark Match'],
         ['spark', 'Spark Focus'],
         ['fireleap', 'Spark Finder'],
-        ['sparkjump', 'Spark Jump'],
+        ['sparkjump', 'Spark Spotter'],
         ['sparkpattern', 'Spark Pattern'],
         ['sparkreflex', 'Spark Reflex'],
       ];

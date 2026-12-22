@@ -52,7 +52,7 @@ const MODE_CARDS: ModeCardDef[] = [
   { mode: 'matchstick', title: 'Spark Match', tagline: 'Rotate & ignite!', tag: 'CLASSIC', icon: 'flame', accent: '#E53935', iconBg: '#FFEBEE' },
   { mode: 'spark', title: 'Spark Focus', tagline: 'Track the Spark!', tag: 'IQ', icon: 'scan', accent: '#7C3AED', iconBg: '#F3E8FF' },
   { mode: 'fireleap', title: 'Spark Finder', tagline: 'Find the box!', tag: 'IQ', icon: 'eye', accent: '#D97706', iconBg: '#FEF3C7' },
-  { mode: 'sparkjump', title: 'Spark Jump', tagline: 'Jump & collect!', tag: 'ARCADE', icon: 'rocket', accent: '#10B981', iconBg: '#D1FAE5' },
+  { mode: 'sparkjump', title: 'Spark Spotter', tagline: 'Spot odd Spark!', tag: 'BRAIN', icon: 'sparkles', accent: '#10B981', iconBg: '#D1FAE5' },
   { mode: 'sparkpattern', title: 'Spark Pattern', tagline: 'Remember order!', tag: 'MEMORY', icon: 'apps', accent: '#EC4899', iconBg: '#FCE7F3' },
   { mode: 'sparkreflex', title: 'Spark Reflex', tagline: 'Catch Sparks!', tag: 'SPEED', icon: 'flash', accent: '#0EA5E9', iconBg: '#E0F2FE' },
 ];
@@ -61,7 +61,7 @@ const MODE_NAMES: Record<GameMode, string> = {
   matchstick: 'SPARK MATCH',
   spark: 'SPARK FOCUS',
   fireleap: 'SPARK FINDER',
-  sparkjump: 'SPARK JUMP',
+  sparkjump: 'SPARK SPOTTER',
   sparkpattern: 'SPARK PATTERN',
   sparkreflex: 'SPARK REFLEX',
 };
@@ -141,13 +141,14 @@ const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
   if (mode === 'sparkjump') {
     return (
       <Svg width={74} height={64} viewBox="0 0 74 64">
-        <Rect x={8} y={36} width={58} height={20} rx={8} fill="#93C5FD" stroke="#2563EB" strokeWidth={1.5} />
-        <Rect x={16} y={30} width={42} height={16} rx={6} fill="#F5D08A" stroke="#9A3412" strokeWidth={1.6} />
-        <Path d="M37 8 C41 13, 45 16, 44 21 C43 24, 40 26, 37 26 C34 26, 31 24, 30 21 C29 16, 33 13, 37 8 Z" fill="#FF4D00" />
-        <Ellipse cx={37} cy={26} rx={8.5} ry={7.5} fill="#E63928" stroke="#9E1B10" strokeWidth={1.4} />
-        <Circle cx={34} cy={25.5} r={1.8} fill="#FFF" />
-        <Circle cx={40} cy={25.5} r={1.8} fill="#FFF" />
-        <Rect x={30} y={33} width={14} height={10} rx={5} fill="#E5B363" stroke="#9A6622" strokeWidth={1.3} />
+        <Rect x={10} y={8} width={24} height={22} rx={6} fill="#FFF8EE" stroke="#E6D6C1" strokeWidth={1.5} />
+        <Rect x={40} y={8} width={24} height={22} rx={6} fill="#FEF3C7" stroke="#F59E0B" strokeWidth={1.8} />
+        <Rect x={10} y={34} width={24} height={22} rx={6} fill="#FFF8EE" stroke="#E6D6C1" strokeWidth={1.5} />
+        <Rect x={40} y={34} width={24} height={22} rx={6} fill="#FFF8EE" stroke="#E6D6C1" strokeWidth={1.5} />
+        <Circle cx={22} cy={19} r={6} fill="#F59E0B" />
+        <Circle cx={22} cy={45} r={6} fill="#F59E0B" />
+        <Circle cx={52} cy={45} r={6} fill="#F59E0B" />
+        <Circle cx={52} cy={19} r={7} fill="#10B981" />
       </Svg>
     );
   }

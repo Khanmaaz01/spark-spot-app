@@ -405,7 +405,7 @@ export const ProfileScreen: React.FC<Partial<NativeStackScreenProps<RootStackPar
               { label: 'Spark Match', lvl: modes.matchstick.unlockedLevel, icon: 'flame' as const, color: '#EA580C' },
               { label: 'Spark Focus', lvl: modes.spark.unlockedLevel, icon: 'scan' as const, color: '#7C3AED' },
               { label: 'Spark Finder', lvl: modes.fireleap.unlockedLevel, icon: 'eye' as const, color: '#D97706' },
-              { label: 'Spark Jump', lvl: modes.sparkjump.unlockedLevel, icon: 'rocket' as const, color: '#10B981' },
+              { label: 'Spark Spotter', lvl: modes.sparkjump.unlockedLevel, icon: 'sparkles' as const, color: '#10B981' },
               { label: 'Spark Pattern', lvl: modes.sparkpattern.unlockedLevel, icon: 'apps' as const, color: '#EC4899' },
               { label: 'Spark Reflex', lvl: modes.sparkreflex.unlockedLevel, icon: 'flash' as const, color: '#0EA5E9' },
             ].map((row, idx) => (
