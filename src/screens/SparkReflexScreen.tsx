@@ -52,10 +52,10 @@ function buildReflexConfig(level: number, stageId: number, roundIndex: number) {
     gridSize = 5;
   }
 
-  const targetSparks = Math.min(24, 6 + roundIndex * 3 + Math.min(8, globalStage - 1));
-  const timeSeconds = Math.max(13, 22 - Math.floor((globalStage - 1) / 4) - roundIndex);
-  const spawnMs = Math.max(420, 860 - (globalStage - 1) * 10 - roundIndex * 65);
-  const maxWater = Math.min(4, 1 + roundIndex + Math.floor((globalStage - 1) / 8));
+  const targetSparks = Math.min(30, 6 + roundIndex * 3 + Math.floor((globalStage - 1) * 0.8));
+  const timeSeconds = Math.max(11, 22 - Math.floor((globalStage - 1) / 3) - roundIndex);
+  const spawnMs = Math.max(320, 860 - (globalStage - 1) * 12 - roundIndex * 65);
+  const maxWater = Math.min(6, 1 + roundIndex + Math.floor((globalStage - 1) / 5));
   return { gridSize, targetSparks, timeSeconds, spawnMs, maxWater };
 }
 

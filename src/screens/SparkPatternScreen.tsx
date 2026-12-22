@@ -47,7 +47,8 @@ function mulberry32(seed: number): () => number {
 
 function buildPatternRound(level: number, stageId: number, roundIndex: number) {
   const globalStage = (level - 1) * 50 + stageId;
-  const seed = ((level * 77711) ^ (stageId * 1993) ^ ((roundIndex + 1) * 313) ^ 0x4b2f19) >>> 0;
+  const globalRound = (globalStage - 1) * 4 + roundIndex + 1;
+  const seed = (Math.imul(globalRound, 2654435761) ^ 0x4b2f19) >>> 0;
   const rand = mulberry32(seed);
 
   let gridSize = 3;
@@ -62,7 +63,7 @@ function buildPatternRound(level: number, stageId: number, roundIndex: number) {
   const totalCells = gridSize * gridSize;
   const seqLength = Math.min(
     totalCells,
-    3 + roundIndex + Math.min(6, Math.floor((globalStage - 1) / 2))
+    3 + roundIndex + Math.floor((globalStage - 1) / 2)
   );
 
   const indices = Array.from({ length: totalCells }, (_, i) => i);
@@ -76,7 +77,7 @@ function buildPatternRound(level: number, stageId: number, roundIndex: number) {
   return {
     gridSize,
     sequence: indices.slice(0, seqLength),
-    stepMs: Math.max(180, 420 - (globalStage - 1) * 6 - roundIndex * 30),
+    stepMs: Math.max(140, 420 - (globalStage - 1) * 8 - roundIndex * 30),
   };
 }
 

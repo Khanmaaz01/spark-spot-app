@@ -84,11 +84,11 @@ export function generateMatchIgniteRound(
   stageId: number,
   roundIndex: number
 ): MatchIgnitePuzzle {
-  const seed =
-    ((level * 100003) ^ (stageId * 1009) ^ ((roundIndex + 1) * 977) ^ 0x5a17f9) >>> 0;
+  const globalStage = (level - 1) * 50 + stageId;
+  const globalRound = (globalStage - 1) * 4 + roundIndex + 1;
+  const seed = (Math.imul(globalRound, 2654435761) ^ 0x5a17f9) >>> 0;
   const rand = mulberry32(seed);
 
-  const globalStage = (level - 1) * 50 + stageId;
   let baseSize = 3;
   if (globalStage >= 35) baseSize = 6;
   else if (globalStage >= 12) baseSize = 5;
@@ -99,13 +99,13 @@ export function generateMatchIgniteRound(
 
   let targetCount = 1;
   if (size === 3) {
-    targetCount = roundIndex >= 2 ? 2 : 1;
+    targetCount = roundIndex >= 2 || globalStage >= 2 ? 2 : 1;
   } else if (size === 4) {
-    targetCount = roundIndex >= 2 ? 2 : 1;
+    targetCount = roundIndex >= 2 || globalStage >= 8 ? 3 : 2;
   } else if (size === 5) {
-    targetCount = roundIndex >= 2 ? 3 : 2;
+    targetCount = roundIndex >= 2 || globalStage >= 20 ? 4 : 3;
   } else {
-    targetCount = roundIndex >= 2 ? 4 : 3;
+    targetCount = Math.min(5, 3 + (roundIndex >= 2 ? 1 : 0) + (globalStage >= 45 ? 1 : 0));
   }
 
   const key = (r: number, c: number) => `${r},${c}`;

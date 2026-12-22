@@ -69,10 +69,10 @@ export function generateSparkFinderRound(
     }
   }
 
-  let swapCount = 6 + gridIdx * 2 + roundIndex * 3 + Math.min(8, Math.floor((globalStage - 1) / 3));
+  let swapCount = 6 + gridIdx * 2 + roundIndex * 3 + Math.min(14, Math.floor((globalStage - 1) / 2));
   let swapDurationMs = Math.max(
-    165,
-    430 - gridIdx * 36 - roundIndex * 32 - Math.min(55, Math.floor((globalStage - 1) * 1.2))
+    145,
+    430 - gridIdx * 34 - roundIndex * 30 - Math.min(75, Math.floor((globalStage - 1) * 1.4))
   );
 
   const totalBoxes = rows * cols;

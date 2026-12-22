@@ -73,7 +73,8 @@ interface SpotterRound {
 
 function buildSpotterRound(level: number, stageId: number, roundIndex: number): SpotterRound {
   const globalStage = (level - 1) * 50 + stageId;
-  const seed = ((level * 81911) ^ (stageId * 1777) ^ ((roundIndex + 1) * 439) ^ 0x3c91a2) >>> 0;
+  const globalRound = (globalStage - 1) * 4 + roundIndex + 1;
+  const seed = (Math.imul(globalRound, 2654435761) ^ 0x3c91a2) >>> 0;
   const rand = mulberry32(seed);
 
   // Each of the 4 rounds is a distinct brain challenge!
@@ -121,8 +122,8 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
       : 0;
   const waterSet = new Set(indices.slice(targetCount, targetCount + waterCount));
 
-  // Tilt angle becomes subtler on higher stages (45° -> 22°)
-  const tiltAngle = Math.max(22, 48 - Math.floor((globalStage - 1) * 1.2));
+  // Tilt angle becomes subtler on higher stages (45° -> 12°)
+  const tiltAngle = Math.max(12, 46 - Math.floor((globalStage - 1) * 1.4));
   const cells: SpotterCellData[] = [];
 
   for (let i = 0; i < total; i++) {
@@ -164,12 +165,12 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
     }
   }
 
-  const timeSeconds = Math.max(10, 17 - Math.floor((globalStage - 1) / 6) - roundIndex);
+  const timeSeconds = Math.max(8, 17 - Math.floor((globalStage - 1) / 4) - roundIndex);
   const shuffleMs =
     mechanic === 'water_chaos'
-      ? Math.max(950, 1650 - (globalStage - 1) * 20)
+      ? Math.max(650, 1600 - (globalStage - 1) * 24)
       : mechanic === 'memory_match' && globalStage >= 2
-        ? Math.max(1300, 2100 - (globalStage - 1) * 15)
+        ? Math.max(850, 2000 - (globalStage - 1) * 18)
         : 0;
   const memoryHideMs = mechanic === 'memory_match' ? 2400 : 0;
 
