@@ -145,7 +145,7 @@ export const TermsOfUseScreen: React.FC<Props> = ({ navigation }) => {
           <Pressable
             onPress={() =>
               Linking.openURL(
-                'https://khanmaaz01.github.io/matchstickmindpuzzle/terms-and-conditions.html'
+                'https://khanmaaz01.github.io/spark-spot/terms-and-conditions.html'
               )
             }
             style={({ pressed }) => [styles.actionBtn, styles.actionBtnPrimary, pressed && styles.pressed]}

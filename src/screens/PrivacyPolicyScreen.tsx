@@ -187,7 +187,7 @@ export const PrivacyPolicyScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.actionsStack}>
           <Pressable
             onPress={() =>
-              Linking.openURL('https://khanmaaz01.github.io/matchstickmindpuzzle/privacy-policy.html')
+              Linking.openURL('https://khanmaaz01.github.io/spark-spot/privacy-policy.html')
             }
             style={({ pressed }) => [styles.actionBtn, styles.actionBtnPrimary, pressed && styles.pressed]}
           >

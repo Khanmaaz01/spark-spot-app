@@ -32,7 +32,7 @@ export const PrivacyConsentModal: React.FC<PrivacyConsentModalProps> = ({ visibl
           <View style={styles.linksRow}>
             <Pressable
               onPress={() =>
-                Linking.openURL('https://khanmaaz01.github.io/matchstickmindpuzzle/privacy-policy.html')
+                Linking.openURL('https://khanmaaz01.github.io/spark-spot/privacy-policy.html')
               }
             >
               <Text style={styles.linkText}>Privacy Policy</Text>
@@ -41,7 +41,7 @@ export const PrivacyConsentModal: React.FC<PrivacyConsentModalProps> = ({ visibl
             <Pressable
               onPress={() =>
                 Linking.openURL(
-                  'https://khanmaaz01.github.io/matchstickmindpuzzle/terms-and-conditions.html'
+                  'https://khanmaaz01.github.io/spark-spot/terms-and-conditions.html'
                 )
               }
             >

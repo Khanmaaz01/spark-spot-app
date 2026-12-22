@@ -424,7 +424,7 @@ export const SettingsScreen: React.FC = () => {
 
           <Pressable
             onPress={() =>
-              Linking.openURL('https://khanmaaz01.github.io/matchstickmindpuzzle/contact.html')
+              Linking.openURL('https://khanmaaz01.github.io/spark-spot/contact.html')
             }
             style={({ pressed }) => [styles.prefRow, pressed && styles.pressed]}
           >
