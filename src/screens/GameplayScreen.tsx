@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,6 +28,7 @@ import {
 import { MAX_ATTEMPTS, STAGES_PER_LEVEL, TOTAL_LEVELS, ThemeColors } from '../theme';
 import { RootStackParamList } from '../types/puzzle';
 import { playSoundEffect } from '../utils/soundEffects';
+import { useResponsive } from '../utils/responsive';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Gameplay'>;
 
@@ -235,7 +236,7 @@ export const GameplayScreen: React.FC<Props> = ({ navigation, route }) => {
 
 const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
   const { level, stageId } = route.params;
-  const { width, height } = useWindowDimensions();
+  const { width, height, isTabletOrUnfolded, isCoverOrCompact, maxContainerWidth } = useResponsive();
   const {
     colors,
     hintsRemaining,
@@ -537,8 +538,12 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
     [grid]
   );
   const gap = 0;
-  const maxBoardWidth = Math.min(width - 36, height - 350, 460);
-  const cellSize = Math.max(44, Math.floor((maxBoardWidth - gap * (gridSize - 1)) / gridSize));
+  const maxBoardWidth = isTabletOrUnfolded
+    ? Math.min(width - 64, height - 340, 540)
+    : isCoverOrCompact
+      ? Math.min(width - 28, height - 300, 340)
+      : Math.min(width - 36, height - 350, 460);
+  const cellSize = Math.max(40, Math.floor((maxBoardWidth - gap * (gridSize - 1)) / gridSize));
   const boardActualSize = cellSize * gridSize + gap * (gridSize - 1);
 
   return (
@@ -554,7 +559,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
           onPause={() => setShowExitConfirm(true)}
         />
 
-        <View style={styles.content}>
+        <View style={[styles.content, { maxWidth: maxContainerWidth }]}>
           {/* Round & Info Strip */}
           <View style={styles.infoRow}>
             <View style={styles.pill}>
@@ -759,6 +764,8 @@ const makeStyles = (colors: ThemeColors) =>
     },
     content: {
       flex: 1,
+      width: '100%',
+      alignSelf: 'center',
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 16,

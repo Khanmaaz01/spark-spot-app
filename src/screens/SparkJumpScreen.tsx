@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,6 +29,7 @@ import { MAX_ATTEMPTS, STAGES_PER_LEVEL, TOTAL_LEVELS, ThemeColors } from '../th
 import { RootStackParamList } from '../types/puzzle';
 import { MATCHSTICK_THEMES, MatchstickThemeId } from '../utils/playBilling';
 import { playSoundEffect } from '../utils/soundEffects';
+import { useResponsive } from '../utils/responsive';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SparkJumpPuzzle'>;
 
@@ -334,7 +335,7 @@ export const SparkJumpScreen: React.FC<Props> = ({ navigation, route }) => {
 const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
   const level = route.params?.level ?? 1;
   const stageId = route.params?.stageId ?? 1;
-  const { width, height } = useWindowDimensions();
+  const { width, height, isTabletOrUnfolded, isCoverOrCompact, maxContainerWidth } = useResponsive();
   const {
     colors,
     hintsRemaining,
@@ -543,8 +544,12 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
   }, [adsEnabled, interstitialEveryN, navigateAfterClear, stageId]);
 
   const gap = roundData.gridSize >= 5 ? 6 : 9;
-  const maxBoard = Math.min(width - 36, height - 370, 420);
-  const cellSize = Math.floor((maxBoard - gap * (roundData.gridSize - 1)) / roundData.gridSize);
+  const maxBoard = isTabletOrUnfolded
+    ? Math.min(width - 64, height - 340, 540)
+    : isCoverOrCompact
+      ? Math.min(width - 28, height - 310, 340)
+      : Math.min(width - 36, height - 370, 420);
+  const cellSize = Math.max(38, Math.floor((maxBoard - gap * (roundData.gridSize - 1)) / roundData.gridSize));
 
   const mechanicLabel =
     roundData.mechanic === 'odd_color'
@@ -568,7 +573,7 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
           onPause={() => setShowExitConfirm(true)}
         />
 
-        <View style={styles.content}>
+        <View style={[styles.content, { maxWidth: maxContainerWidth }]}>
           <View style={styles.infoRow}>
             <View style={styles.pill}>
               <Ionicons name="sparkles" size={15} color="#10B981" />
@@ -733,6 +738,8 @@ const makeStyles = (colors: ThemeColors) =>
     safe: { flex: 1 },
     content: {
       flex: 1,
+      width: '100%',
+      alignSelf: 'center',
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 14,

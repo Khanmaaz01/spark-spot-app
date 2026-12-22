@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,6 +30,7 @@ import { MAX_ATTEMPTS, STAGES_PER_LEVEL, TOTAL_LEVELS, ThemeColors } from '../th
 import { RootStackParamList } from '../types/puzzle';
 import { MatchstickThemeId } from '../utils/playBilling';
 import { playSoundEffect } from '../utils/soundEffects';
+import { useResponsive } from '../utils/responsive';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SparkReflexPuzzle'>;
 
@@ -242,7 +243,7 @@ export const SparkReflexScreen: React.FC<Props> = ({ navigation, route }) => {
 const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
   const level = route.params?.level ?? 1;
   const stageId = route.params?.stageId ?? 1;
-  const { width, height } = useWindowDimensions();
+  const { width, height, isTabletOrUnfolded, isCoverOrCompact, maxContainerWidth } = useResponsive();
   const {
     colors,
     hintsRemaining,
@@ -444,8 +445,12 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
   }, [adsEnabled, interstitialEveryN, navigateAfterClear, stageId]);
 
   const gap = 10;
-  const maxBoard = Math.min(width - 40, height - 360, 420);
-  const cellSize = Math.floor((maxBoard - gap * (cfg.gridSize - 1)) / cfg.gridSize);
+  const maxBoard = isTabletOrUnfolded
+    ? Math.min(width - 64, height - 340, 540)
+    : isCoverOrCompact
+      ? Math.min(width - 28, height - 310, 340)
+      : Math.min(width - 40, height - 360, 420);
+  const cellSize = Math.max(42, Math.floor((maxBoard - gap * (cfg.gridSize - 1)) / cfg.gridSize));
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -460,7 +465,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
           onPause={() => setShowExitConfirm(true)}
         />
 
-        <View style={styles.content}>
+        <View style={[styles.content, { maxWidth: maxContainerWidth }]}>
           <View style={styles.infoRow}>
             <View style={styles.pill}>
               <Ionicons name="flash" size={15} color="#0EA5E9" />
@@ -592,6 +597,8 @@ const makeStyles = (colors: ThemeColors) =>
     safe: { flex: 1 },
     content: {
       flex: 1,
+      width: '100%',
+      alignSelf: 'center',
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 16,
