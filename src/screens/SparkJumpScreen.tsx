@@ -35,9 +35,9 @@ type Props = NativeStackScreenProps<RootStackParamList, 'SparkJumpPuzzle'>;
 const ROUNDS_PER_STAGE = 4;
 
 const SIMILAR_THEME_GROUPS: MatchstickThemeId[][] = [
-  ['classic', 'sunset', 'crimson'],
-  ['royal', 'midnight', 'ocean'],
-  ['emerald', 'ocean', 'classic'],
+  ['classic', 'sunset', 'gold'],
+  ['obsidian', 'arctic', 'titanium'],
+  ['violet', 'rose', 'emerald'],
 ];
 
 function mulberry32(seed: number): () => number {
