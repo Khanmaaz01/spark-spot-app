@@ -460,50 +460,52 @@ export const StageSelectScreen: React.FC<Props> = ({ navigation, route }) => {
   );
 
   useEffect(() => {
-    if (!autoAdvance || autoAdvanceHandledRef.current) return;
+    if (!mapReady || !autoAdvance || autoAdvanceHandledRef.current) return;
     autoAdvanceHandledRef.current = true;
     mascotBobY.set(0);
 
-    const sameLevelStep = autoAdvance.nextLevel === level && autoAdvance.nextStage === autoAdvance.fromStage + 1;
-    const fromCoords = getStageCoords(autoAdvance.fromStage);
-    const toCoords = sameLevelStep
-      ? getStageCoords(autoAdvance.nextStage)
-      : { x: fromCoords.x, y: fromCoords.y - 54 };
-
-    const peakY = Math.min(fromCoords.y, toCoords.y) - 58;
-    const tilt = toCoords.x > fromCoords.x ? 14 : toCoords.x < fromCoords.x ? -14 : 0;
-
-    mascotX.set(fromCoords.x);
-    mascotY.set(fromCoords.y);
-    mascotScale.set(1);
-    mascotRot.set(0);
+    const sameLevelStep =
+      autoAdvance.nextLevel === level && autoAdvance.nextStage === autoAdvance.fromStage + 1;
 
     const initTimer = setTimeout(() => {
+      const fromCoords = getStageCoords(autoAdvance.fromStage);
+      const toCoords = sameLevelStep
+        ? getStageCoords(autoAdvance.nextStage)
+        : { x: fromCoords.x, y: fromCoords.y - 54 };
+
+      const peakY = Math.min(fromCoords.y, toCoords.y) - 58;
+      const tilt = toCoords.x > fromCoords.x ? 14 : toCoords.x < fromCoords.x ? -14 : 0;
+
+      mascotX.set(fromCoords.x);
+      mascotY.set(fromCoords.y);
+      mascotScale.set(1);
+      mascotRot.set(0);
+
       playSoundEffect('jump', soundEnabled);
-      mascotX.set(withTiming(toCoords.x, { duration: 1350, easing: Easing.inOut(Easing.quad) }));
+      mascotX.set(withTiming(toCoords.x, { duration: 1150, easing: Easing.inOut(Easing.quad) }));
       mascotY.set(
         withSequence(
-          withTiming(peakY, { duration: 540, easing: Easing.out(Easing.quad) }),
-          withTiming(toCoords.y, { duration: 810, easing: Easing.in(Easing.quad) }),
-          withTiming(toCoords.y - 12, { duration: 180 }),
-          withTiming(toCoords.y, { duration: 180 })
+          withTiming(peakY, { duration: 480, easing: Easing.out(Easing.quad) }),
+          withTiming(toCoords.y, { duration: 670, easing: Easing.in(Easing.quad) }),
+          withTiming(toCoords.y - 12, { duration: 160 }),
+          withTiming(toCoords.y, { duration: 160 })
         )
       );
       mascotScale.set(
         withSequence(
-          withTiming(1.26, { duration: 540 }),
-          withTiming(0.86, { duration: 810 }),
-          withTiming(1.08, { duration: 180 }),
-          withTiming(1, { duration: 180 })
+          withTiming(1.26, { duration: 480 }),
+          withTiming(0.86, { duration: 670 }),
+          withTiming(1.08, { duration: 160 }),
+          withTiming(1, { duration: 160 })
         )
       );
       mascotRot.set(
         withSequence(
-          withTiming(tilt, { duration: 480 }),
-          withTiming(0, { duration: 870 })
+          withTiming(tilt, { duration: 420 }),
+          withTiming(0, { duration: 730 })
         )
       );
-    }, 60);
+    }, 150);
 
     const landSoundTimer = setTimeout(() => {
       playSoundEffect('coin', soundEnabled);
@@ -512,18 +514,18 @@ export const StageSelectScreen: React.FC<Props> = ({ navigation, route }) => {
         setMascotStage(autoAdvance.nextStage);
         setBouncingStage({ stageId: autoAdvance.nextStage, seq: 1 });
       }
-    }, 1410);
+    }, 1300);
 
     const timer = setTimeout(() => {
       launchStage(autoAdvance.nextLevel, autoAdvance.nextStage, true);
-    }, 2100);
+    }, 1950);
 
     return () => {
       clearTimeout(initTimer);
       clearTimeout(landSoundTimer);
       clearTimeout(timer);
     };
-  }, [autoAdvance, level, soundEnabled, launchStage, getStageCoords, mascotX, mascotY, mascotBobY, mascotScale, mascotRot]);
+  }, [mapReady, autoAdvance, level, soundEnabled, launchStage, getStageCoords, mascotX, mascotY, mascotBobY, mascotScale, mascotRot]);
 
   const handleStagePress = (stageId: number) => {
     if (autoAdvance || isJumpingRef.current) return;
