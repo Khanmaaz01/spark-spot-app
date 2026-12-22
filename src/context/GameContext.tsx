@@ -174,15 +174,11 @@ const createEmptyMode = (): ModeProgressData => ({
 const DEFAULT_STATE: PersistedState = {
   modes: {
     matchstick: createEmptyMode(),
-    math: createEmptyMode(),
-    riddle: createEmptyMode(),
-    block: createEmptyMode(),
-    memory: createEmptyMode(),
-    word: createEmptyMode(),
-    crush: createEmptyMode(),
-    jigsaw: createEmptyMode(),
     spark: createEmptyMode(),
     fireleap: createEmptyMode(),
+    sparkjump: createEmptyMode(),
+    sparkpattern: createEmptyMode(),
+    sparkreflex: createEmptyMode(),
   },
   hintsRemaining: INITIAL_HINTS,
   coins: INITIAL_COINS,
@@ -266,15 +262,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setState({
             modes: {
               matchstick: parsed.modes?.matchstick ?? createEmptyMode(),
-              math: parsed.modes?.math ?? createEmptyMode(),
-              riddle: (parsed.modes as Partial<Record<GameMode, ModeProgressData>>)?.riddle ?? createEmptyMode(),
-              block: parsed.modes?.block ?? createEmptyMode(),
-              memory: parsed.modes?.memory ?? createEmptyMode(),
-              word: parsed.modes?.word ?? createEmptyMode(),
-              crush: (parsed.modes as Partial<Record<GameMode, ModeProgressData>>)?.crush ?? createEmptyMode(),
-              jigsaw: (parsed.modes as Partial<Record<GameMode, ModeProgressData>>)?.jigsaw ?? createEmptyMode(),
               spark: (parsed.modes as Partial<Record<GameMode, ModeProgressData>>)?.spark ?? createEmptyMode(),
               fireleap: (parsed.modes as Partial<Record<GameMode, ModeProgressData>>)?.fireleap ?? createEmptyMode(),
+              sparkjump: (parsed.modes as Partial<Record<GameMode, ModeProgressData>>)?.sparkjump ?? createEmptyMode(),
+              sparkpattern: (parsed.modes as Partial<Record<GameMode, ModeProgressData>>)?.sparkpattern ?? createEmptyMode(),
+              sparkreflex: (parsed.modes as Partial<Record<GameMode, ModeProgressData>>)?.sparkreflex ?? createEmptyMode(),
             },
             hintsRemaining:
               typeof parsed.hintsRemaining === 'number' ? parsed.hintsRemaining : INITIAL_HINTS,

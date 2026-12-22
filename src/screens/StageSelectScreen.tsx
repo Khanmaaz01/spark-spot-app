@@ -44,68 +44,12 @@ interface ModeTheme {
 
 const MODE_THEMES: Record<GameMode, ModeTheme> = {
   matchstick: {
-    label: 'MATCHSTICK',
+    label: 'SPARK MATCH',
     icon: 'flame',
     accent: '#D93829',
     pathColor: '#D4A359',
     bgTint: '#F5EFE6',
     nodeRadius: 33,
-  },
-  math: {
-    label: 'COLOR SORT',
-    icon: 'color-filter',
-    accent: '#0284C7',
-    pathColor: '#38BDF8',
-    bgTint: '#E0F2FE',
-    nodeRadius: 16,
-  },
-  riddle: {
-    label: 'RIDDLE QUEST',
-    icon: 'help-buoy',
-    accent: '#9333EA',
-    pathColor: '#C084FC',
-    bgTint: '#F3E5F5',
-    nodeRadius: 24,
-  },
-  block: {
-    label: 'BLOCK 8×8',
-    icon: 'apps',
-    accent: '#43A047',
-    pathColor: '#66BB6A',
-    bgTint: '#E8F5E9',
-    nodeRadius: 10,
-  },
-  memory: {
-    label: 'MEMORY MATCH',
-    icon: 'albums',
-    accent: '#0D9488',
-    pathColor: '#2DD4BF',
-    bgTint: '#CCFBF1',
-    nodeRadius: 20,
-  },
-  word: {
-    label: 'WORD SCRAMBLE',
-    icon: 'text',
-    accent: '#EA580C',
-    pathColor: '#FB923C',
-    bgTint: '#FFEDD5',
-    nodeRadius: 28,
-  },
-  crush: {
-    label: 'COLOR FLOW',
-    icon: 'git-commit',
-    accent: '#DB2777',
-    pathColor: '#F472B6',
-    bgTint: '#FCE7F3',
-    nodeRadius: 22,
-  },
-  jigsaw: {
-    label: 'JIGSAW FIT',
-    icon: 'extension-puzzle',
-    accent: '#4338CA',
-    pathColor: '#818CF8',
-    bgTint: '#E0E7FF',
-    nodeRadius: 18,
   },
   spark: {
     label: 'SPARK FOCUS',
@@ -121,6 +65,30 @@ const MODE_THEMES: Record<GameMode, ModeTheme> = {
     accent: '#D97706',
     pathColor: '#FBBF24',
     bgTint: '#FEF3C7',
+    nodeRadius: 26,
+  },
+  sparkjump: {
+    label: 'SPARK JUMP',
+    icon: 'rocket',
+    accent: '#10B981',
+    pathColor: '#34D399',
+    bgTint: '#D1FAE5',
+    nodeRadius: 26,
+  },
+  sparkpattern: {
+    label: 'SPARK PATTERN',
+    icon: 'apps',
+    accent: '#EC4899',
+    pathColor: '#F472B6',
+    bgTint: '#FCE7F3',
+    nodeRadius: 26,
+  },
+  sparkreflex: {
+    label: 'SPARK REFLEX',
+    icon: 'flash',
+    accent: '#0EA5E9',
+    pathColor: '#38BDF8',
+    bgTint: '#E0F2FE',
     nodeRadius: 26,
   },
 };
@@ -476,24 +444,16 @@ export const StageSelectScreen: React.FC<Props> = ({ navigation, route }) => {
       const go = useReplace ? navigation.replace : navigation.navigate;
       if (mode === 'matchstick') {
         go('Gameplay', { level: targetLevel, stageId: targetStage });
-      } else if (mode === 'math') {
-        go('MathPuzzle', { level: targetLevel, stageId: targetStage });
-      } else if (mode === 'riddle') {
-        go('RiddlePuzzle', { level: targetLevel, stageId: targetStage });
-      } else if (mode === 'block') {
-        go('BlockPuzzle', { level: targetLevel, stageId: targetStage });
-      } else if (mode === 'memory') {
-        go('MemoryPuzzle', { level: targetLevel, stageId: targetStage });
-      } else if (mode === 'word') {
-        go('WordPuzzle', { level: targetLevel, stageId: targetStage });
-      } else if (mode === 'crush') {
-        go('CrushPuzzle', { level: targetLevel, stageId: targetStage });
-      } else if (mode === 'jigsaw') {
-        go('JigsawPuzzle', { level: targetLevel, stageId: targetStage });
       } else if (mode === 'spark') {
         go('SparkPuzzle', { level: targetLevel, stageId: targetStage });
-      } else {
+      } else if (mode === 'fireleap') {
         go('FireLeapPuzzle', { level: targetLevel, stageId: targetStage });
+      } else if (mode === 'sparkjump') {
+        go('SparkJumpPuzzle', { level: targetLevel, stageId: targetStage });
+      } else if (mode === 'sparkpattern') {
+        go('SparkPatternPuzzle', { level: targetLevel, stageId: targetStage });
+      } else {
+        go('SparkReflexPuzzle', { level: targetLevel, stageId: targetStage });
       }
     },
     [mode, navigation]
@@ -1087,15 +1047,20 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     gap: 8,
   },
   levelPill: {
-    minWidth: 58,
-    paddingHorizontal: 10,
+    minWidth: 60,
+    paddingHorizontal: 11,
     paddingVertical: 7,
-    borderRadius: 12,
+    borderRadius: 14,
     backgroundColor: COLORS.unlockedTile,
     borderWidth: 1.5,
-    borderBottomWidth: 3,
+    borderBottomWidth: 5,
     borderColor: COLORS.unlockedBorder,
     alignItems: 'center',
+    shadowColor: COLORS.textPrimary,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   levelPillLocked: {
     backgroundColor: COLORS.lockedTile,
@@ -1144,9 +1109,10 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: COLORS.cardBackground,
-    borderWidth: 1,
+    borderWidth: 1.5,
+    borderBottomWidth: 4,
     borderColor: COLORS.unlockedBorder,
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 14,
   },
@@ -1155,6 +1121,8 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: COLORS.hintYellow,
+    borderBottomWidth: 4,
+    borderBottomColor: COLORS.hintYellowDark,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 14,
@@ -1177,12 +1145,18 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: COLORS.cardBackground,
-    borderWidth: 1.5,
+    borderWidth: 2,
+    borderBottomWidth: 5,
     borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 7,
     marginTop: 10,
     marginBottom: 18,
+    shadowColor: COLORS.textPrimary,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 5,
+    elevation: 4,
   },
   zoneDot: {
     width: 8,
@@ -1219,23 +1193,24 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     letterSpacing: 0.8,
   },
   sagaNode: {
-    width: 66,
-    height: 66,
-    borderRadius: 33,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     borderWidth: 3,
-    borderBottomWidth: 6,
+    borderBottomWidth: 9,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: COLORS.textPrimary,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.14,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.24,
+    shadowRadius: 8,
+    elevation: 7,
   },
   sagaNodeCurrent: {
     shadowColor: COLORS.accentRed,
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
+    shadowOpacity: 0.42,
+    shadowRadius: 10,
+    elevation: 9,
   },
   nodePressed: {
     transform: [{ scale: 0.93 }],

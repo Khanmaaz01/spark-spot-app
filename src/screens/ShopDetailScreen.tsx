@@ -20,7 +20,6 @@ import {
 import {
   ALL_GAME_MODES,
   COSMETIC_STAR_COST,
-  ColorSortCosmeticPreview,
   GAME_COSMETICS,
   GAME_UPGRADES,
   GameCosmeticDef,
@@ -124,20 +123,6 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
       unlockGameUpgrades(ALL_GAME_MODES);
     } else if (sku === PLAY_PRODUCTS.MATCHSTICK_PRO.sku) {
       unlockGameUpgrades(['matchstick']);
-    } else if (sku === PLAY_PRODUCTS.MATH_PRO.sku) {
-      unlockGameUpgrades(['math']);
-    } else if (sku === PLAY_PRODUCTS.RIDDLE_PASS.sku) {
-      unlockGameUpgrades(['riddle']);
-    } else if (sku === PLAY_PRODUCTS.BLOCK_PRO.sku) {
-      unlockGameUpgrades(['block']);
-    } else if (sku === PLAY_PRODUCTS.MEMORY_PRO.sku) {
-      unlockGameUpgrades(['memory']);
-    } else if (sku === PLAY_PRODUCTS.WORD_PRO.sku) {
-      unlockGameUpgrades(['word']);
-    } else if (sku === PLAY_PRODUCTS.CRUSH_PRO.sku) {
-      unlockGameUpgrades(['crush']);
-    } else if (sku === PLAY_PRODUCTS.JIGSAW_PRO.sku) {
-      unlockGameUpgrades(['jigsaw']);
     } else if (sku === PLAY_PRODUCTS.SPARK_PRO.sku) {
       unlockGameUpgrades(['spark']);
     } else if (sku === PLAY_PRODUCTS.FIRELEAP_PRO.sku) {
@@ -666,11 +651,7 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                   ]}
                 >
                   <View style={[styles.iconBox, { backgroundColor: cosmetic.iconBg }]}>
-                    {cosmetic.mode === 'math' ? (
-                      <ColorSortCosmeticPreview id={cosmetic.id} />
-                    ) : (
-                      <Ionicons name={cosmetic.icon} size={22} color={cosmetic.accent} />
-                    )}
+                    <Ionicons name={cosmetic.icon} size={22} color={cosmetic.accent} />
                   </View>
                   <View style={styles.flexCol}>
                     <Text style={styles.cardTitle}>{cosmetic.title}</Text>

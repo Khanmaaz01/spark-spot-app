@@ -20,7 +20,7 @@ if (fs.existsSync(envPath)) {
 const PORT = Number(process.env.PORT || process.env.OTP_PORT || 3001);
 const FIREBASE_DB_URL = (
   process.env.EXPO_PUBLIC_FIREBASE_DB_URL ||
-  'https://matchstickmindpuzzle-3ff05-default-rtdb.firebaseio.com'
+  'https://sparkspot-59a2f-default-rtdb.firebaseio.com'
 )
   .trim()
   .replace(/\/+$/, '');
@@ -590,15 +590,8 @@ const server = http.createServer(async (req, res) => {
 
       const GAME_MODES = [
         ['matchstick', 'Matchstick'],
-        ['block', 'Block 8×8'],
         ['spark', 'Spark Focus'],
         ['fireleap', 'Spark Finder'],
-        ['crush', 'Color Flow'],
-        ['math', 'Color Sort'],
-        ['word', 'Word Scramble'],
-        ['jigsaw', 'Jigsaw Fit'],
-        ['memory', 'Memory Match'],
-        ['riddle', 'Riddle Quest'],
       ];
 
       const now = Date.now();
@@ -729,7 +722,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         config: {
           enabled: cfg?.enabled !== false,
-          title: cfg?.title || '🔥 MatchStick Mind Puzzle',
+          title: cfg?.title || '🔥 Spark Spot',
           body: cfg?.body || 'Your Daily Free Gift & 10 Brain Games are waiting! Keep your streak alive!',
           hour: typeof cfg?.hour === 'number' ? cfg.hour : 19,
           minute: typeof cfg?.minute === 'number' ? cfg.minute : 0,
@@ -747,7 +740,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const payload = {
         enabled: body.enabled !== false,
-        title: String(body.title || '🔥 MatchStick Mind Puzzle').trim(),
+        title: String(body.title || '🔥 Spark Spot').trim(),
         body: String(body.body || 'Your Daily Free Gift & 10 Brain Games are waiting!').trim(),
         hour: Math.max(0, Math.min(23, Number(body.hour ?? 19))),
         minute: Math.max(0, Math.min(59, Number(body.minute ?? 0))),

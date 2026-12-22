@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "MatchStick Mind Puzzle",
+    "name": "Spark Spot",
     "slug": "matchstick-mind-puzzle",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/logo.png",
+    "icon": "./assets/sparkSpot.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
@@ -37,7 +37,7 @@
       ]
     },
     "web": {
-      "favicon": "./assets/logo.png"
+      "favicon": "./assets/sparkSpot.png"
     },
     "plugins": [
       "expo-web-browser",
@@ -52,14 +52,14 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/logo.png",
+          "icon": "./assets/sparkSpot.png",
           "color": "#D93829"
         }
       ],
       [
         "expo-splash-screen",
         {
-          "image": "./assets/logo.png",
+          "image": "./assets/sparkSpot.png",
           "resizeMode": "contain",
           "backgroundColor": "#F5EFE6"
         }

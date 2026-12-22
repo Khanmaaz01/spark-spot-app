@@ -18,11 +18,10 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Ellipse, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Line, Path, Rect } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { AnimatedBackground } from '../components/AnimatedBackground';
 import { AdBannerBar } from '../components/AdManager';
-import { MatchstickSegment } from '../components/MatchstickSVG';
 import { SpinWheelModal } from '../components/SpinWheelModal';
 import { useGame } from '../context/GameContext';
 import {
@@ -50,29 +49,21 @@ interface ModeCardDef {
 }
 
 const MODE_CARDS: ModeCardDef[] = [
-  { mode: 'matchstick', title: 'Matchstick', tagline: 'Move sticks!', tag: 'CLASSIC', icon: 'flame', accent: '#E53935', iconBg: '#FFEBEE' },
-  { mode: 'block', title: 'Block 8×8', tagline: 'Fit blocks!', tag: 'POPULAR', icon: 'apps', accent: '#43A047', iconBg: '#E8F5E9' },
+  { mode: 'matchstick', title: 'Spark Match', tagline: 'Rotate & ignite!', tag: 'CLASSIC', icon: 'flame', accent: '#E53935', iconBg: '#FFEBEE' },
   { mode: 'spark', title: 'Spark Focus', tagline: 'Track the Spark!', tag: 'IQ', icon: 'scan', accent: '#7C3AED', iconBg: '#F3E8FF' },
   { mode: 'fireleap', title: 'Spark Finder', tagline: 'Find the box!', tag: 'IQ', icon: 'eye', accent: '#D97706', iconBg: '#FEF3C7' },
-  { mode: 'crush', title: 'Color Flow', tagline: 'Link dots!', tag: 'FUN', icon: 'git-commit', accent: '#DB2777', iconBg: '#FCE7F3' },
-  { mode: 'math', title: 'Color Sort', tagline: 'Pour colors!', tag: 'RELAX', icon: 'color-filter', accent: '#0284C7', iconBg: '#E0F2FE' },
-  { mode: 'word', title: 'Word Find', tagline: 'Find words!', tag: 'FUN', icon: 'text', accent: '#EA580C', iconBg: '#FFEDD5' },
-  { mode: 'jigsaw', title: 'Jigsaw', tagline: 'Build art!', tag: 'ART', icon: 'extension-puzzle', accent: '#4338CA', iconBg: '#E0E7FF' },
-  { mode: 'memory', title: 'Memory', tagline: 'Match cards!', tag: 'SHARP', icon: 'albums', accent: '#0D9488', iconBg: '#CCFBF1' },
-  { mode: 'riddle', title: 'Riddle', tagline: 'Brain quiz!', tag: 'LOGIC', icon: 'help-buoy', accent: '#9333EA', iconBg: '#F3E5F5' },
+  { mode: 'sparkjump', title: 'Spark Jump', tagline: 'Hop the rafts!', tag: 'ARCADE', icon: 'rocket', accent: '#10B981', iconBg: '#D1FAE5' },
+  { mode: 'sparkpattern', title: 'Spark Pattern', tagline: 'Remember order!', tag: 'MEMORY', icon: 'apps', accent: '#EC4899', iconBg: '#FCE7F3' },
+  { mode: 'sparkreflex', title: 'Spark Reflex', tagline: 'Catch Sparks!', tag: 'SPEED', icon: 'flash', accent: '#0EA5E9', iconBg: '#E0F2FE' },
 ];
 
 const MODE_NAMES: Record<GameMode, string> = {
-  matchstick: 'MATCHSTICK',
-  math: 'COLOR SORT',
-  riddle: 'RIDDLE QUEST',
-  block: 'BLOCK 8×8',
-  memory: 'MEMORY MATCH',
-  word: 'WORD SCRAMBLE',
-  crush: 'COLOR FLOW',
-  jigsaw: 'JIGSAW FIT',
+  matchstick: 'SPARK MATCH',
   spark: 'SPARK FOCUS',
   fireleap: 'SPARK FINDER',
+  sparkjump: 'SPARK JUMP',
+  sparkpattern: 'SPARK PATTERN',
+  sparkreflex: 'SPARK REFLEX',
 };
 
 const ModeCardIcon: React.FC<{ card: ModeCardDef }> = ({ card }) => {
@@ -86,148 +77,10 @@ const ModeCardIcon: React.FC<{ card: ModeCardDef }> = ({ card }) => {
       </Svg>
     );
   }
-  if (card.mode === 'math') {
-    return (
-      <Svg width={24} height={24} viewBox="0 0 24 24">
-        <Rect x={7} y={3} width={10} height={18} rx={5} fill="#FFFFFF" stroke="#1E3A5F" strokeWidth={1.6} />
-        <Rect x={8.5} y={14} width={7} height={5} rx={2.5} fill="#D93829" />
-        <Rect x={8.5} y={10} width={7} height={4} fill="#EAB308" />
-        <Rect x={8.5} y={6} width={7} height={4} fill="#2563EB" />
-      </Svg>
-    );
-  }
   return <Ionicons name={card.icon} size={26} color={card.accent} />;
 };
 
 const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
-  if (mode === 'jigsaw') {
-    return (
-      <Svg width={74} height={64} viewBox="0 0 74 64">
-        {/* Top-left blue jigsaw piece */}
-        <Path
-          d="M12 10 H36 V22 C41 22 41 30 36 30 V36 H27 C27 41 19 41 19 36 H12 Z"
-          fill="#1E6FD9"
-          stroke="#1E1A16"
-          strokeWidth={1.6}
-        />
-        {/* Top-right gold jigsaw piece */}
-        <Path
-          d="M36 10 H60 V36 H51 C51 41 43 41 43 36 H36 V30 C41 30 41 22 36 22 Z"
-          fill="#F7C948"
-          stroke="#1E1A16"
-          strokeWidth={1.6}
-        />
-        {/* Bottom-left green jigsaw piece */}
-        <Path
-          d="M12 36 H19 C19 41 27 41 27 36 H36 V44 C41 44 41 52 36 52 V56 H12 Z"
-          fill="#2E7D32"
-          stroke="#1E1A16"
-          strokeWidth={1.6}
-        />
-        {/* Bottom-right red jigsaw piece */}
-        <Path
-          d="M38 38 H45 C45 43 53 43 53 38 H62 V58 H38 V52 C43 52 43 44 38 44 Z"
-          fill="#D93829"
-          stroke="#1E1A16"
-          strokeWidth={1.6}
-          opacity={0.92}
-        />
-      </Svg>
-    );
-  }
-  if (mode === 'crush') {
-    return (
-      <Svg width={74} height={64} viewBox="0 0 74 64">
-        {/* Top-left Red Matchstick */}
-        <Rect x={10} y={6} width={24} height={24} rx={7} fill="#FDECEB" stroke="#D93829" strokeWidth={1.8} />
-        <Line x1={22} y1={25} x2={22} y2={15} stroke="#C99A5B" strokeWidth={3.2} strokeLinecap="round" />
-        <Ellipse cx={22} cy={13.5} rx={3.8} ry={4.6} fill="#D93829" />
-
-        {/* Top-right Gold Matchstick */}
-        <Rect x={40} y={6} width={24} height={24} rx={7} fill="#FEF6DF" stroke="#D48806" strokeWidth={1.8} />
-        <Line x1={52} y1={25} x2={52} y2={15} stroke="#C99A5B" strokeWidth={3.2} strokeLinecap="round" />
-        <Ellipse cx={52} cy={13.5} rx={3.8} ry={4.6} fill="#F7C948" />
-
-        {/* Bottom-left Blue Matchstick */}
-        <Rect x={10} y={34} width={24} height={24} rx={7} fill="#E4F4FB" stroke="#0077B6" strokeWidth={1.8} />
-        <Line x1={22} y1={53} x2={22} y2={43} stroke="#C99A5B" strokeWidth={3.2} strokeLinecap="round" />
-        <Ellipse cx={22} cy={41.5} rx={3.8} ry={4.6} fill="#0077B6" />
-
-        {/* Bottom-right Green Matchstick */}
-        <Rect x={40} y={34} width={24} height={24} rx={7} fill="#EAF5EA" stroke="#2E7D32" strokeWidth={1.8} />
-        <Line x1={52} y1={53} x2={52} y2={43} stroke="#C99A5B" strokeWidth={3.2} strokeLinecap="round" />
-        <Ellipse cx={52} cy={41.5} rx={3.8} ry={4.6} fill="#2E7D32" />
-      </Svg>
-    );
-  }
-  if (mode === 'math') {
-    return (
-      <Svg width={74} height={64} viewBox="0 0 74 64">
-        <Rect x={10} y={10} width={14} height={44} rx={7} fill="#E6EEF8" stroke="#1E3A5F" strokeWidth={1.6} />
-        <Rect x={12} y={40} width={10} height={12} rx={4} fill="#D93829" />
-        <Rect x={12} y={29} width={10} height={11} fill="#D93829" />
-        <Rect x={12} y={19} width={10} height={10} fill="#EAB308" />
-
-        <Rect x={30} y={10} width={14} height={44} rx={7} fill="#E6EEF8" stroke="#1E3A5F" strokeWidth={1.6} />
-        <Rect x={32} y={40} width={10} height={12} rx={4} fill="#2563EB" />
-        <Rect x={32} y={29} width={10} height={11} fill="#2563EB" />
-        <Rect x={32} y={19} width={10} height={10} fill="#16A34A" />
-
-        <Rect x={50} y={10} width={14} height={44} rx={7} fill="#E6EEF8" stroke="#1E3A5F" strokeWidth={1.6} />
-        <Rect x={52} y={40} width={10} height={12} rx={4} fill="#16A34A" />
-        <Rect x={52} y={29} width={10} height={11} fill="#EAB308" />
-      </Svg>
-    );
-  }
-  if (mode === 'riddle') {
-    return (
-      <Svg width={74} height={64} viewBox="0 0 74 64">
-        <Circle cx={37} cy={32} r={24} fill="#EFE6F5" stroke="#6A1B4D" strokeWidth={2} />
-        <SvgText x={37} y={42} fontSize={30} fontWeight="bold" fill="#6A1B4D" textAnchor="middle">?</SvgText>
-      </Svg>
-    );
-  }
-  if (mode === 'block') {
-    return (
-      <Svg width={74} height={64} viewBox="0 0 74 64">
-        <Rect x={11} y={6} width={16} height={16} rx={4} fill="#2E7D32" />
-        <Rect x={29} y={6} width={16} height={16} rx={4} fill="#2E7D32" />
-        <Rect x={47} y={6} width={16} height={16} rx={4} fill="#E5DFD2" />
-        <Rect x={11} y={24} width={16} height={16} rx={4} fill="#2E7D32" />
-        <Rect x={29} y={24} width={16} height={16} rx={4} fill="#F7C948" />
-        <Rect x={47} y={24} width={16} height={16} rx={4} fill="#F7C948" />
-        <Rect x={11} y={42} width={16} height={16} rx={4} fill="#E5DFD2" />
-        <Rect x={29} y={42} width={16} height={16} rx={4} fill="#D93829" />
-        <Rect x={47} y={42} width={16} height={16} rx={4} fill="#D93829" />
-      </Svg>
-    );
-  }
-  if (mode === 'memory') {
-    return (
-      <Svg width={74} height={64} viewBox="0 0 74 64">
-        <G transform="rotate(-8 24 32)">
-          <Rect x={10} y={10} width={28} height={38} rx={6} fill="#E4F4FB" stroke="#0077B6" strokeWidth={2} />
-          <Circle cx={24} cy={29} r={7} fill="#0077B6" />
-        </G>
-        <G transform="rotate(8 48 32)">
-          <Rect x={34} y={12} width={28} height={38} rx={6} fill="#FEF6DF" stroke="#D48806" strokeWidth={2} />
-          <SvgText x={48} y={37} fontSize={18} fontWeight="bold" fill="#D48806" textAnchor="middle">★</SvgText>
-        </G>
-      </Svg>
-    );
-  }
-  if (mode === 'word') {
-    return (
-      <Svg width={74} height={64} viewBox="0 0 74 64">
-        <Rect x={6} y={16} width={20} height={28} rx={5} fill="#FDF0E2" stroke="#B55400" strokeWidth={1.8} />
-        <SvgText x={16} y={36} fontSize={16} fontWeight="bold" fill="#B55400" textAnchor="middle">A</SvgText>
-        <Rect x={28} y={12} width={20} height={28} rx={5} fill="#FEF6DF" stroke="#D48806" strokeWidth={1.8} />
-        <SvgText x={38} y={32} fontSize={16} fontWeight="bold" fill="#D48806" textAnchor="middle">B</SvgText>
-        <Rect x={50} y={20} width={20} height={28} rx={5} fill="#FDECEB" stroke="#D93829" strokeWidth={1.8} />
-        <SvgText x={60} y={40} fontSize={16} fontWeight="bold" fill="#D93829" textAnchor="middle">C</SvgText>
-      </Svg>
-    );
-  }
   if (mode === 'fireleap') {
     return (
       <Svg width={74} height={64} viewBox="0 0 74 64">
@@ -285,12 +138,54 @@ const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
       </Svg>
     );
   }
+  if (mode === 'sparkjump') {
+    return (
+      <Svg width={74} height={64} viewBox="0 0 74 64">
+        <Rect x={8} y={36} width={58} height={20} rx={8} fill="#93C5FD" stroke="#2563EB" strokeWidth={1.5} />
+        <Rect x={16} y={30} width={42} height={16} rx={6} fill="#F5D08A" stroke="#9A3412" strokeWidth={1.6} />
+        <Path d="M37 8 C41 13, 45 16, 44 21 C43 24, 40 26, 37 26 C34 26, 31 24, 30 21 C29 16, 33 13, 37 8 Z" fill="#FF4D00" />
+        <Ellipse cx={37} cy={26} rx={8.5} ry={7.5} fill="#E63928" stroke="#9E1B10" strokeWidth={1.4} />
+        <Circle cx={34} cy={25.5} r={1.8} fill="#FFF" />
+        <Circle cx={40} cy={25.5} r={1.8} fill="#FFF" />
+        <Rect x={30} y={33} width={14} height={10} rx={5} fill="#E5B363" stroke="#9A6622" strokeWidth={1.3} />
+      </Svg>
+    );
+  }
+  if (mode === 'sparkpattern') {
+    return (
+      <Svg width={74} height={64} viewBox="0 0 74 64">
+        <Rect x={10} y={8} width={24} height={22} rx={6} fill="#FFF8EE" stroke="#E6D6C1" strokeWidth={1.5} />
+        <Rect x={40} y={8} width={24} height={22} rx={6} fill="#F59E0B" stroke="#B45309" strokeWidth={1.5} />
+        <Rect x={10} y={34} width={24} height={22} rx={6} fill="#FEF3C7" stroke="#F59E0B" strokeWidth={1.5} />
+        <Rect x={40} y={34} width={24} height={22} rx={6} fill="#FFF8EE" stroke="#E6D6C1" strokeWidth={1.5} />
+        <Path d="M52 10 C55 13, 57 15, 56 18 C55 20, 53.5 21, 52 21 C50.5 21, 49 20, 48 18 C47 15, 49 13, 52 10 Z" fill="#FFF" />
+        <Circle cx={52} cy={24} r={4.5} fill="#DC2626" />
+      </Svg>
+    );
+  }
+  if (mode === 'sparkreflex') {
+    return (
+      <Svg width={74} height={64} viewBox="0 0 74 64">
+        <Rect x={8} y={34} width={30} height={22} rx={8} fill="#FFF3D6" stroke="#F59E0B" strokeWidth={1.6} />
+        <Rect x={42} y={34} width={24} height={22} rx={8} fill="#DBEAFE" stroke="#3B82F6" strokeWidth={1.6} />
+        <Circle cx={54} cy={45} r={6} fill="#3B82F6" />
+        <Path d="M23 10 C27 15, 31 18, 30 23 C29 27, 26 29, 23 29 C20 29, 17 27, 16 23 C15 18, 19 15, 23 10 Z" fill="#FF4D00" />
+        <Ellipse cx={23} cy={30} rx={8.5} ry={7.5} fill="#E63928" stroke="#9E1B10" strokeWidth={1.4} />
+        <Circle cx={20} cy={29.5} r={1.8} fill="#FFF" />
+        <Circle cx={26} cy={29.5} r={1.8} fill="#FFF" />
+        <Rect x={16} y={37} width={14} height={11} rx={5} fill="#E5B363" stroke="#9A6622" strokeWidth={1.3} />
+      </Svg>
+    );
+  }
   return (
     <Svg width={74} height={64} viewBox="0 0 74 64">
-      <MatchstickSegment x1={12} y1={14} x2={62} y2={14} active={true} />
-      <MatchstickSegment x1={62} y1={14} x2={62} y2={52} active={true} />
-      <MatchstickSegment x1={12} y1={52} x2={62} y2={52} active={true} />
-      <MatchstickSegment x1={12} y1={14} x2={12} y2={52} active={false} />
+      <Line x1={18} y1={46} x2={37} y2={46} stroke="#C98E4B" strokeWidth={6} strokeLinecap="round" />
+      <Line x1={37} y1={46} x2={37} y2={18} stroke="#C98E4B" strokeWidth={6} strokeLinecap="round" />
+      <Line x1={37} y1={18} x2={56} y2={18} stroke="#FFB74D" strokeWidth={6} strokeLinecap="round" />
+      <Circle cx={18} cy={46} r={9} fill="#E65100" />
+      <Path d="M18 39 C21 42, 22 45, 20 48 C19 50, 17 50, 16 48 C14 45, 15 42, 18 39 Z" fill="#FFCA28" />
+      <Circle cx={56} cy={18} r={9} fill="#43A047" stroke="#A5D6A7" strokeWidth={2} />
+      <Circle cx={56} cy={18} r={3.5} fill="#FFFFFF" />
     </Svg>
   );
 };
@@ -339,24 +234,16 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     playSoundEffect('tap', soundEnabled);
     if (selectedMode === 'matchstick') {
       navigation.navigate('Gameplay', { level: currentLevel, stageId: currentStats.unlockedStage });
-    } else if (selectedMode === 'math') {
-      navigation.navigate('MathPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
-    } else if (selectedMode === 'riddle') {
-      navigation.navigate('RiddlePuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
-    } else if (selectedMode === 'block') {
-      navigation.navigate('BlockPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
-    } else if (selectedMode === 'memory') {
-      navigation.navigate('MemoryPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
-    } else if (selectedMode === 'word') {
-      navigation.navigate('WordPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
-    } else if (selectedMode === 'crush') {
-      navigation.navigate('CrushPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
-    } else if (selectedMode === 'jigsaw') {
-      navigation.navigate('JigsawPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
     } else if (selectedMode === 'spark') {
       navigation.navigate('SparkPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
-    } else {
+    } else if (selectedMode === 'fireleap') {
       navigation.navigate('FireLeapPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
+    } else if (selectedMode === 'sparkjump') {
+      navigation.navigate('SparkJumpPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
+    } else if (selectedMode === 'sparkpattern') {
+      navigation.navigate('SparkPatternPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
+    } else {
+      navigation.navigate('SparkReflexPuzzle', { level: currentLevel, stageId: currentStats.unlockedStage });
     }
   };
 
@@ -378,10 +265,10 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       <View style={styles.topBar}>
         <View style={{ flex: 1, minWidth: 0, paddingRight: 8 }}>
           <Text style={styles.brandSub} numberOfLines={1}>
-            MATCHSTICK
+            BRAIN PUZZLE
           </Text>
           <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
-            MIND PUZZLE
+            SPARK SPOT
           </Text>
         </View>
 
@@ -737,15 +624,16 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   heroCard: {
     backgroundColor: COLORS.unlockedTile,
-    borderRadius: 14,
+    borderRadius: 22,
     padding: 18,
-    borderWidth: 1.5,
+    borderWidth: 2,
+    borderBottomWidth: 7,
     borderColor: COLORS.unlockedBorder,
     shadowColor: COLORS.textPrimary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
+    elevation: 6,
   },
   heroTop: {
     flexDirection: 'row',
@@ -800,8 +688,17 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: COLORS.hintYellow,
-    borderRadius: 10,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: COLORS.hintYellowDark,
+    borderBottomWidth: 5,
+    borderBottomColor: COLORS.hintYellowDark,
     paddingVertical: 13,
+    shadowColor: COLORS.hintYellowDark,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+    elevation: 4,
   },
   playBtnText: {
     fontSize: 14,
@@ -811,9 +708,10 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   stagesBtn: {
     width: 48,
-    borderRadius: 10,
+    borderRadius: 14,
     backgroundColor: COLORS.cardBackground,
-    borderWidth: 1,
+    borderWidth: 1.5,
+    borderBottomWidth: 5,
     borderColor: COLORS.unlockedBorder,
     alignItems: 'center',
     justifyContent: 'center',
@@ -871,13 +769,18 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
   modeCard: {
     width: '48%',
     backgroundColor: COLORS.cardBackground,
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 2,
-    borderBottomWidth: 5,
+    borderBottomWidth: 7,
     borderColor: COLORS.unlockedBorder,
     padding: 13,
     overflow: 'hidden',
     position: 'relative',
+    shadowColor: COLORS.textPrimary,
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.14,
+    shadowRadius: 7,
+    elevation: 5,
   },
   modeTopStrip: {
     position: 'absolute',

@@ -251,7 +251,7 @@
   <!-- Admin Sign-In Gate -->
   <div id="loginGate" class="login-wrap">
     <div class="login-card">
-      <div class="eyebrow" style="color:#F7C948;">MATCHSTICK MIND PUZZLE</div>
+      <div class="eyebrow" style="color:#F7C948;">SPARK SPOT</div>
       <h1 style="margin:6px 0 4px;font-size:22px;">Control Panel Login</h1>
       <p style="margin:0 0 18px;font-size:12.5px;color:var(--muted);">
         Sign in with your administrator credentials to manage ads, players, rewards, and earnings.
@@ -324,23 +324,23 @@
       </header>
 
       <main class="main">
-        <div class="eyebrow">MATCHSTICK MIND PUZZLE • 10-IN-1</div>
+        <div class="eyebrow">SPARK SPOT • 3-IN-1</div>
         <h1 class="page-title" id="pageTitle">Overview</h1>
-        <p class="page-sub" id="pageSub">Real-time Firebase Analytics &amp; Cloud Control across all 10 games.</p>
+        <p class="page-sub" id="pageSub">Real-time Firebase Analytics &amp; Cloud Control across all 3 games.</p>
 
         <!-- 1. OVERVIEW -->
         <section id="tab-overview" class="section active">
           <div class="stats-grid">
             <div class="stat-card"><div class="stat-lbl">TOTAL PLAYERS (FIREBASE)</div><div class="stat-val" id="stUsers">0</div><div class="stat-sub" id="stVerifiedSub">0 active today</div></div>
             <div class="stat-card"><div class="stat-lbl">TOTAL PLAYTIME</div><div class="stat-val" id="stPlaytime">0m</div><div class="stat-sub" id="stSessionsSub">0 sessions</div></div>
-            <div class="stat-card"><div class="stat-lbl">STAGES CLEARED</div><div class="stat-val" id="stCleared">0</div><div class="stat-sub" id="stPlatformsSub">Across 10 games</div></div>
+            <div class="stat-card"><div class="stat-lbl">STAGES CLEARED</div><div class="stat-val" id="stCleared">0</div><div class="stat-sub" id="stPlatformsSub">Across 3 games</div></div>
             <div class="stat-card"><div class="stat-lbl">EST. AD EARNINGS</div><div class="stat-val" id="stEarnings">$0.00</div><div class="stat-sub" id="stEcpmSub">eCPM $3.50</div></div>
           </div>
 
           <div class="two-col">
             <div class="panel">
               <div class="panel-head">
-                <div><h3 class="panel-title">10-Game Firebase Play Report</h3><div class="panel-sub">Stages cleared, active players &amp; average level per game</div></div>
+                <div><h3 class="panel-title">3-Game Firebase Play Report</h3><div class="panel-sub">Stages cleared, active players &amp; average level per game</div></div>
                 <span class="owner-tag">FIREBASE LIVE</span>
               </div>
               <div id="modeChart"></div>
@@ -446,15 +446,8 @@
                   <option value="themes">Themes</option>
                   <option value="hints">Hints</option>
                   <option value="matchstick">Matchstick</option>
-                  <option value="block">Block 8×8</option>
                   <option value="spark">Spark Focus</option>
                   <option value="fireleap">Spark Finder</option>
-                  <option value="crush">Color Flow</option>
-                  <option value="math">Color Sort</option>
-                  <option value="word">Word Scramble</option>
-                  <option value="jigsaw">Jigsaw Fit</option>
-                  <option value="memory">Memory Match</option>
-                  <option value="riddle">Riddle Quest</option>
                 </select>
               </div>
               <div class="field"><label>TITLE</label><input id="shopTitle" placeholder="Display title" /></div>
@@ -488,15 +481,8 @@
                 <option value="themes">Themes</option>
                 <option value="hints">Hints</option>
                 <option value="matchstick">Matchstick</option>
-                <option value="block">Block 8×8</option>
                 <option value="spark">Spark Focus</option>
                 <option value="fireleap">Spark Finder</option>
-                <option value="crush">Color Flow</option>
-                <option value="math">Color Sort</option>
-                <option value="word">Word Scramble</option>
-                <option value="jigsaw">Jigsaw Fit</option>
-                <option value="memory">Memory Match</option>
-                <option value="riddle">Riddle Quest</option>
               </select>
             </div>
             <table>
@@ -623,7 +609,7 @@
             </div>
             <div class="field" style="margin-top:12px;">
               <label>DAILY REMINDER TITLE</label>
-              <input id="notifTitle" placeholder="🔥 MatchStick Mind Puzzle" />
+              <input id="notifTitle" placeholder="🔥 Spark Spot" />
             </div>
             <div class="field" style="margin-top:10px;">
               <label>DAILY REMINDER MESSAGE</label>
@@ -655,7 +641,7 @@
             </div>
             <div class="field" style="margin-top:10px;">
               <label>PUSH NOTIFICATION MESSAGE</label>
-              <input id="pushNowBody" placeholder="e.g. Open MatchStick Mind Puzzle now and beat Stage 10!" />
+              <input id="pushNowBody" placeholder="e.g. Open Spark Spot now and beat Stage 10!" />
             </div>
             <div style="margin-top:14px;">
               <button class="btn btn-emerald" onclick="sendPushNotification()">Send Push Notification Now</button>
@@ -835,15 +821,8 @@
         ? fbAnalytics.modeStats
         : [
             { key: 'matchstick', label: 'Matchstick', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
-            { key: 'block', label: 'Block 8×8', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
             { key: 'spark', label: 'Spark Focus', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
             { key: 'fireleap', label: 'Spark Finder', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
-            { key: 'crush', label: 'Color Flow', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
-            { key: 'math', label: 'Color Sort', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
-            { key: 'word', label: 'Word Scramble', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
-            { key: 'jigsaw', label: 'Jigsaw Fit', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
-            { key: 'memory', label: 'Memory Match', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
-            { key: 'riddle', label: 'Riddle Quest', totalCleared: 0, playersPlayed: 0, avgLevel: 1 },
           ];
 
       const maxModeCleared = Math.max(1, ...fbModes.map(m => m.totalCleared || 0));

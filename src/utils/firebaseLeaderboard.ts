@@ -32,7 +32,7 @@ export interface PlayerSyncMeta {
   sessionsCount?: number;
 }
 
-const DEFAULT_FIREBASE_DB_URL = 'https://matchstickmindpuzzle-3ff05-default-rtdb.firebaseio.com';
+const DEFAULT_FIREBASE_DB_URL = 'https://sparkspot-59a2f-default-rtdb.firebaseio.com';
 
 export function getFirebaseDbUrl(): string | null {
   const raw = process.env.EXPO_PUBLIC_FIREBASE_DB_URL?.trim() || DEFAULT_FIREBASE_DB_URL;

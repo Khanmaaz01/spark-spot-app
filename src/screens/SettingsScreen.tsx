@@ -82,9 +82,11 @@ export const SettingsScreen: React.FC = () => {
       };
   const maxUnlockedLevel = Math.max(
     modes.matchstick.unlockedLevel,
-    modes.math.unlockedLevel,
-    modes.riddle.unlockedLevel,
-    modes.block.unlockedLevel
+    modes.spark.unlockedLevel,
+    modes.fireleap.unlockedLevel,
+    modes.sparkjump.unlockedLevel,
+    modes.sparkpattern.unlockedLevel,
+    modes.sparkreflex.unlockedLevel
   );
   const t = TRANSLATIONS[language];
 
@@ -140,10 +142,10 @@ export const SettingsScreen: React.FC = () => {
       >
         {/* App Logo & Brand Card */}
         <View style={[styles.brandCard, { backgroundColor: ui.surface, borderColor: '#F59E0B', borderWidth: 2, borderBottomWidth: 5, borderRadius: 22 }]}>
-          <Image source={require('../../assets/logo.png')} style={styles.brandLogo} />
+          <Image source={require('../../assets/sparkSpot.png')} style={styles.brandLogo} />
           <View style={styles.brandTextCol}>
-            <Text style={[styles.brandTitle, { color: ui.text }]}>MatchStick Mind Puzzle</Text>
-            <Text style={[styles.brandSub, { color: ui.subtext }]}>Version 1.0.0 • 8 Brain Modes</Text>
+            <Text style={[styles.brandTitle, { color: ui.text }]}>Spark Spot</Text>
+            <Text style={[styles.brandSub, { color: ui.subtext }]}>Version 1.0.0 • 3 Brain Modes</Text>
             <Text style={[styles.brandEmail, { color: ui.accent }]}>matchstickmindpuzzle@gmail.com</Text>
           </View>
         </View>
@@ -381,7 +383,7 @@ export const SettingsScreen: React.FC = () => {
                 <Ionicons name="information-circle" size={18} color="#FFFFFF" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.prefTitle, { color: ui.text }]}>About MatchStick Mind Puzzle</Text>
+                <Text style={[styles.prefTitle, { color: ui.text }]}>About Spark Spot</Text>
                 <Text style={[styles.prefSub, { color: ui.subtext }]}>Version, studio info &amp; game modes</Text>
               </View>
             </View>
@@ -449,7 +451,7 @@ export const SettingsScreen: React.FC = () => {
         </View>
 
         <Text style={[styles.versionText, { color: ui.subtext }]}>
-          MatchStick Mind Puzzle • matchstickmindpuzzle@gmail.com
+          Spark Spot • matchstickmindpuzzle@gmail.com
         </Text>
       </ScrollView>
 

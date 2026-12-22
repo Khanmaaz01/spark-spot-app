@@ -77,11 +77,11 @@ export const SplashLoadingScreen: React.FC<SplashLoadingScreenProps> = ({
     <Animated.View style={[styles.container, containerStyle]}>
       <AnimatedBackground />
       <Animated.View style={[styles.logoBox, logoStyle]}>
-        <Image source={require('../../assets/logo.png')} style={styles.logo} />
+        <Image source={require('../../assets/sparkSpot.png')} style={styles.logo} />
       </Animated.View>
 
-      <Text style={styles.brandSub}>MATCHSTICK</Text>
-      <Text style={[styles.brandTitle, { marginBottom: 24 }]}>MIND PUZZLE</Text>
+      <Text style={styles.brandSub}>BRAIN PUZZLE</Text>
+      <Text style={[styles.brandTitle, { marginBottom: 24 }]}>SPARK SPOT</Text>
 
       <View style={styles.progressTrack}>
         <Animated.View style={[styles.progressFill, barStyle]} />

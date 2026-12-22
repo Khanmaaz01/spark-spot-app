@@ -24,7 +24,7 @@ export const PrivacyConsentModal: React.FC<PrivacyConsentModalProps> = ({ visibl
 
           <Text style={styles.title}>Your Privacy Choices</Text>
           <Text style={styles.body}>
-            MatchStick Mind Puzzle is free to play and supported by ads. Choose how ads are shown
+            Spark Spot is free to play and supported by ads. Choose how ads are shown
             before playing. You can change or withdraw your choice anytime in{' '}
             <Text style={styles.bold}>Settings → Privacy Choices</Text>.
           </Text>

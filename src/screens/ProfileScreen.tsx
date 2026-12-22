@@ -45,15 +45,11 @@ export const ProfileScreen: React.FC<Partial<NativeStackScreenProps<RootStackPar
 
   const maxUnlockedLevel = Math.max(
     modes.matchstick.unlockedLevel,
-    modes.math.unlockedLevel,
-    modes.riddle.unlockedLevel,
-    modes.block.unlockedLevel,
-    modes.memory.unlockedLevel,
-    modes.word.unlockedLevel,
-    modes.crush.unlockedLevel,
-    modes.jigsaw.unlockedLevel,
     modes.spark.unlockedLevel,
-    modes.fireleap.unlockedLevel
+    modes.fireleap.unlockedLevel,
+    modes.sparkjump.unlockedLevel,
+    modes.sparkpattern.unlockedLevel,
+    modes.sparkreflex.unlockedLevel
   );
 
   const [name, setName] = useState(user?.name ?? '');
@@ -406,16 +402,12 @@ export const ProfileScreen: React.FC<Partial<NativeStackScreenProps<RootStackPar
           <View style={[styles.card, { borderColor: '#3B82F6' }]}>
             <Text style={styles.sectionHeading}>UNLOCKED LEVELS BY MODE</Text>
             {[
-              { label: 'Matchstick', lvl: modes.matchstick.unlockedLevel, icon: 'flame' as const, color: '#EA580C' },
-              { label: 'Block 8×8', lvl: modes.block.unlockedLevel, icon: 'apps' as const, color: '#2563EB' },
-              { label: 'Spark Focus', lvl: modes.spark.unlockedLevel, icon: 'scan' as const, color: '#EF4444' },
-              { label: 'Spark Finder', lvl: modes.fireleap.unlockedLevel, icon: 'eye' as const, color: '#EC4899' },
-              { label: 'Color Flow', lvl: modes.crush.unlockedLevel, icon: 'git-merge' as const, color: '#E11D48' },
-              { label: 'Color Sort', lvl: modes.math.unlockedLevel, icon: 'color-filter' as const, color: '#0891B2' },
-              { label: 'Word Scramble', lvl: modes.word.unlockedLevel, icon: 'text' as const, color: '#D97706' },
-              { label: 'Jigsaw', lvl: modes.jigsaw.unlockedLevel, icon: 'extension-puzzle' as const, color: '#059669' },
-              { label: 'Memory Match', lvl: modes.memory.unlockedLevel, icon: 'albums' as const, color: '#4F46E5' },
-              { label: 'Riddle Quest', lvl: modes.riddle.unlockedLevel, icon: 'help-buoy' as const, color: '#7C3AED' },
+              { label: 'Spark Match', lvl: modes.matchstick.unlockedLevel, icon: 'flame' as const, color: '#EA580C' },
+              { label: 'Spark Focus', lvl: modes.spark.unlockedLevel, icon: 'scan' as const, color: '#7C3AED' },
+              { label: 'Spark Finder', lvl: modes.fireleap.unlockedLevel, icon: 'eye' as const, color: '#D97706' },
+              { label: 'Spark Jump', lvl: modes.sparkjump.unlockedLevel, icon: 'rocket' as const, color: '#10B981' },
+              { label: 'Spark Pattern', lvl: modes.sparkpattern.unlockedLevel, icon: 'apps' as const, color: '#EC4899' },
+              { label: 'Spark Reflex', lvl: modes.sparkreflex.unlockedLevel, icon: 'flash' as const, color: '#0EA5E9' },
             ].map((row, idx) => (
               <React.Fragment key={row.label}>
                 {idx > 0 && <View style={styles.divider} />}

@@ -24,31 +24,23 @@ export const MODE_FILTERS: {
   icon: keyof typeof Ionicons.glyphMap;
   accent: string;
 }[] = [
-  { key: 'all', label: 'ALL MODES', subtitle: 'Combined 10-Game Cup', icon: 'trophy', accent: COLORS.accentRed },
-  { key: 'matchstick', label: 'MATCHSTICK', subtitle: 'Classic Stick Puzzles', icon: 'flame', accent: '#D93829' },
-  { key: 'block', label: 'BLOCK 8×8', subtitle: 'Grid Line Clear', icon: 'apps', accent: '#2E7D32' },
+  { key: 'all', label: 'ALL MODES', subtitle: 'Combined 6-Game Cup', icon: 'trophy', accent: COLORS.accentRed },
+  { key: 'matchstick', label: 'SPARK MATCH', subtitle: 'Ignite Chain Puzzles', icon: 'flame', accent: '#D93829' },
   { key: 'spark', label: 'SPARK FOCUS', subtitle: 'Attention Track IQ', icon: 'scan', accent: '#7C3AED' },
   { key: 'fireleap', label: 'SPARK FINDER', subtitle: 'Matchbox Shuffle IQ', icon: 'eye', accent: '#D97706' },
-  { key: 'crush', label: 'COLOR FLOW', subtitle: 'Connect Matching Dots', icon: 'git-commit', accent: '#E11D48' },
-  { key: 'math', label: 'COLOR SORT', subtitle: 'Water Tube Logic', icon: 'color-filter', accent: '#1E3A5F' },
-  { key: 'word', label: 'WORD SCRAMBLE', subtitle: 'Swipe & Find Words', icon: 'text', accent: '#B55400' },
-  { key: 'jigsaw', label: 'JIGSAW', subtitle: 'Picture Piece Builder', icon: 'extension-puzzle', accent: '#0077B6' },
-  { key: 'memory', label: 'MEMORY MATCH', subtitle: 'Card Flip Pairs', icon: 'albums', accent: '#0077B6' },
-  { key: 'riddle', label: 'RIDDLE QUEST', subtitle: 'Brain Teasers', icon: 'help-buoy', accent: '#6A1B4D' },
+  { key: 'sparkjump', label: 'SPARK JUMP', subtitle: 'Hop Across Matchboxes', icon: 'rocket', accent: '#10B981' },
+  { key: 'sparkpattern', label: 'SPARK PATTERN', subtitle: 'Memory Sequence IQ', icon: 'apps', accent: '#EC4899' },
+  { key: 'sparkreflex', label: 'SPARK REFLEX', subtitle: 'Catch Sparks Fast', icon: 'flash', accent: '#0EA5E9' },
 ];
 
 export const MODE_RIVALS: Record<LeagueFilter, Omit<LeaguePlayer, 'isCurrentUser'>[]> = {
   all: [],
   matchstick: [],
-  math: [],
-  riddle: [],
-  block: [],
-  memory: [],
-  word: [],
-  crush: [],
-  jigsaw: [],
   spark: [],
   fireleap: [],
+  sparkjump: [],
+  sparkpattern: [],
+  sparkreflex: [],
 };
 
 export function getTierInfo(cleared: number): { name: string; color: string; nextTarget: number } {

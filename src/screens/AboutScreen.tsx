@@ -22,11 +22,11 @@ import { getApiBaseUrl } from '../utils/apiConfig';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'About'>;
 
-const APP_NAME = appConfig.expo.name ?? 'MatchStick Mind Puzzle';
+const APP_NAME = appConfig.expo.name ?? 'Spark Spot';
 const APP_VERSION = appConfig.expo.version ?? '1.0.0';
 const BUILD_CODE = appConfig.expo.android?.versionCode ?? 1;
 const ANDROID_PACKAGE = appConfig.expo.android?.package ?? 'com.matchstickmindpuzzle.app';
-const STUDIO_NAME = 'MatchStick Mind Puzzle Studio';
+const STUDIO_NAME = 'Spark Spot Studio';
 const SUPPORT_EMAIL = 'matchstickmindpuzzle@gmail.com';
 
 function compareSemver(a: string, b: string): number {
@@ -132,7 +132,7 @@ export const AboutScreen: React.FC<Props> = ({ navigation }) => {
         </Pressable>
         <View style={styles.titleBlock}>
           <Text style={styles.title}>ABOUT</Text>
-          <Text style={styles.subTitle}>MATCHSTICK MIND PUZZLE</Text>
+          <Text style={styles.subTitle}>SPARK SPOT</Text>
         </View>
         <View style={{ width: 38 }} />
       </View>
@@ -142,7 +142,7 @@ export const AboutScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.heroCard}>
           <View style={styles.logoFrame}>
             <Image
-              source={require('../../assets/logo.png')}
+              source={require('../../assets/sparkSpot.png')}
               style={styles.logoImg}
               resizeMode="contain"
             />

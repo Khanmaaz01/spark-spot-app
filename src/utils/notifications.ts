@@ -16,7 +16,7 @@ interface RemoteReminderConfig {
 
 const DEFAULT_REMINDER: RemoteReminderConfig = {
   enabled: true,
-  title: '🔥 MatchStick Mind Puzzle',
+  title: '🔥 Spark Spot',
   body: 'Your Daily Free Gift & 10 Brain Games are waiting! Keep your streak alive!',
   hour: 19,
   minute: 0,

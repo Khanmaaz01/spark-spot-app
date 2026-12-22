@@ -4,15 +4,11 @@ export type SlotState = 'active' | 'empty';
 
 export type GameMode =
   | 'matchstick'
-  | 'math'
-  | 'riddle'
-  | 'block'
-  | 'memory'
-  | 'word'
-  | 'crush'
-  | 'jigsaw'
   | 'spark'
-  | 'fireleap';
+  | 'fireleap'
+  | 'sparkjump'
+  | 'sparkpattern'
+  | 'sparkreflex';
 
 export interface MatchstickSlot {
   id: string;
@@ -60,15 +56,11 @@ export type RootStackParamList = {
     };
   };
   Gameplay: { level: number; stageId: number };
-  MathPuzzle: { level?: number; stageId?: number } | undefined;
-  RiddlePuzzle: { level?: number; stageId?: number } | undefined;
-  BlockPuzzle: { level?: number; stageId?: number } | undefined;
-  MemoryPuzzle: { level?: number; stageId?: number } | undefined;
-  WordPuzzle: { level?: number; stageId?: number } | undefined;
-  CrushPuzzle: { level?: number; stageId?: number } | undefined;
-  JigsawPuzzle: { level?: number; stageId?: number } | undefined;
   SparkPuzzle: { level?: number; stageId?: number } | undefined;
   FireLeapPuzzle: { level?: number; stageId?: number } | undefined;
+  SparkJumpPuzzle: { level?: number; stageId?: number } | undefined;
+  SparkPatternPuzzle: { level?: number; stageId?: number } | undefined;
+  SparkReflexPuzzle: { level?: number; stageId?: number } | undefined;
   PrivacyPolicy: undefined;
   TermsOfUse: undefined;
   PrivacyChoices: undefined;

@@ -116,10 +116,25 @@ interface StageStartModalProps {
 }
 
 const MODE_GUIDES: Record<string, string[]> = {
-  Matchstick: [
-    'Read the goal at the top (Add, Move, or Remove sticks).',
-    'Tap or drag matchsticks to form the target shape or equation.',
-    'Complete all 5 unique rounds using your 3 hearts (♥) to clear the stage!',
+  'Spark Match': [
+    'Tap any matchstick tile to rotate it 90° and form a connected path.',
+    'Connect the Starter Flame to every green Target Lantern (avoid Water tiles!).',
+    'Tap LIGHT MATCH! to ignite the chain — clear all 3 rounds using your 3 hearts (♥)!',
+  ],
+  'Spark Jump': [
+    'Tap adjacent wooden matchbox rafts or use the arrows to hop forward.',
+    'Avoid falling into the Water lanes as platforms shift.',
+    'Reach the Golden Trophy at the top in all 3 rounds using your 3 hearts (♥)!',
+  ],
+  'Spark Pattern': [
+    'Watch closely as the Spark lanterns flash in a specific order.',
+    'Tap the exact same lanterns in order once the watch phase ends.',
+    'Clear all 3 rounds with increasingly longer patterns using your 3 hearts (♥)!',
+  ],
+  'Spark Reflex': [
+    'Tap Golden Sparks as fast as you can before the timer runs out.',
+    'Avoid tapping Water splashes — each mistake costs 1 heart (♥)!',
+    'Catch the target number of Sparks across all 3 rounds to win!',
   ],
   'Color Sort': [
     'Tap a tube to lift & tilt it, then tap another tube to pour colored water.',

@@ -19,15 +19,11 @@ import { LeagueScreen } from './src/screens/LeagueScreen';
 import { ShopScreen } from './src/screens/ShopScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { GameplayScreen } from './src/screens/GameplayScreen';
-import { MathPuzzleScreen } from './src/screens/MathPuzzleScreen';
-import { RiddleScreen } from './src/screens/RiddleScreen';
-import { BlockPuzzleScreen } from './src/screens/BlockPuzzleScreen';
-import { MemoryPuzzleScreen } from './src/screens/MemoryPuzzleScreen';
-import { WordPuzzleScreen } from './src/screens/WordPuzzleScreen';
-import { CrushPuzzleScreen } from './src/screens/CrushPuzzleScreen';
-import { JigsawPuzzleScreen } from './src/screens/JigsawPuzzleScreen';
 import { SparkPuzzleScreen } from './src/screens/SparkPuzzleScreen';
 import { FireLeapScreen } from './src/screens/FireLeapScreen';
+import { SparkJumpScreen } from './src/screens/SparkJumpScreen';
+import { SparkPatternScreen } from './src/screens/SparkPatternScreen';
+import { SparkReflexScreen } from './src/screens/SparkReflexScreen';
 import { PrivacyPolicyScreen } from './src/screens/PrivacyPolicyScreen';
 import { TermsOfUseScreen } from './src/screens/TermsOfUseScreen';
 import { PrivacyChoicesScreen } from './src/screens/PrivacyChoicesScreen';
@@ -99,13 +95,11 @@ function MainTabs() {
 
 const GAMEPLAY_ROUTES = new Set<string>([
   'Gameplay',
-  'MathPuzzle',
-  'RiddlePuzzle',
-  'BlockPuzzle',
-  'MemoryPuzzle',
-  'WordPuzzle',
-  'CrushPuzzle',
-  'JigsawPuzzle',
+  'SparkPuzzle',
+  'FireLeapPuzzle',
+  'SparkJumpPuzzle',
+  'SparkPatternPuzzle',
+  'SparkReflexPuzzle',
   'PrivacyPolicy',
   'TermsOfUse',
   'PrivacyChoices',
@@ -241,15 +235,11 @@ function RootApp() {
           <Stack.Screen name="MainTabs" component={MainTabs} />
           <Stack.Screen name="StageSelect" component={StageSelectScreen} />
           <Stack.Screen name="Gameplay" component={GameplayScreen} />
-          <Stack.Screen name="MathPuzzle" component={MathPuzzleScreen} />
-          <Stack.Screen name="RiddlePuzzle" component={RiddleScreen} />
-          <Stack.Screen name="BlockPuzzle" component={BlockPuzzleScreen} />
-          <Stack.Screen name="MemoryPuzzle" component={MemoryPuzzleScreen} />
-          <Stack.Screen name="WordPuzzle" component={WordPuzzleScreen} />
-          <Stack.Screen name="CrushPuzzle" component={CrushPuzzleScreen} />
-          <Stack.Screen name="JigsawPuzzle" component={JigsawPuzzleScreen} />
           <Stack.Screen name="SparkPuzzle" component={SparkPuzzleScreen} />
           <Stack.Screen name="FireLeapPuzzle" component={FireLeapScreen} />
+          <Stack.Screen name="SparkJumpPuzzle" component={SparkJumpScreen} />
+          <Stack.Screen name="SparkPatternPuzzle" component={SparkPatternScreen} />
+          <Stack.Screen name="SparkReflexPuzzle" component={SparkReflexScreen} />
           <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
           <Stack.Screen name="TermsOfUse" component={TermsOfUseScreen} />
           <Stack.Screen name="PrivacyChoices" component={PrivacyChoicesScreen} />

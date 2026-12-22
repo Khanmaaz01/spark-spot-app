@@ -1,36 +1,221 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { AnimatedBackground } from '../components/AnimatedBackground';
 import { AdBannerBar, InterstitialAdModal, useAdConfig } from '../components/AdManager';
-import { Board } from '../components/Board';
 import {
   ChallengeFailedModal,
   ExitConfirmModal,
   RoundCompleteOverlay,
+  StageStartModal,
   usePreventSystemBack,
 } from '../components/ChallengeModal';
 import { ClearStamp } from '../components/ClearStamp';
 import { HintButton } from '../components/HintButton';
-import { InventoryMatchstick } from '../components/MatchstickSVG';
 import { TopHUD } from '../components/TopHUD';
 import { useGame } from '../context/GameContext';
-import { getStageForRound } from '../data/stages';
-import { localizeInstruction, TRANSLATIONS } from '../i18n/translations';
+import {
+  IgniteCell,
+  generateMatchIgniteRound,
+  rotateDirs,
+  simulateFireSpread,
+} from '../data/matchIgnitePuzzles';
 import { MAX_ATTEMPTS, STAGES_PER_LEVEL, TOTAL_LEVELS, ThemeColors } from '../theme';
 import { RootStackParamList } from '../types/puzzle';
-import {
-  getActionsUsed,
-  getHintSuggestion,
-  getInitialActiveSet,
-  isSolved,
-} from '../utils/puzzleEngine';
 import { playSoundEffect } from '../utils/soundEffects';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Gameplay'>;
+
+const ROUNDS_PER_STAGE = 3;
+
+const ARM_COORDS: { x2: number; y2: number; tipX: number; tipY: number }[] = [
+  { x2: 50, y2: 0, tipX: 50, tipY: 14 }, // 0: UP
+  { x2: 100, y2: 50, tipX: 86, tipY: 50 }, // 1: RIGHT
+  { x2: 50, y2: 100, tipX: 50, tipY: 86 }, // 2: DOWN
+  { x2: 0, y2: 50, tipX: 14, tipY: 50 }, // 3: LEFT
+];
+
+interface MatchTileProps {
+  cell: IgniteCell;
+  cellSize: number;
+  isLit: boolean;
+  isHinted: boolean;
+  isDark: boolean;
+  onPress: () => void;
+}
+
+const MatchTileInner: React.FC<MatchTileProps> = ({
+  cell,
+  cellSize,
+  isLit,
+  isHinted,
+  isDark,
+  onPress,
+}) => {
+  const dirs = useMemo(
+    () => rotateDirs(cell.baseDirs, cell.rotation),
+    [cell.baseDirs, cell.rotation]
+  );
+
+  if (cell.kind === 'water') {
+    const dropSize = Math.round(cellSize * 0.64);
+    return (
+      <View
+        style={{
+          width: cellSize,
+          height: cellSize,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <View
+          style={{
+            width: dropSize,
+            height: dropSize,
+            borderRadius: dropSize / 2,
+            backgroundColor: isDark ? 'rgba(30, 136, 229, 0.24)' : 'rgba(30, 136, 229, 0.14)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Ionicons
+            name="water"
+            size={Math.max(18, cellSize * 0.4)}
+            color={isDark ? '#64B5F6' : '#1E88E5'}
+          />
+        </View>
+      </View>
+    );
+  }
+
+  const woodColor = isLit ? '#FFB74D' : isDark ? '#D7A86E' : '#C98E4B';
+  const woodShadow = isLit ? '#E65100' : isDark ? '#8D5B2B' : '#8D5B2B';
+  const headColor = isLit ? '#FFAB00' : '#E53935';
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!cell.rotatable}
+      style={({ pressed }) => [
+        {
+          width: cellSize,
+          height: cellSize,
+          backgroundColor: 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: [{ scale: pressed && cell.rotatable ? 0.92 : 1 }],
+        },
+      ]}
+    >
+      <Svg width={cellSize} height={cellSize} viewBox="0 0 100 100">
+        {isHinted && (
+          <Circle cx="50" cy="50" r="36" fill="rgba(255, 193, 7, 0.26)" />
+        )}
+        {isLit && cell.kind === 'stick' && (
+          <Circle cx="50" cy="50" r="24" fill="rgba(255, 109, 0, 0.20)" />
+        )}
+        {/* Matchstick arms */}
+        {dirs.map((active, d) => {
+          if (!active) return null;
+          const arm = ARM_COORDS[d];
+          return (
+            <React.Fragment key={d}>
+              {/* 3D shadow */}
+              <Line
+                x1="50"
+                y1="53"
+                x2={arm.x2}
+                y2={arm.y2 + 3}
+                stroke={woodShadow}
+                strokeWidth="12"
+                strokeLinecap="round"
+                opacity={0.45}
+              />
+              {/* Wooden shaft */}
+              <Line
+                x1="50"
+                y1="50"
+                x2={arm.x2}
+                y2={arm.y2}
+                stroke={woodColor}
+                strokeWidth="10"
+                strokeLinecap="round"
+              />
+              {/* Match tip */}
+              {cell.kind === 'stick' && (
+                <Circle cx={arm.tipX} cy={arm.tipY} r="7.5" fill={headColor} />
+              )}
+            </React.Fragment>
+          );
+        })}
+
+        {/* Center hub */}
+        {cell.kind === 'stick' && (
+          <>
+            <Circle cx="50" cy="50" r="11" fill={woodColor} />
+            <Circle
+              cx="50"
+              cy="50"
+              r="6"
+              fill={isLit ? '#FF6D00' : isDark ? '#5C3A1E' : '#A66E38'}
+            />
+          </>
+        )}
+
+        {/* Starter Flame Matchbox Hub */}
+        {cell.kind === 'start' && (
+          <>
+            <Circle cx="50" cy="50" r="24" fill="#FF6D00" opacity={0.22} />
+            <Circle cx="50" cy="50" r="17" fill="#E65100" />
+            <Path
+              d="M50 28 C58 38 62 46 58 55 C55 61 45 61 42 55 C38 46 42 38 50 28 Z"
+              fill="#FFCA28"
+            />
+            <Path
+              d="M50 38 C54 44 55 49 53 54 C51 57 49 57 47 54 C45 49 46 44 50 38 Z"
+              fill="#FFF8E1"
+            />
+          </>
+        )}
+
+        {/* Target Lantern Hub */}
+        {cell.kind === 'target' && (
+          <>
+            <Circle
+              cx="50"
+              cy="50"
+              r="23"
+              fill={isLit ? '#FFB300' : '#43A047'}
+              opacity={isLit ? 0.28 : 0.16}
+            />
+            <Circle
+              cx="50"
+              cy="50"
+              r="17"
+              fill={isLit ? '#FF8F00' : isDark ? '#2E7D32' : '#43A047'}
+              stroke={isLit ? '#FFE082' : '#A5D6A7'}
+              strokeWidth="3"
+            />
+            {isLit ? (
+              <Path
+                d="M50 33 C56 41 59 47 56 54 C54 58 46 58 44 54 C41 47 44 41 50 33 Z"
+                fill="#FFF59D"
+              />
+            ) : (
+              <Circle cx="50" cy="50" r="6" fill="#FFFFFF" opacity={0.85} />
+            )}
+          </>
+        )}
+      </Svg>
+    </Pressable>
+  );
+};
+
+const MatchTile = React.memo(MatchTileInner);
 
 export const GameplayScreen: React.FC<Props> = ({ navigation, route }) => {
   return (
@@ -43,1041 +228,586 @@ export const GameplayScreen: React.FC<Props> = ({ navigation, route }) => {
 };
 
 const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
-  const { colors: _themeColors } = useGame();
-  const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
   const { level, stageId } = route.params;
-  const ROUNDS_PER_STAGE = 5;
-  const [roundIndex, setRoundIndex] = useState(0);
-  const stage = useMemo(
-    () => getStageForRound(level, stageId, roundIndex),
-    [level, stageId, roundIndex]
-  );
+  const { width, height } = useWindowDimensions();
   const {
-    coins,
+    colors,
     hintsRemaining,
     hapticsEnabled,
     soundEnabled,
-    language,
-    getLevelStats,
-    completeStage,
     consumeHint,
-    setCurrentLevel,
+    completeStage,
   } = useGame();
-  const { width, height } = useWindowDimensions();
-  const isCompact = width < 360 || height < 680;
-
-  const t = TRANSLATIONS[language];
-
-  const [activeIds, setActiveIds] = useState<Set<string>>(() =>
-    stage ? getInitialActiveSet(stage) : new Set()
-  );
-  const [history, setHistory] = useState<Set<string>[]>([]);
-  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
-  const [hintSlotId, setHintSlotId] = useState<string | null>(null);
-  const [hintActive, setHintActive] = useState(false);
-  const [failedAttempts, setFailedAttempts] = useState(0);
-  const [shakeTrigger, setShakeTrigger] = useState(0);
-  const [resetTrigger, setResetTrigger] = useState(0);
-  const [isCleared, setIsCleared] = useState(false);
-  const [earnedCoinsCount, setEarnedCoinsCount] = useState(0);
-  const [rewardText, setRewardText] = useState<string | undefined>(undefined);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isLockedBoard, setIsLockedBoard] = useState(false);
-  const [showInterstitial, setShowInterstitial] = useState(false);
-  const pendingAdvanceRef = useRef<(() => void) | null>(null);
+  const isDark = colors.background === '#12151C';
   const { adsEnabled, interstitialEveryN } = useAdConfig();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
-  const [hasStarted] = useState(true);
-  const [failReason, setFailReason] = useState<string | null>(null);
-  const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
-  const [completedRoundOverlay, setCompletedRoundOverlay] = useState<number | null>(null);
-  usePreventSystemBack(hasStarted && !isCleared && !failReason);
+  const [showStartModal, setShowStartModal] = useState(true);
+  const [roundIndex, setRoundIndex] = useState(0);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [rotationsUsed, setRotationsUsed] = useState(0);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [showFailedModal, setShowFailedModal] = useState(false);
+  const [showRoundComplete, setShowRoundComplete] = useState(false);
+  const [showClearStamp, setShowClearStamp] = useState(false);
+  const [showInterstitial, setShowInterstitial] = useState(false);
+  const [earnedCoins, setEarnedCoins] = useState(0);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [hintedCoord, setHintedCoord] = useState<string | null>(null);
 
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [grid, setGrid] = useState<IgniteCell[][]>(
+    () => generateMatchIgniteRound(level, stageId, 0).grid
+  );
+  const [isIgniting, setIsIgniting] = useState(false);
+  const [litWave, setLitWave] = useState<number[][] | null>(null);
+  const [visibleWave, setVisibleWave] = useState<number>(-1);
 
-  const clearPendingTimer = () => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    }
-  };
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  useEffect(() => {
-    return () => clearPendingTimer();
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
   }, []);
 
-  const handleReset = useCallback(() => {
-    if (!stage || isCleared) return;
-    clearPendingTimer();
-    setCompletedRoundOverlay(null);
-    if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    playSoundEffect('tap', soundEnabled);
-    const firstStage = getStageForRound(level, stageId, 0);
-    setRoundIndex(0);
-    setActiveIds(firstStage ? getInitialActiveSet(firstStage) : getInitialActiveSet(stage));
-    setHistory([]);
-    setSelectedSlotId(null);
-    setHintSlotId(null);
-    setHintActive(false);
-    setFailedAttempts(0);
-    setIsLockedBoard(false);
-    setFailReason(null);
-    setResetTrigger((prev) => prev + 1);
-  }, [stage, isCleared, hapticsEnabled, soundEnabled, level, stageId]);
+  useEffect(() => {
+    return () => clearTimers();
+  }, [clearTimers]);
 
-  const evaluateBoard = useCallback(
-    (nextActive: Set<string>) => {
-      if (!stage) return;
-      const used = getActionsUsed(stage, nextActive);
-      if (used < stage.actionLimit) return;
+  usePreventSystemBack(!showClearStamp && !showFailedModal);
 
-      if (isSolved(stage, nextActive)) {
-        clearPendingTimer();
-    setCompletedRoundOverlay(null);
-        setHintSlotId(null);
-        setHintActive(false);
-        setSelectedSlotId(null);
-
-        if (roundIndex + 1 < ROUNDS_PER_STAGE) {
-          const nextRound = roundIndex + 1;
-          const nextStage = getStageForRound(level, stageId, nextRound);
-          if (nextStage) {
-            if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            playSoundEffect('snap', soundEnabled);
-            setCompletedRoundOverlay(roundIndex + 1);
-            setRoundIndex(nextRound);
-            setActiveIds(getInitialActiveSet(nextStage));
-            setHistory([]);
-            setIsLockedBoard(false);
-            setResetTrigger((prev) => prev + 1);
-            timeoutRef.current = setTimeout(() => {
-              setCompletedRoundOverlay(null);
-            }, 1400);
-            return;
-          }
-        }
-
-        setIsLockedBoard(true);
-        setIsCleared(true);
-        if (hapticsEnabled) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        playSoundEffect('clear', soundEnabled);
-
-        const stats = getLevelStats(level, 'matchstick');
-        const isFirstClear = !stats.completedStages[stage.id];
-        const previewCoins = isFirstClear ? 25 : 5;
-        setEarnedCoinsCount(previewCoins);
-        setRewardText('STAGE CLEARED!');
-      } else {
-        setIsLockedBoard(true);
-        setShakeTrigger((prev) => prev + 1);
-        if (hapticsEnabled) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        playSoundEffect('error', soundEnabled);
-
-        const nextAttempts = failedAttempts + 1;
-        setFailedAttempts(nextAttempts);
-
-        clearPendingTimer();
-    setCompletedRoundOverlay(null);
-        if (nextAttempts >= MAX_ATTEMPTS) {
-          timeoutRef.current = setTimeout(() => {
-            setFailReason('3 MISTAKES! TRY AGAIN');
-          }, 450);
-        } else {
-          timeoutRef.current = setTimeout(() => {
-            setActiveIds(getInitialActiveSet(stage));
-    setHistory([]);
-            setSelectedSlotId(null);
-            setHintSlotId(null);
-            setIsLockedBoard(false);
-          }, 550);
-        }
-      }
+  const loadRound = useCallback(
+    (targetRound: number) => {
+      clearTimers();
+      const generated = generateMatchIgniteRound(level, stageId, targetRound);
+      setGrid(generated.grid);
+      setRoundIndex(targetRound);
+      setRotationsUsed(0);
+      setIsIgniting(false);
+      setLitWave(null);
+      setVisibleWave(-1);
+      setStatusMessage(null);
+      setHintedCoord(null);
     },
-    [
-      stage,
-      level,
-      stageId,
-      roundIndex,
-      failedAttempts,
-      hapticsEnabled,
-      soundEnabled,
-      getLevelStats,
-    ]
+    [clearTimers, level, stageId]
   );
 
-  const handleTapSlot = useCallback(
-    (slotId: string) => {
-      if (!stage || isLockedBoard || isCleared) return;
-      const initial = getInitialActiveSet(stage);
-      const isActive = activeIds.has(slotId);
-
-      if (stage.type === 'add') {
-        if (!isActive) {
-          const used = getActionsUsed(stage, activeIds);
-          if (used >= stage.actionLimit) return;
-          if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          playSoundEffect('snap', soundEnabled);
-          const next = new Set(activeIds);
-          next.add(slotId);
-          setHistory((prev) => [...prev, new Set(activeIds)]);
-          setActiveIds(next);
-          if (hintSlotId === slotId) setHintSlotId(null);
-          setHintActive(false);
-          evaluateBoard(next);
-        } else if (!initial.has(slotId)) {
-          if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          playSoundEffect('tap', soundEnabled);
-          const next = new Set(activeIds);
-          next.delete(slotId);
-          setHistory((prev) => [...prev, new Set(activeIds)]);
-          setActiveIds(next);
-        }
+  const handleTilePress = useCallback(
+    (r: number, c: number) => {
+      if (isIgniting || showStartModal || showClearStamp || showFailedModal || showRoundComplete) {
         return;
       }
+      const target = grid[r]?.[c];
+      if (!target || !target.rotatable) return;
 
-      if (stage.type === 'remove') {
-        if (isActive) {
-          const used = getActionsUsed(stage, activeIds);
-          if (used >= stage.actionLimit) return;
-          if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          playSoundEffect('snap', soundEnabled);
-          const next = new Set(activeIds);
-          next.delete(slotId);
-          setHistory((prev) => [...prev, new Set(activeIds)]);
-          setActiveIds(next);
-          if (hintSlotId === slotId) setHintSlotId(null);
-          setHintActive(false);
-          evaluateBoard(next);
-        } else if (initial.has(slotId)) {
-          if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          playSoundEffect('tap', soundEnabled);
-          const next = new Set(activeIds);
-          next.add(slotId);
-          setHistory((prev) => [...prev, new Set(activeIds)]);
-          setActiveIds(next);
-        }
-        return;
-      }
-
-      // Move mode
-      if (isActive) {
-        if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        playSoundEffect('tap', soundEnabled);
-        setSelectedSlotId((prev) => (prev === slotId ? null : slotId));
-      } else if (selectedSlotId) {
-        if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        playSoundEffect('snap', soundEnabled);
-        const next = new Set(activeIds);
-        next.delete(selectedSlotId);
-        next.add(slotId);
-        setHistory((prev) => [...prev, new Set(activeIds)]);
-        setActiveIds(next);
-        setSelectedSlotId(null);
-        setHintSlotId(null);
-        setHintActive(false);
-        evaluateBoard(next);
-      }
-    },
-    [
-      stage,
-      isLockedBoard,
-      isCleared,
-      activeIds,
-      selectedSlotId,
-      hintSlotId,
-      hapticsEnabled,
-      soundEnabled,
-      evaluateBoard,
-    ]
-  );
-
-  const handleMoveSlot = useCallback(
-    (fromSlotId: string, toSlotId: string) => {
-      if (!stage || stage.type !== 'move' || isLockedBoard || isCleared) return;
-      if (!activeIds.has(fromSlotId) || activeIds.has(toSlotId)) return;
-
-      if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      playSoundEffect('snap', soundEnabled);
-      const next = new Set(activeIds);
-      next.delete(fromSlotId);
-      next.add(toSlotId);
-      setHistory((prev) => [...prev, new Set(activeIds)]);
-      setActiveIds(next);
-      setSelectedSlotId(null);
-      setHintSlotId(null);
-      setHintActive(false);
-      evaluateBoard(next);
-    },
-    [stage, isLockedBoard, isCleared, activeIds, hapticsEnabled, soundEnabled, evaluateBoard]
-  );
-
-  const handleUndo = useCallback(() => {
-    if (isLockedBoard || isCleared || history.length === 0) return;
-    if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    playSoundEffect('tap', soundEnabled);
-    const prevSet = history[history.length - 1];
-    setHistory((prev) => prev.slice(0, -1));
-    setActiveIds(prevSet);
-    setSelectedSlotId(null);
-    setHintSlotId(null);
-    setHintActive(false);
-  }, [isLockedBoard, isCleared, history, hapticsEnabled, soundEnabled]);
-
-  const handleUseHint = useCallback(() => {
-    if (!stage || isLockedBoard || isCleared || hintsRemaining <= 0) return;
-    const suggestion = getHintSuggestion(stage, activeIds);
-    if (!suggestion) return;
-
-    if (hintActive) {
-      if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       playSoundEffect('tap', soundEnabled);
+      if (hapticsEnabled) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+      }
+
+      setLitWave(null);
+      setVisibleWave(-1);
+      setStatusMessage(null);
+      setHintedCoord(null);
+      setRotationsUsed((prev) => prev + 1);
+      setGrid((prev) =>
+        prev.map((row, ri) =>
+          row.map((cell, ci) =>
+            ri === r && ci === c ? { ...cell, rotation: (cell.rotation + 1) % 4 } : cell
+          )
+        )
+      );
+    },
+    [grid, hapticsEnabled, isIgniting, showClearStamp, showFailedModal, showRoundComplete, showStartModal, soundEnabled]
+  );
+
+  const handleResetRound = useCallback(() => {
+    if (isIgniting) return;
+    playSoundEffect('tap', soundEnabled);
+    loadRound(roundIndex);
+  }, [isIgniting, loadRound, roundIndex, soundEnabled]);
+
+  const handleHint = useCallback(() => {
+    if (isIgniting || showStartModal || showClearStamp || showFailedModal) return;
+    if (hintsRemaining <= 0) return;
+
+    const flat = grid.flat();
+    const candidate = flat.find((cell) => {
+      if (!cell.onSolutionPath || !cell.rotatable) return false;
+      if (cell.shape === 'straight') {
+        return cell.rotation % 2 !== cell.solvedRotation % 2;
+      }
+      return cell.rotation !== cell.solvedRotation;
+    });
+
+    if (!candidate) {
+      setStatusMessage('All path matchsticks are aligned! Tap LIGHT MATCH!');
       return;
     }
 
     const ok = consumeHint();
     if (!ok) return;
 
-    if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    playSoundEffect('tap', soundEnabled);
-    setHintActive(true);
-    if (stage.type === 'add' && suggestion.highlightSlotId) {
-      setHintSlotId(suggestion.highlightSlotId);
-    } else if (stage.type === 'remove' && suggestion.removeSlotId) {
-      setHintSlotId(suggestion.removeSlotId);
-    } else if (stage.type === 'move') {
-      setHintSlotId(
-        selectedSlotId
-          ? (suggestion.highlightSlotId ?? suggestion.removeSlotId ?? null)
-          : (suggestion.removeSlotId ?? suggestion.highlightSlotId ?? null)
-      );
+    playSoundEffect('coin', soundEnabled);
+    if (hapticsEnabled) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => { });
     }
-  }, [
-    stage,
-    isLockedBoard,
-    isCleared,
-    hintsRemaining,
-    hintActive,
-    activeIds,
-    selectedSlotId,
-    hapticsEnabled,
-    soundEnabled,
-    consumeHint,
-  ]);
 
-  if (!stage) {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.emptyFallback}>
-          <Text style={[styles.instructionText, isCompact && { fontSize: 15, lineHeight: 20 }]}>Stage not found.</Text>
-          <Pressable onPress={() => navigation.navigate('MainTabs')} style={styles.modalBtn}>
-            <Text style={styles.modalBtnText}>Home</Text>
-          </Pressable>
-        </View>
-      </SafeAreaView>
+    setLitWave(null);
+    setVisibleWave(-1);
+    setHintedCoord(`${candidate.row},${candidate.col}`);
+    setGrid((prev) =>
+      prev.map((row, ri) =>
+        row.map((cell, ci) =>
+          ri === candidate.row && ci === candidate.col
+            ? { ...cell, rotation: candidate.solvedRotation }
+            : cell
+        )
+      )
     );
-  }
-
-  const actionsUsed = getActionsUsed(stage, activeIds);
-  const actionsRemaining = Math.max(0, stage.actionLimit - actionsUsed);
-
-  const tutorialArrow = (() => {
-    if (level !== 1 || stage.id !== 1 || isCleared || failReason) return null;
-    const suggestion = getHintSuggestion(stage, activeIds);
-    if (!suggestion) return null;
-    if (stage.type === 'add' && suggestion.highlightSlotId) {
-      return {
-        targetSlotId: suggestion.highlightSlotId,
-        stepText:
-          actionsUsed === 0
-            ? 'STEP 1: Tap the glowing line at the arrow to place a matchstick!'
-            : 'STEP 2: Tap the next arrow target to finish the shape!',
-      };
-    }
-    if (stage.type === 'remove' && suggestion.removeSlotId) {
-      return {
-        targetSlotId: suggestion.removeSlotId,
-        stepText: 'STEP 1: Tap the stick at the arrow to remove it!',
-      };
-    }
-    if (stage.type === 'move' && suggestion.removeSlotId && suggestion.highlightSlotId) {
-      if (!selectedSlotId) {
-        return {
-          targetSlotId: suggestion.removeSlotId,
-          stepText: 'STEP 1: Tap or drag the stick at the arrow!',
-        };
-      }
-      return {
-        fromSlotId: selectedSlotId,
-        targetSlotId: suggestion.highlightSlotId,
-        stepText: 'STEP 2: Now tap the empty dashed slot!',
-      };
-    }
-    return null;
-  })();
-
-  const hintArrow = (() => {
-    if (!hintActive || isCleared || failReason) return null;
-    const suggestion = getHintSuggestion(stage, activeIds);
-    if (!suggestion) return null;
-    if (stage.type === 'add' && suggestion.highlightSlotId) {
-      return {
-        targetSlotId: suggestion.highlightSlotId,
-        stepText: 'HINT: Tap the glowing line to place a matchstick!',
-      };
-    }
-    if (stage.type === 'remove' && suggestion.removeSlotId) {
-      return {
-        targetSlotId: suggestion.removeSlotId,
-        stepText: 'HINT: Tap this glowing stick to remove it!',
-      };
-    }
-    if (stage.type === 'move' && suggestion.removeSlotId && suggestion.highlightSlotId) {
-      if (!selectedSlotId) {
-        return {
-          targetSlotId: suggestion.removeSlotId,
-          stepText: 'HINT STEP 1: Tap or drag this glowing stick!',
-        };
-      }
-      return {
-        fromSlotId: selectedSlotId,
-        targetSlotId: suggestion.highlightSlotId,
-        stepText: 'HINT STEP 2: Tap this glowing line to drop it!',
-      };
-    }
-    return null;
-  })();
-
-  const activeGuide = tutorialArrow ?? hintArrow;
-  const difficultyBadge =
-    level === 1
-      ? stage.id <= 15
-        ? { label: 'EASY', bg: '#10B981' }
-        : stage.id <= 30
-          ? { label: 'MEDIUM', bg: '#F59E0B' }
-          : { label: 'HARD', bg: '#EF4444' }
-      : level <= 15
-        ? { label: 'EASY', bg: '#10B981' }
-        : level <= 40
-          ? { label: 'MEDIUM', bg: '#F59E0B' }
-          : { label: 'HARD', bg: '#EF4444' };
-  const localizedPrompt = localizeInstruction(
-    language,
-    stage.type,
-    stage.actionLimit,
-    stage.instruction
-  );
-
-  // Highlight numbers and key verbs/targets in the instruction
-  const highlightWords = new Set([
-    'add', 'move', 'remove', 'squares.', 'squares', 'triangles.', 'triangles', 'true.', 'true',
-    'जोड़ें', 'हिलाएं', 'हटाएं', 'सही',
-    'agrega', 'mueve', 'quita', 'verdadera',
-    'ajoutez', 'déplacez', 'retirez', 'vraie.',
+    setStatusMessage('Hint aligned a matchstick on the fire path!');
+  }, [
+    consumeHint,
+    grid,
+    hapticsEnabled,
+    hintsRemaining,
+    isIgniting,
+    showClearStamp,
+    showFailedModal,
+    showStartModal,
+    soundEnabled,
   ]);
-  const promptTokens = localizedPrompt.split(' ');
+
+  const handleIgnite = useCallback(() => {
+    if (isIgniting || showStartModal || showClearStamp || showFailedModal || showRoundComplete) {
+      return;
+    }
+    clearTimers();
+    setIsIgniting(true);
+    setStatusMessage(null);
+    setHintedCoord(null);
+
+    const sim = simulateFireSpread(grid);
+    setLitWave(sim.litWave);
+    setVisibleWave(0);
+    playSoundEffect('snap', soundEnabled);
+
+    const stepMs = 135;
+    for (let w = 1; w <= sim.maxWave; w++) {
+      const t = setTimeout(() => {
+        setVisibleWave(w);
+        if (w % 2 === 1) {
+          playSoundEffect('tap', soundEnabled);
+        }
+      }, w * stepMs);
+      timersRef.current.push(t);
+    }
+
+    const finishDelay = (sim.maxWave + 1) * stepMs + 220;
+    const finishTimer = setTimeout(() => {
+      setIsIgniting(false);
+      if (sim.allLit) {
+        playSoundEffect('clear', soundEnabled);
+        if (hapticsEnabled) {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => { });
+        }
+        if (roundIndex + 1 < ROUNDS_PER_STAGE) {
+          setShowRoundComplete(true);
+          const nextTimer = setTimeout(() => {
+            setShowRoundComplete(false);
+            loadRound(roundIndex + 1);
+          }, 1100);
+          timersRef.current.push(nextTimer);
+        } else {
+          const result = completeStage(level, stageId, 'matchstick');
+          setEarnedCoins(result.earnedCoins);
+          setShowClearStamp(true);
+        }
+      } else {
+        playSoundEffect('error', soundEnabled);
+        if (hapticsEnabled) {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => { });
+        }
+        const nextFailed = failedAttempts + 1;
+        setFailedAttempts(nextFailed);
+        setStatusMessage(
+          `Fire stopped! ${sim.litTargets}/${sim.totalTargets} targets lit. Rotate sticks & retry!`
+        );
+        if (nextFailed >= MAX_ATTEMPTS) {
+          setShowFailedModal(true);
+        }
+      }
+    }, finishDelay);
+    timersRef.current.push(finishTimer);
+  }, [
+    clearTimers,
+    completeStage,
+    failedAttempts,
+    grid,
+    hapticsEnabled,
+    isIgniting,
+    level,
+    loadRound,
+    roundIndex,
+    showClearStamp,
+    showFailedModal,
+    showRoundComplete,
+    showStartModal,
+    soundEnabled,
+    stageId,
+  ]);
+
+  const navigateAfterClear = useCallback(() => {
+    const isLastStageInLevel = stageId >= STAGES_PER_LEVEL;
+    const nextLevel = isLastStageInLevel ? Math.min(TOTAL_LEVELS, level + 1) : level;
+    const nextStage = isLastStageInLevel ? 1 : stageId + 1;
+    navigation.replace('StageSelect', {
+      mode: 'matchstick',
+      level,
+      autoAdvance: {
+        fromStage: stageId,
+        nextLevel,
+        nextStage,
+      },
+    });
+  }, [level, navigation, stageId]);
+
+  const handleClaim = useCallback(() => {
+    if (adsEnabled && stageId % interstitialEveryN === 0) {
+      setShowClearStamp(false);
+      setShowInterstitial(true);
+      return;
+    }
+    navigateAfterClear();
+  }, [adsEnabled, interstitialEveryN, navigateAfterClear, stageId]);
+
+  const gridSize = grid.length || 3;
+  const targetCount = useMemo(
+    () => grid.flat().filter((c) => c.kind === 'target').length,
+    [grid]
+  );
+  const gap = 0;
+  const maxBoardWidth = Math.min(width - 36, height - 350, 460);
+  const cellSize = Math.max(44, Math.floor((maxBoardWidth - gap * (gridSize - 1)) / gridSize));
+  const boardActualSize = cellSize * gridSize + gap * (gridSize - 1);
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <AnimatedBackground />
-      {/* Top HUD */}
-      <TopHUD
-        stageId={stage.id}
-        level={stage.level}
-        failedAttempts={failedAttempts}
-        onBack={() => {
-          if (hasStarted && !isCleared) {
-            setExitConfirmOpen(true);
-          } else {
-            navigation.goBack();
-          }
-        }}
-        onReset={handleReset}
-        onPause={() => {
-          playSoundEffect('tap', soundEnabled);
-          setIsPaused(true);
-        }}
-      />
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <TopHUD
+          stageId={stageId}
+          level={level}
+          failedAttempts={failedAttempts}
+          onBack={() => setShowExitConfirm(true)}
+          onReset={handleResetRound}
+          onPause={() => setShowExitConfirm(true)}
+        />
 
-      {/* Highlighted Quest Instruction Card */}
-      <View
-        style={[
-          styles.instructionCard,
-          isCompact && { marginHorizontal: 12, paddingHorizontal: 12, paddingVertical: 8 },
-        ]}
-      >
-        <View style={styles.instructionTopRow}>
-          <View style={styles.modeTag}>
-            <Text style={styles.modeTagText}>
-              {stage.type.toUpperCase()} • {roundIndex + 1}/{ROUNDS_PER_STAGE}
-            </Text>
-          </View>
-          <View style={styles.coinPill}>
-            <Text style={styles.coinPillText}>★ {coins}  •  +25 ★</Text>
-          </View>
-        </View>
-        <Text style={[styles.instructionText, isCompact && { fontSize: 15, lineHeight: 20 }]}>
-          {promptTokens.map((word, idx) => {
-            const isNumber = /^\d+$/.test(word);
-            const isKey = highlightWords.has(word.toLowerCase());
-            return (
-              <Text
-                key={idx}
-                style={
-                  isNumber
-                    ? styles.highlightNumber
-                    : isKey
-                      ? styles.highlightWord
-                      : undefined
-                }
-              >
-                {word}
-                {idx < promptTokens.length - 1 ? ' ' : ''}
-              </Text>
-            );
-          })}
-        </Text>
-
-        <View style={styles.subInstructionRow}>
-          <View
-            style={{
-              backgroundColor: difficultyBadge.bg,
-              paddingHorizontal: 10,
-              paddingVertical: 4,
-              borderRadius: 999,
-            }}
-          >
-            <Text style={{ fontSize: 10, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.7 }}>
-              {difficultyBadge.label}
-            </Text>
-          </View>
-          <View style={styles.remainingPill}>
-            <Text style={styles.subInstructionText}>
-              {stage.type === 'add' &&
-                `${actionsRemaining} ${actionsRemaining === 1 ? t.matchstick : t.matchsticks} ${t.toAdd}`}
-              {stage.type === 'move' && `${actionsRemaining} ${t.remaining}`}
-              {stage.type === 'remove' &&
-                `${actionsRemaining} ${actionsRemaining === 1 ? t.matchstick : t.matchsticks} ${t.toRemove}`}
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Interactive Tactile Puzzle Board Card */}
-      <View style={styles.boardOuter}>
-        <View style={styles.boardCard}>
-          <Board
-            key={resetTrigger}
-            stage={stage}
-            activeIds={activeIds}
-            selectedSlotId={selectedSlotId}
-            hintSlotId={activeGuide?.targetSlotId ?? hintSlotId}
-            tutorialArrow={activeGuide}
-            shakeTrigger={shakeTrigger}
-            resetTrigger={resetTrigger}
-            disabled={isLockedBoard || isCleared}
-            hapticsEnabled={hapticsEnabled}
-            onTapSlot={handleTapSlot}
-            onMoveSlot={handleMoveSlot}
-          />
-          <ClearStamp
-            visible={isCleared}
-            coinsEarned={earnedCoinsCount}
-            rewardText={rewardText}
-            level={level}
-            stageId={stage.id}
-            onClaim={() => {
-              const res = completeStage(level, stage.id, 'matchstick');
-              if (res.earnedCoins > 0) {
-                playSoundEffect('coin', soundEnabled);
-              }
-              setIsCleared(false);
-              const goNext = () => {
-                if (stage.id < STAGES_PER_LEVEL) {
-                  navigation.replace('StageSelect', {
-                    mode: 'matchstick',
-                    level,
-                    autoAdvance: { fromStage: stage.id, nextLevel: level, nextStage: stage.id + 1 },
-                  });
-                } else if (level < TOTAL_LEVELS) {
-                  setCurrentLevel(level + 1);
-                  navigation.replace('StageSelect', {
-                    mode: 'matchstick',
-                    level: level + 1,
-                    autoAdvance: { fromStage: stage.id, nextLevel: level + 1, nextStage: 1 },
-                  });
-                } else {
-                  navigation.navigate('MainTabs');
-                }
-              };
-              if (adsEnabled && stage.id % interstitialEveryN === 0) {
-                pendingAdvanceRef.current = goNext;
-                setShowInterstitial(true);
-              } else {
-                goNext();
-              }
-            }}
-            onBack={() => {
-              setIsCleared(false);
-              navigation.goBack();
-            }}
-          />
-        </View>
-      </View>
-
-      {/* Bottom Tool Tray */}
-      <View
-        style={[
-          styles.bottomDock,
-          isCompact && { marginHorizontal: 12, paddingHorizontal: 10, paddingVertical: 8 },
-        ]}
-      >
-        <View style={styles.inventoryDock}>
-          {stage.type === 'add' ? (
-            Array.from({ length: stage.actionLimit }).map((_, idx) => (
-              <InventoryMatchstick key={idx} used={idx < actionsUsed} />
-            ))
-          ) : (
-            <View style={styles.modeStatusBox}>
-              <Text style={styles.modeStatusLabel} numberOfLines={2} adjustsFontSizeToFit>
-                {stage.type === 'move' ? t.dragOrTapMove : t.tapToRemove}
+        <View style={styles.content}>
+          {/* Round & Info Strip */}
+          <View style={styles.infoRow}>
+            <View style={styles.pill}>
+              <Ionicons name="flame" size={15} color="#FF6D00" />
+              <Text style={styles.pillText}>
+                Round {roundIndex + 1}/{ROUNDS_PER_STAGE}
               </Text>
             </View>
-          )}
-        </View>
+            <View style={styles.pill}>
+              <Ionicons name="flag" size={15} color="#43A047" />
+              <Text style={styles.pillText}>
+                Targets: {targetCount}
+              </Text>
+            </View>
+            <View style={styles.pill}>
+              <Ionicons name="refresh" size={15} color={colors.accentRed} />
+              <Text style={styles.pillText}>Taps: {rotationsUsed}</Text>
+            </View>
+          </View>
 
-        <View style={styles.dockActions}>
-          <Pressable
-            onPress={handleUndo}
-            disabled={isLockedBoard || isCleared || history.length === 0}
-            style={({ pressed }) => [
-              styles.undoBtn,
-              (isLockedBoard || isCleared || history.length === 0) && styles.undoBtnDisabled,
-              pressed && history.length > 0 && { opacity: 0.8, transform: [{ scale: 0.96 }] },
+          <Text style={styles.instruction}>
+            Tap matchsticks to rotate and connect the Flame to every Target!
+          </Text>
+
+          {/* Matchstick Grid Board */}
+          <View
+            style={[
+              styles.boardFrame,
+              {
+                width: boardActualSize + 20,
+                height: boardActualSize + 20,
+              },
             ]}
           >
-            <Ionicons name="arrow-undo" size={18} color={_themeColors.textPrimary} />
-            <Text style={styles.undoBtnText}>UNDO</Text>
-          </Pressable>
-          <HintButton
-            hintsRemaining={hintsRemaining}
-            onPress={handleUseHint}
-            disabled={isLockedBoard || isCleared}
-          />
-        </View>
-      </View>
+            <View style={{ gap }}>
+              {grid.map((row, r) => (
+                <View key={r} style={{ flexDirection: 'row', gap }}>
+                  {row.map((cell, c) => {
+                    const waveVal = litWave ? litWave[r][c] : -1;
+                    const isLit =
+                      cell.kind === 'start' ||
+                      (waveVal !== -1 && waveVal <= visibleWave);
+                    return (
+                      <MatchTile
+                        key={`${r}-${c}`}
+                        cell={cell}
+                        cellSize={cellSize}
+                        isLit={isLit}
+                        isHinted={hintedCoord === `${r},${c}`}
+                        isDark={isDark}
+                        onPress={() => handleTilePress(r, c)}
+                      />
+                    );
+                  })}
+                </View>
+              ))}
+            </View>
+          </View>
 
-      <AdBannerBar />
+          {/* Status Feedback */}
+          <View style={styles.statusBox}>
+            {statusMessage ? (
+              <Text style={styles.statusText}>{statusMessage}</Text>
+            ) : (
+              <Text style={styles.statusSubText}>
+                Water tiles block fire. Align the sticks and tap LIGHT MATCH!
+              </Text>
+            )}
+          </View>
 
-      <RoundCompleteOverlay
-        visible={completedRoundOverlay !== null}
-        completedRound={completedRoundOverlay ?? 1}
-        totalRounds={ROUNDS_PER_STAGE}
-      />
-
-      <InterstitialAdModal
-        visible={showInterstitial}
-        onClose={() => {
-          setShowInterstitial(false);
-          const nextFn = pendingAdvanceRef.current;
-          pendingAdvanceRef.current = null;
-          if (nextFn) nextFn();
-        }}
-      />
-
-      <ChallengeFailedModal
-        visible={Boolean(failReason)}
-        reason={failReason ?? 'OUT OF HEARTS!'}
-        resourceType="hearts"
-        resourceLeft={Math.max(0, MAX_ATTEMPTS - failedAttempts)}
-        maxResource={MAX_ATTEMPTS}
-        onRetry={handleReset}
-        onWatchAdHeart={() => {
-          setFailReason(null);
-          setIsLockedBoard(false);
-          setFailedAttempts((prev) => Math.max(0, prev - 1));
-        }}
-        onExit={() => {
-          setFailReason(null);
-          navigation.goBack();
-        }}
-      />
-
-      <ExitConfirmModal
-        visible={exitConfirmOpen}
-        onStay={() => setExitConfirmOpen(false)}
-        onLeave={() => {
-          setExitConfirmOpen(false);
-          navigation.goBack();
-        }}
-      />
-
-      {/* Pause Modal */}
-      <Modal
-        visible={isPaused}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setIsPaused(false)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>{t.paused}</Text>
-            <Text style={styles.modalSubtitle}>
-              {t.level} {level} • {t.stage} {stage.id}
-            </Text>
+          {/* Bottom Action Controls */}
+          <View style={styles.controlsRow}>
+            <HintButton
+              hintsRemaining={hintsRemaining}
+              onPress={handleHint}
+              disabled={isIgniting}
+            />
 
             <Pressable
-              onPress={() => setIsPaused(false)}
+              onPress={handleIgnite}
+              disabled={isIgniting}
               style={({ pressed }) => [
-                styles.modalBtn,
-                styles.modalBtnPrimary,
-                pressed && styles.pressed,
+                styles.igniteBtn,
+                isIgniting && styles.igniteBtnDisabled,
+                pressed && !isIgniting && styles.igniteBtnPressed,
               ]}
             >
-              <Text style={styles.modalBtnText}>{t.resume}</Text>
+              <Ionicons name="flame" size={22} color="#FFFFFF" />
+              <Text style={styles.igniteBtnText}>
+                {isIgniting ? 'IGNITING...' : 'LIGHT MATCH!'}
+              </Text>
             </Pressable>
 
             <Pressable
-              onPress={() => {
-                setIsPaused(false);
-                handleReset();
-              }}
-              style={({ pressed }) => [styles.modalBtn, pressed && styles.pressed]}
+              onPress={handleResetRound}
+              disabled={isIgniting}
+              style={({ pressed }) => [
+                styles.resetRoundBtn,
+                pressed && { opacity: 0.8 },
+              ]}
+              accessibilityLabel="Reset round"
             >
-              <Text style={styles.modalBtnText}>{t.restart}</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => {
-                setIsPaused(false);
-                navigation.goBack();
-              }}
-              style={({ pressed }) => [styles.modalBtn, pressed && styles.pressed]}
-            >
-              <Text style={styles.modalBtnText}>{t.stageSelect}</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => {
-                setIsPaused(false);
-                navigation.navigate('MainTabs');
-              }}
-              style={({ pressed }) => [styles.modalBtn, pressed && styles.pressed]}
-            >
-              <Text style={styles.modalBtnText}>{t.home.toUpperCase()}</Text>
+              <Ionicons name="refresh" size={24} color={colors.textPrimary} />
             </Pressable>
           </View>
         </View>
-      </Modal>
-    </SafeAreaView>
+
+        <AdBannerBar />
+
+        <StageStartModal
+          visible={showStartModal}
+          modeName="Spark Match"
+          level={level}
+          stageId={stageId}
+          roundsLabel="3 Rounds"
+          movesLabel={`${gridSize}×${gridSize} Grid`}
+          rewardCoins={10 + level * 2}
+          onStart={() => setShowStartModal(false)}
+          onBack={() => navigation.goBack()}
+        />
+
+        <RoundCompleteOverlay
+          visible={showRoundComplete}
+          completedRound={roundIndex + 1}
+          totalRounds={ROUNDS_PER_STAGE}
+        />
+
+        <ChallengeFailedModal
+          visible={showFailedModal}
+          reason="All 3 hearts were used on failed ignitions."
+          resourceType="hearts"
+          resourceLeft={0}
+          maxResource={MAX_ATTEMPTS}
+          heartsLeft={0}
+          adRewardLabel="+1 Heart"
+          onWatchAdHeart={() => {
+            setShowFailedModal(false);
+            setFailedAttempts(MAX_ATTEMPTS - 1);
+            setLitWave(null);
+            setVisibleWave(-1);
+          }}
+          onRetry={() => {
+            setShowFailedModal(false);
+            setFailedAttempts(0);
+            loadRound(0);
+          }}
+          onExit={() => {
+            setShowFailedModal(false);
+            navigation.goBack();
+          }}
+        />
+
+        <ExitConfirmModal
+          visible={showExitConfirm}
+          onStay={() => setShowExitConfirm(false)}
+          onLeave={() => {
+            setShowExitConfirm(false);
+            navigation.goBack();
+          }}
+        />
+
+        <ClearStamp
+          visible={showClearStamp}
+          coinsEarned={earnedCoins}
+          level={level}
+          stageId={stageId}
+          onClaim={handleClaim}
+          onBack={() => {
+            setShowClearStamp(false);
+            navigation.goBack();
+          }}
+        />
+
+        <InterstitialAdModal
+          visible={showInterstitial}
+          onClose={() => {
+            setShowInterstitial(false);
+            navigateAfterClear();
+          }}
+        />
+      </SafeAreaView>
+    </View>
   );
 };
 
-const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  instructionCard: {
-    marginHorizontal: 18,
-    marginTop: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 14,
-    backgroundColor: COLORS.unlockedTile,
-    borderWidth: 1.5,
-    borderColor: COLORS.unlockedBorder,
-    alignItems: 'center',
-    shadowColor: COLORS.textPrimary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 1,
-  },
-  instructionTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    marginBottom: 6,
-  },
-  modeTag: {
-    backgroundColor: COLORS.accentRed,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  coinPill: {
-    backgroundColor: COLORS.tintYellow,
-    borderWidth: 1,
-    borderColor: '#E8B838',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
-  coinPillText: {
-    fontSize: 10,
-    fontWeight: '900',
-    color: '#9A6300',
-  },
-  modeTagText: {
-    color: COLORS.white,
-    fontSize: 9,
-    fontWeight: '900',
-    letterSpacing: 1,
-  },
-  instructionText: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    textAlign: 'center',
-    lineHeight: 24,
-  },
-  highlightNumber: {
-    color: COLORS.accentRed,
-    fontWeight: '900',
-    fontSize: 20,
-  },
-  highlightWord: {
-    color: COLORS.accentRed,
-    fontWeight: '900',
-  },
-  subInstructionRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 8,
-  },
-  remainingPill: {
-    backgroundColor: COLORS.tintYellow,
-    borderWidth: 1,
-    borderColor: COLORS.hintYellow,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 10,
-  },
-  subInstructionText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.7,
-  },
-  langQuickBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: COLORS.cardBackground,
-    borderWidth: 1,
-    borderColor: COLORS.unlockedBorder,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
-  },
-  langQuickText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-  },
-  boardOuter: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  boardCard: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: COLORS.unlockedBorder,
-    borderBottomWidth: 5,
-    padding: 8,
-    shadowColor: COLORS.textPrimary,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    elevation: 2,
-  },
-  bottomDock: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginHorizontal: 16,
-    marginBottom: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 16,
-    backgroundColor: COLORS.unlockedTile,
-    borderWidth: 1.5,
-    borderColor: COLORS.unlockedBorder,
-  },
-  dockActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flexShrink: 0,
-  },
-  undoBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 9,
-    borderRadius: 12,
-    backgroundColor: COLORS.cardBackground,
-    borderWidth: 1.5,
-    borderBottomWidth: 3,
-    borderColor: COLORS.unlockedBorder,
-  },
-  undoBtnDisabled: {
-    opacity: 0.4,
-  },
-  undoBtnText: {
-    fontSize: 11,
-    fontWeight: '900',
-    color: COLORS.textPrimary,
-    letterSpacing: 0.4,
-  },
-  inventoryDock: {
-    flex: 1,
-    flexShrink: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 44,
-  },
-  modeStatusBox: {
-    flexShrink: 1,
-    maxWidth: '100%',
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 8,
-    backgroundColor: COLORS.cardBackground,
-    borderWidth: 1,
-    borderColor: COLORS.unlockedBorder,
-  },
-  modeStatusLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.textSecondary,
-    letterSpacing: 0.6,
-  },
-  adBannerContainer: {
-    alignItems: 'center',
-    paddingBottom: 6,
-  },
-  adBanner: {
-    width: 320,
-    height: 50,
-    backgroundColor: COLORS.cardBackground,
-    borderWidth: 1,
-    borderColor: COLORS.unlockedBorder,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  adBannerText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.textSecondary,
-    letterSpacing: 1,
-  },
-  emptyFallback: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 16,
-  },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: COLORS.overlay,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 300,
-    backgroundColor: COLORS.background,
-    borderRadius: 14,
-    padding: 24,
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: COLORS.unlockedBorder,
-  },
-  modalTitle: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: COLORS.textPrimary,
-    letterSpacing: 1.5,
-  },
-  modalSubtitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.accentRed,
-    letterSpacing: 1,
-    marginTop: 2,
-    marginBottom: 20,
-  },
-  modalBtn: {
-    width: '100%',
-    paddingVertical: 13,
-    borderRadius: 8,
-    backgroundColor: COLORS.cardBackground,
-    borderWidth: 1,
-    borderColor: COLORS.unlockedBorder,
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  modalBtnPrimary: {
-    backgroundColor: COLORS.hintYellow,
-    borderColor: COLORS.hintYellowDark,
-  },
-  langModalLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.textSecondary,
-    letterSpacing: 1,
-    marginBottom: 6,
-  },
-  langRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 16,
-  },
-  langChip: {
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: COLORS.cardBackground,
-    borderWidth: 1,
-    borderColor: COLORS.unlockedBorder,
-  },
-  langChipActive: {
-    backgroundColor: COLORS.accentRed,
-    borderColor: COLORS.accentRed,
-  },
-  langChipText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-  },
-  langChipTextActive: {
-    color: COLORS.white,
-  },
-  modalBtnText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: COLORS.textPrimary,
-    letterSpacing: 1,
-  },
-  pressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.98 }],
-  },
-});
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+    },
+    safe: {
+      flex: 1,
+    },
+    content: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+    },
+    infoRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+      flexWrap: 'wrap',
+    },
+    pill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.cardBackground,
+      borderWidth: 1.5,
+      borderBottomWidth: 4,
+      borderColor: colors.unlockedBorder,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 999,
+      elevation: 2,
+    },
+    pillText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    instruction: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      textAlign: 'center',
+      paddingHorizontal: 12,
+    },
+    boardFrame: {
+      backgroundColor: 'transparent',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 6,
+    },
+    statusBox: {
+      minHeight: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 12,
+    },
+    statusText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: '#FF6D00',
+      textAlign: 'center',
+    },
+    statusSubText: {
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.textSecondary,
+      textAlign: 'center',
+    },
+    controlsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 14,
+      width: '100%',
+      maxWidth: 420,
+      paddingBottom: 4,
+    },
+    igniteBtn: {
+      flex: 1,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: '#E65100',
+      borderBottomWidth: 6,
+      borderBottomColor: '#9A3412',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      shadowColor: '#E65100',
+      shadowOffset: { width: 0, height: 5 },
+      shadowOpacity: 0.38,
+      shadowRadius: 8,
+      elevation: 6,
+    },
+    igniteBtnDisabled: {
+      opacity: 0.7,
+    },
+    igniteBtnPressed: {
+      transform: [{ scale: 0.97 }],
+    },
+    igniteBtnText: {
+      color: '#FFFFFF',
+      fontSize: 16,
+      fontWeight: '800',
+      letterSpacing: 0.8,
+    },
+    resetRoundBtn: {
+      width: 54,
+      height: 54,
+      borderRadius: 27,
+      backgroundColor: colors.cardBackground,
+      borderWidth: 1.5,
+      borderBottomWidth: 5,
+      borderColor: colors.unlockedBorder,
+      alignItems: 'center',
+      justifyContent: 'center',
+      elevation: 3,
+    },
+  });

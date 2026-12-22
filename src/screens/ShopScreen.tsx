@@ -91,7 +91,7 @@ export const ShopScreen: React.FC = () => {
     {
       key: 'hints',
       title: 'HINT PACKS',
-      subtitle: 'Stock up on Hints usable across all 8 puzzle modes',
+      subtitle: 'Stock up on Hints usable across all 3 puzzle modes',
       badge: `6 PACKS • ★ 100 – 40,000`,
       icon: 'bulb',
       accent: '#B45309',
@@ -162,7 +162,7 @@ export const ShopScreen: React.FC = () => {
                 <Text style={styles.freeTagText} numberOfLines={1}>DAILY TREASURE</Text>
               </View>
               <Text style={styles.cardTitle}>Free Daily Gift</Text>
-              <Text style={styles.cardSub}>+1 Hint &amp; +30 Stars (All 10 Games)</Text>
+              <Text style={styles.cardSub}>+1 Hint &amp; +30 Stars (All 3 Games)</Text>
             </View>
           </View>
           <View style={[styles.claimBtn, !canClaimDaily && styles.claimBtnDisabled]}>
@@ -200,10 +200,10 @@ export const ShopScreen: React.FC = () => {
           </Pressable>
         ))}
 
-        {/* 10 Game Stores */}
-        <Text style={[styles.sectionTitle, { marginTop: 6 }]}>10 GAME TOY STORES</Text>
+        {/* 3 Game Stores */}
+        <Text style={[styles.sectionTitle, { marginTop: 6 }]}>3 GAME TOY STORES</Text>
         <Text style={styles.helperSub}>
-          Tap any game to unlock Pro Boosts, Skins, Tubes &amp; Styles!
+          Tap any game to unlock Pro Boosts &amp; Skins!
           {user?.name ? ` • ${user.name}` : ''}
         </Text>
 
