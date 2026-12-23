@@ -66,20 +66,6 @@ const MODE_NAMES: Record<GameMode, string> = {
   sparkreflex: 'SPARK REFLEX',
 };
 
-const ModeCardIcon: React.FC<{ card: ModeCardDef }> = ({ card }) => {
-  if (card.mode === 'matchstick') {
-    return (
-      <Svg width={24} height={24} viewBox="0 0 24 24">
-        <Line x1={5} y1={19} x2={17} y2={7} stroke="#B5843D" strokeWidth={3.6} strokeLinecap="round" />
-        <Line x1={5} y1={19} x2={16} y2={8} stroke="#D4A359" strokeWidth={2.4} strokeLinecap="round" />
-        <Circle cx={17.5} cy={6.5} r={3.4} fill="#D93829" />
-        <Circle cx={16.7} cy={5.7} r={1.1} fill="#FF8A7A" />
-      </Svg>
-    );
-  }
-  return <Ionicons name={card.icon} size={26} color={card.accent} />;
-};
-
 const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
   if (mode === 'fireleap') {
     return (
@@ -145,10 +131,15 @@ const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
         <Rect x={40} y={8} width={24} height={22} rx={6} fill="#FEF3C7" stroke="#F59E0B" strokeWidth={1.8} />
         <Rect x={10} y={34} width={24} height={22} rx={6} fill="#FFF8EE" stroke="#E6D6C1" strokeWidth={1.5} />
         <Rect x={40} y={34} width={24} height={22} rx={6} fill="#FFF8EE" stroke="#E6D6C1" strokeWidth={1.5} />
-        <Circle cx={22} cy={19} r={6} fill="#F59E0B" />
-        <Circle cx={22} cy={45} r={6} fill="#F59E0B" />
-        <Circle cx={52} cy={45} r={6} fill="#F59E0B" />
-        <Circle cx={52} cy={19} r={7} fill="#10B981" />
+        <Circle cx={22} cy={19} r={5.5} fill="#E63928" />
+        <Circle cx={22} cy={13} r={3} fill="#FFCA28" />
+        <Circle cx={22} cy={45} r={5.5} fill="#E63928" />
+        <Circle cx={22} cy={39} r={3} fill="#FFCA28" />
+        <Circle cx={52} cy={45} r={5.5} fill="#E63928" />
+        <Circle cx={52} cy={39} r={3} fill="#FFCA28" />
+        {/* Tilted Spark Person target */}
+        <Circle cx={54} cy={19} r={5.5} fill="#E63928" />
+        <Circle cx={58} cy={14} r={3.2} fill="#10B981" />
       </Svg>
     );
   }
@@ -395,20 +386,30 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                   pressed && styles.pressed,
                 ]}
               >
-                <View style={styles.modeCardTop}>
+                {/* 3D Visual Preview Stage */}
+                <View
+                  style={{
+                    width: '100%',
+                    height: 76,
+                    borderRadius: 16,
+                    backgroundColor: _themeColors.unlockedTile,
+                    borderWidth: 1.5,
+                    borderBottomWidth: 4,
+                    borderColor: `${card.accent}55`,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: 8,
+                    position: 'relative',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <HeroModeArtwork mode={card.mode} />
                   <View
                     style={[
-                      styles.modeIconBox,
-                      {
-                        backgroundColor: _themeColors.cardBackground,
-                        borderWidth: 1.5,
-                        borderColor: card.accent,
-                      },
+                      styles.modeTagPill,
+                      { backgroundColor: card.accent, position: 'absolute', top: 6, right: 6 },
                     ]}
                   >
-                    <ModeCardIcon card={card} />
-                  </View>
-                  <View style={[styles.modeTagPill, { backgroundColor: card.accent }]}>
                     <Text style={[styles.modeTagText, { color: _themeColors.white }]}>
                       LV.{mData.currentLevel}
                     </Text>
@@ -435,7 +436,16 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                   <Text style={[styles.modeSub, { color: card.accent }]} numberOfLines={1}>
                     {lvlStats.completedCount}/{STAGES_PER_LEVEL}
                   </Text>
-                  <View style={[styles.modePlayPill, { backgroundColor: card.accent }]}>
+                  <View
+                    style={[
+                      styles.modePlayPill,
+                      {
+                        backgroundColor: card.accent,
+                        borderBottomWidth: 3,
+                        borderBottomColor: 'rgba(0,0,0,0.28)',
+                      },
+                    ]}
+                  >
                     <Ionicons name="play" size={11} color={_themeColors.white} />
                     <Text style={styles.modePlayText}>PLAY!</Text>
                   </View>
