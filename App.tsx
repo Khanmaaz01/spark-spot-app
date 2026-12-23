@@ -65,10 +65,13 @@ function MainTabs() {
         tabBarStyle: {
           backgroundColor: colors.cardBackground,
           borderTopColor: colors.unlockedBorder,
-          borderTopWidth: 1,
-          height: isCoverOrCompact ? 54 : 62,
-          paddingBottom: isCoverOrCompact ? 5 : 8,
-          paddingTop: isCoverOrCompact ? 4 : 6,
+          borderTopWidth: 1.5,
+          borderTopLeftRadius: 22,
+          borderTopRightRadius: 22,
+          height: isCoverOrCompact ? 56 : 64,
+          paddingBottom: isCoverOrCompact ? 6 : 9,
+          paddingTop: isCoverOrCompact ? 5 : 7,
+          elevation: 10,
         },
         tabBarLabelStyle: {
           fontSize: isCoverOrCompact ? 10 : 11,
