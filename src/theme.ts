@@ -26,6 +26,34 @@ export interface ThemeColors {
   tintWarm: string;
 }
 
+export const LIGHT_COLORS: ThemeColors = {
+  background: '#F8F5FF',
+  cardBackground: '#FFFFFF',
+  textPrimary: '#1E103C',
+  textSecondary: '#6D28D9',
+  accentRed: '#7C3AED',
+  matchWood: '#D4A359',
+  matchWoodShadow: '#B5843D',
+  matchTip: '#7C3AED',
+  matchTipHighlight: '#A78BFA',
+  ghostSlot: '#EDE9FE',
+  ghostSlotStroke: '#C4B5FD',
+  hintYellow: '#FACC15',
+  hintYellowDark: '#CA8A04',
+  lockedTile: '#EDE9FE',
+  lockedText: '#8B5CF6',
+  unlockedTile: '#FFFFFF',
+  unlockedBorder: '#DDD6FE',
+  white: '#FFFFFF',
+  overlay: 'rgba(30, 16, 60, 0.55)',
+  clearBannerBg: 'rgba(248, 245, 255, 0.94)',
+  tintRed: '#FDF2F8',
+  tintYellow: '#FEFCE8',
+  tintGreen: '#ECFDF5',
+  tintPurple: '#F3E8FF',
+  tintWarm: '#F5F3FF',
+};
+
 export const DARK_COLORS: ThemeColors = {
   background: '#0E0821',
   cardBackground: '#181036',
@@ -53,8 +81,6 @@ export const DARK_COLORS: ThemeColors = {
   tintPurple: '#1F1042',
   tintWarm: '#1E1442',
 };
-
-export const LIGHT_COLORS: ThemeColors = DARK_COLORS;
 
 export const COLORS: ThemeColors = DARK_COLORS;
 

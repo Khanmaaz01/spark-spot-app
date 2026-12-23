@@ -56,7 +56,7 @@ export function useAdConfig() {
  * 320x50 Bottom Banner Ad (hidden automatically when user has Ad-Free upgrade).
  */
 export const AdBannerBar: React.FC = () => {
-  const { colors: _themeColors } = useGame();
+  const { colors: _themeColors, darkModeEnabled } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
   const { isAdFree } = useGame();
   const { bannerEnabled, bannerUnitId } = useAdConfig();
@@ -64,19 +64,28 @@ export const AdBannerBar: React.FC = () => {
 
   return (
     <View style={styles.bannerWrap}>
-      <View style={styles.bannerBox}>
-        <View style={styles.adTag}>
+      <View
+        style={[
+          styles.bannerBox,
+          !darkModeEnabled && {
+            backgroundColor: '#FFFFFF',
+            borderColor: '#7C3AED',
+            shadowColor: '#7C3AED',
+          },
+        ]}
+      >
+        <View style={[styles.adTag, !darkModeEnabled && { backgroundColor: '#7C3AED' }]}>
           <Text style={styles.adTagText}>AD</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.bannerTitle} numberOfLines={1}>
+          <Text style={[styles.bannerTitle, !darkModeEnabled && { color: '#1E103C' }]} numberOfLines={1}>
             Sponsored Ad Banner (320×50)
           </Text>
-          <Text style={styles.bannerSub} numberOfLines={1}>
+          <Text style={[styles.bannerSub, !darkModeEnabled && { color: '#6D28D9' }]} numberOfLines={1}>
             {bannerUnitId ? 'Play more, win more!' : 'Play more, win more!'}
           </Text>
         </View>
-        <Ionicons name="gift" size={18} color="#F472B6" />
+        <Ionicons name="gift" size={18} color={darkModeEnabled ? '#F472B6' : '#7C3AED'} />
       </View>
     </View>
   );

@@ -59,24 +59,24 @@ export const SettingsScreen: React.FC = () => {
 
   const ui = darkModeEnabled
     ? {
-        bg: '#12151C',
-        surface: '#1B202A',
-        surfaceAlt: '#232A37',
-        border: '#2C3545',
-        text: '#F4F6FB',
-        subtext: '#9BA6B8',
-        pillBg: '#262E3D',
-        noteBg: '#171C26',
-        accent: '#F7C948',
+        bg: '#0E0821',
+        surface: '#181036',
+        surfaceAlt: '#23164D',
+        border: '#4C2889',
+        text: '#FFFFFF',
+        subtext: '#C4B5FD',
+        pillBg: '#2A1B54',
+        noteBg: '#181036',
+        accent: '#FACC15',
       }
     : {
         bg: COLORS.background,
         surface: COLORS.unlockedTile,
-        surfaceAlt: COLORS.background,
+        surfaceAlt: COLORS.tintPurple,
         border: COLORS.unlockedBorder,
         text: COLORS.textPrimary,
         subtext: COLORS.textSecondary,
-        pillBg: COLORS.background,
+        pillBg: COLORS.tintPurple,
         noteBg: COLORS.unlockedTile,
         accent: COLORS.accentRed,
       };

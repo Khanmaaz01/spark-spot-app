@@ -47,7 +47,7 @@ const MODE_THEMES: Record<GameMode, ModeTheme> = {
     icon: 'flame',
     accent: '#D93829',
     pathColor: '#D4A359',
-    bgTint: '#1C0915',
+    bgTint: '#FAF5FF',
     nodeRadius: 33,
   },
   spark: {
@@ -55,7 +55,7 @@ const MODE_THEMES: Record<GameMode, ModeTheme> = {
     icon: 'scan',
     accent: '#7C3AED',
     pathColor: '#A78BFA',
-    bgTint: '#140B2E',
+    bgTint: '#F5F3FF',
     nodeRadius: 24,
   },
   fireleap: {
@@ -63,7 +63,7 @@ const MODE_THEMES: Record<GameMode, ModeTheme> = {
     icon: 'eye',
     accent: '#D97706',
     pathColor: '#FBBF24',
-    bgTint: '#1D0E08',
+    bgTint: '#FAF5FF',
     nodeRadius: 26,
   },
   sparkjump: {
@@ -71,7 +71,7 @@ const MODE_THEMES: Record<GameMode, ModeTheme> = {
     icon: 'sparkles',
     accent: '#10B981',
     pathColor: '#34D399',
-    bgTint: '#071D15',
+    bgTint: '#F5F3FF',
     nodeRadius: 26,
   },
   sparkpattern: {
@@ -79,7 +79,7 @@ const MODE_THEMES: Record<GameMode, ModeTheme> = {
     icon: 'apps',
     accent: '#EC4899',
     pathColor: '#F472B6',
-    bgTint: '#20091E',
+    bgTint: '#FAF5FF',
     nodeRadius: 26,
   },
   sparkreflex: {
@@ -87,7 +87,7 @@ const MODE_THEMES: Record<GameMode, ModeTheme> = {
     icon: 'flash',
     accent: '#0EA5E9',
     pathColor: '#38BDF8',
-    bgTint: '#07172E',
+    bgTint: '#F5F3FF',
     nodeRadius: 26,
   },
 };

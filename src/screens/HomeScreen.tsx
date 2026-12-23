@@ -190,7 +190,7 @@ const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
 };
 
 export const HomeScreen: React.FC<Props> = ({ navigation }) => {
-  const { colors: _themeColors } = useGame();
+  const { colors: _themeColors, darkModeEnabled } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
   const { width, isCoverOrCompact, isTabletOrUnfolded, pagePadding } = useResponsive();
   const {
@@ -293,7 +293,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             >
               SPARK SPOT
             </Text>
-            <Text style={[styles.brandSub, { color: '#C084FC', fontSize: 11.5 }]} numberOfLines={1}>
+            <Text style={[styles.brandSub, { color: darkModeEnabled ? '#C084FC' : '#7C3AED', fontSize: 11.5 }]} numberOfLines={1}>
               STUDIO
             </Text>
           </View>
@@ -307,8 +307,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             </Text>
           </View>
           <View style={[styles.walletPill, styles.walletPillHint]}>
-            <Ionicons name="bulb" size={13} color="#FACC15" />
-            <Text style={[styles.walletText, { color: '#FFFFFF' }]} numberOfLines={1}>
+            <Ionicons name="bulb" size={13} color={darkModeEnabled ? '#FACC15' : '#CA8A04'} />
+            <Text style={[styles.walletText, { color: darkModeEnabled ? '#FFFFFF' : '#1E103C' }]} numberOfLines={1}>
               {hintsRemaining}
             </Text>
           </View>
@@ -341,9 +341,9 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           style={[
             styles.heroCard,
             {
-              backgroundColor: '#1B1040',
-              borderColor: '#A855F7',
-              borderBottomColor: '#581C87',
+              backgroundColor: darkModeEnabled ? '#1B1040' : '#FFFFFF',
+              borderColor: darkModeEnabled ? '#A855F7' : '#7C3AED',
+              borderBottomColor: darkModeEnabled ? '#581C87' : '#5B21B6',
             },
           ]}
         >
@@ -355,14 +355,17 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={styles.quickPlayBadgeText}>QUICK PLAY</Text>
               </View>
               <Text
-                style={styles.heroLevelText}
+                style={[styles.heroLevelText, { color: darkModeEnabled ? '#FFFFFF' : '#1E103C' }]}
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.75}
               >
                 {MODE_NAMES[selectedMode]}
               </Text>
-              <Text style={styles.heroProgressText} numberOfLines={1}>
+              <Text
+                style={[styles.heroProgressText, { color: darkModeEnabled ? '#FDE047' : '#6D28D9' }]}
+                numberOfLines={1}
+              >
                 Level {currentLevel} of {TOTAL_LEVELS} • Stage {currentStats.unlockedStage}
               </Text>
             </View>
@@ -394,10 +397,14 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
             <Pressable
               onPress={() => handleOpenMode(selectedMode)}
-              style={({ pressed }) => [styles.stagesBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.stagesBtn,
+                !darkModeEnabled && { backgroundColor: '#F3E8FF', borderColor: '#C4B5FD', borderBottomColor: '#A78BFA' },
+                pressed && styles.pressed,
+              ]}
               accessibilityLabel="Open stage select"
             >
-              <Ionicons name="grid" size={19} color="#FFFFFF" />
+              <Ionicons name="grid" size={19} color={darkModeEnabled ? '#FFFFFF' : '#6D28D9'} />
             </Pressable>
           </View>
         </View>
@@ -432,7 +439,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                   {
                     width: modeCardWidth,
                     borderColor: card.accent,
-                    backgroundColor: card.darkBg,
+                    backgroundColor: darkModeEnabled ? card.darkBg : '#FFFFFF',
                   },
                   isCoverOrCompact && styles.modeCardCompact,
                   isSelected && styles.modeCardSelected,
@@ -469,7 +476,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                       },
                     ]}
                   >
-                    <Text style={[styles.modeTagChipText, { color: '#FFFFFF' }]}>
+                    <Text style={[styles.modeTagChipText, { color: darkModeEnabled ? '#FFFFFF' : card.accent }]}>
                       {card.tag}
                     </Text>
                   </View>
@@ -483,14 +490,14 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
                 {/* Title + tagline */}
                 <Text
-                  style={[styles.modeTitle, { color: '#FFFFFF' }]}
+                  style={[styles.modeTitle, { color: darkModeEnabled ? '#FFFFFF' : '#1E103C' }]}
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   minimumFontScale={0.8}
                 >
                   {card.title}
                 </Text>
-                <Text style={[styles.modeTagline, { color: '#D8B4FE' }]} numberOfLines={1}>
+                <Text style={[styles.modeTagline, { color: darkModeEnabled ? '#D8B4FE' : '#6D28D9' }]} numberOfLines={1}>
                   {card.tagline}
                 </Text>
 
@@ -566,7 +573,7 @@ const makeStyles = (COLORS: ThemeColors) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: '#0E0821',
+      backgroundColor: COLORS.background,
     },
 
     /* ---------- TOP BAR ---------- */
@@ -577,8 +584,8 @@ const makeStyles = (COLORS: ThemeColors) =>
       paddingHorizontal: 14,
       paddingVertical: 10,
       borderBottomWidth: 1,
-      borderBottomColor: '#2D1B54',
-      backgroundColor: '#0E0821',
+      borderBottomColor: COLORS.unlockedBorder,
+      backgroundColor: COLORS.background,
       gap: 10,
     },
     brandRow: {
@@ -606,7 +613,7 @@ const makeStyles = (COLORS: ThemeColors) =>
     brandTitle: {
       fontSize: 17,
       fontWeight: '900',
-      color: '#FFFFFF',
+      color: COLORS.textPrimary,
       letterSpacing: 0.8,
       marginTop: 1,
     },
@@ -620,9 +627,9 @@ const makeStyles = (COLORS: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      backgroundColor: '#1D1142',
+      backgroundColor: COLORS.cardBackground,
       borderWidth: 1,
-      borderColor: '#4C2889',
+      borderColor: COLORS.unlockedBorder,
       borderBottomWidth: 3,
       paddingHorizontal: 10,
       paddingVertical: 5,
@@ -631,13 +638,13 @@ const makeStyles = (COLORS: ThemeColors) =>
       justifyContent: 'center',
     },
     walletPillHint: {
-      backgroundColor: '#2A1859',
+      backgroundColor: COLORS.tintPurple,
       borderColor: '#A16207',
     },
     walletText: {
       fontSize: 12.5,
       fontWeight: '800',
-      color: '#FFFFFF',
+      color: COLORS.textPrimary,
     },
 
     /* ---------- SCROLL ---------- */
@@ -812,17 +819,17 @@ const makeStyles = (COLORS: ThemeColors) =>
     modesHeader: {
       fontSize: 11.5,
       fontWeight: '900',
-      color: '#FFFFFF',
+      color: COLORS.textPrimary,
       letterSpacing: 0.9,
       flexShrink: 1,
     },
     totalClearedText: {
       fontSize: 11,
       fontWeight: '800',
-      color: '#FDE047',
-      backgroundColor: '#1D1142',
+      color: COLORS.textPrimary,
+      backgroundColor: COLORS.cardBackground,
       borderWidth: 1,
-      borderColor: '#4C2889',
+      borderColor: COLORS.unlockedBorder,
       paddingHorizontal: 9,
       paddingVertical: 3,
       borderRadius: 12,
