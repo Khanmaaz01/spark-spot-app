@@ -36,28 +36,60 @@ type Props = NativeStackScreenProps<RootStackParamList, 'SparkReflexPuzzle'>;
 
 const ROUNDS_PER_STAGE = 4;
 
-type CellPop = 'empty' | 'spark' | 'water';
+type CellPop = 'empty' | 'spark' | 'gold' | 'water';
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 function buildReflexConfig(level: number, stageId: number, roundIndex: number) {
   const globalStage = (level - 1) * 50 + stageId;
-  // Every round steps up the grid or decoy count so no two rounds feel identical
+  const globalRound = (globalStage - 1) * 4 + roundIndex + 1;
+  const seed = (Math.imul(globalRound, 2654435761) ^ 0x7e3b15) >>> 0;
+
   let gridSize = 3;
-  if (globalStage >= 6) {
+  if (globalStage >= 20) {
+    gridSize = 6;
+  } else if (globalStage >= 9) {
+    gridSize = roundIndex >= 2 ? 6 : 5;
+  } else if (globalStage >= 3) {
     gridSize = roundIndex >= 2 ? 5 : 4;
-  } else if (globalStage >= 2) {
-    gridSize = roundIndex === 0 ? 3 : roundIndex <= 2 ? 4 : 5;
   } else {
-    gridSize = roundIndex === 0 ? 3 : roundIndex <= 2 ? 4 : 5;
-  }
-  if (globalStage >= 20 && roundIndex === 3) {
-    gridSize = 5;
+    gridSize = roundIndex >= 2 ? 4 : 3;
   }
 
-  const targetSparks = Math.min(30, 6 + roundIndex * 3 + Math.floor((globalStage - 1) * 0.8));
-  const timeSeconds = Math.max(11, 22 - Math.floor((globalStage - 1) / 3) - roundIndex);
-  const spawnMs = Math.max(320, 860 - (globalStage - 1) * 12 - roundIndex * 65);
+  const roundMode =
+    roundIndex === 0
+      ? 'CLASSIC'
+      : roundIndex === 1
+        ? 'MULTI-SPARK'
+        : roundIndex === 2
+          ? 'GOLD RUSH (+2)'
+          : 'BLITZ TRAP';
+
+  const targetSparks = Math.min(32, 7 + roundIndex * 3 + Math.floor((globalStage - 1) * 0.75));
+  const timeSeconds = Math.max(12, 22 - Math.floor((globalStage - 1) / 4) - roundIndex);
+  const spawnMs = Math.max(320, 680 - (globalStage - 1) * 10 - roundIndex * 50);
+  const dwellMs = Math.max(720, 1280 - (globalStage - 1) * 12 - roundIndex * 70);
   const maxWater = Math.min(6, 1 + roundIndex + Math.floor((globalStage - 1) / 5));
-  return { gridSize, targetSparks, timeSeconds, spawnMs, maxWater };
+
+  return {
+    gridSize,
+    roundMode,
+    seed,
+    targetSparks,
+    timeSeconds,
+    spawnMs,
+    dwellMs,
+    maxWater,
+  };
 }
 
 interface ReflexBox3DProps {
@@ -100,40 +132,48 @@ const ReflexBox3DInner: React.FC<ReflexBox3DProps> = ({
   }));
 
   const topBg =
-    state === 'spark'
+    state === 'gold'
       ? isDark
-        ? '#5C2B08'
-        : '#FFF3D6'
-      : state === 'water'
+        ? '#5C4408'
+        : '#FEF08A'
+      : state === 'spark'
         ? isDark
-          ? '#172E59'
-          : '#DBEAFE'
-        : isDark
-          ? '#262C3A'
-          : '#F7EFE2';
+          ? '#5C2B08'
+          : '#FFF3D6'
+        : state === 'water'
+          ? isDark
+            ? '#172E59'
+            : '#DBEAFE'
+          : isDark
+            ? '#262C3A'
+            : '#F7EFE2';
 
   const lipColor =
-    state === 'spark'
-      ? '#C2410C'
-      : state === 'water'
-        ? '#1D4ED8'
-        : isDark
-          ? '#141821'
-          : '#D5C3AC';
+    state === 'gold'
+      ? '#CA8A04'
+      : state === 'spark'
+        ? '#C2410C'
+        : state === 'water'
+          ? '#1D4ED8'
+          : isDark
+            ? '#141821'
+            : '#D5C3AC';
 
   const borderColor =
-    state === 'spark'
-      ? '#F59E0B'
-      : state === 'water'
-        ? '#3B82F6'
-        : isDark
-          ? '#374151'
-          : '#E5D3BC';
+    state === 'gold'
+      ? '#EAB308'
+      : state === 'spark'
+        ? '#F59E0B'
+        : state === 'water'
+          ? '#3B82F6'
+          : isDark
+            ? '#374151'
+            : '#E5D3BC';
 
   return (
     <Pressable
       onPressIn={onPress}
-      hitSlop={4}
+      hitSlop={6}
       style={({ pressed }) => [
         {
           width: cellSize,
@@ -181,9 +221,26 @@ const ReflexBox3DInner: React.FC<ReflexBox3DProps> = ({
         }}
       />
 
-      {state === 'spark' ? (
+      {state === 'spark' || state === 'gold' ? (
         <Animated.View style={popAnimStyle}>
-          <ThemedSparkPersonSvg size={Math.max(40, cellSize * 0.7)} themeId={sparkSkinId} />
+          <ThemedSparkPersonSvg
+            size={Math.max(32, cellSize * 0.7)}
+            themeId={state === 'gold' ? 'gold' : sparkSkinId}
+          />
+          {state === 'gold' && (
+            <View
+              style={{
+                position: 'absolute',
+                bottom: -2,
+                right: -4,
+                backgroundColor: '#EAB308',
+                paddingHorizontal: 4,
+                borderRadius: 6,
+              }}
+            >
+              <Text style={{ fontSize: 9, fontWeight: '900', color: '#1E1B18' }}>+2</Text>
+            </View>
+          )}
         </Animated.View>
       ) : state === 'water' ? (
         <Animated.View
@@ -326,29 +383,55 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
     return () => clearInterval(t);
   }, [isPlaying]);
 
-  // Dynamic pop spawner
+  // Smooth staggered spawner with deterministic round PRNG (zero abrupt full-board wipes)
   useEffect(() => {
     if (!isPlaying) return;
     const total = cfg.gridSize * cfg.gridSize;
-    const interval = setInterval(() => {
-      setCells(() => {
-        const next: CellPop[] = Array.from({ length: total }, () => 'empty');
-        const sparkCount = cfg.gridSize >= 5 ? 2 : cfg.gridSize >= 4 && Math.random() < 0.65 ? 2 : 1;
-        for (let s = 0; s < sparkCount; s++) {
-          const idx = Math.floor(Math.random() * total);
-          next[idx] = 'spark';
-        }
-        for (let w = 0; w < cfg.maxWater; w++) {
-          const idx = Math.floor(Math.random() * total);
-          if (next[idx] === 'empty') {
-            next[idx] = 'water';
+    const rand = mulberry32(cfg.seed);
+    const expiryMap = new Map<number, number>();
+
+    const spawnTick = () => {
+      const now = Date.now();
+      setCells((prev) => {
+        const next = prev.length === total ? [...prev] : Array.from({ length: total }, () => 'empty' as CellPop);
+        for (let i = 0; i < total; i++) {
+          const exp = expiryMap.get(i);
+          if (exp !== undefined && now >= exp) {
+            next[i] = 'empty';
+            expiryMap.delete(i);
           }
         }
+
+        const freeIndices: number[] = [];
+        for (let i = 0; i < total; i++) {
+          if (next[i] === 'empty') freeIndices.push(i);
+        }
+
+        const burst = roundIndex >= 1 ? (rand() < 0.65 ? 2 : 1) : 1;
+        for (let b = 0; b < burst && freeIndices.length > 0; b++) {
+          const pick = Math.floor(rand() * freeIndices.length);
+          const idx = freeIndices.splice(pick, 1)[0];
+          const isGold = roundIndex >= 2 && rand() < 0.25;
+          next[idx] = isGold ? 'gold' : 'spark';
+          expiryMap.set(idx, now + cfg.dwellMs);
+        }
+
+        const waterCount = next.filter((c) => c === 'water').length;
+        if (waterCount < cfg.maxWater && freeIndices.length > 0 && rand() < 0.75) {
+          const pick = Math.floor(rand() * freeIndices.length);
+          const idx = freeIndices.splice(pick, 1)[0];
+          next[idx] = 'water';
+          expiryMap.set(idx, now + cfg.dwellMs * 1.15);
+        }
+
         return next;
       });
-    }, cfg.spawnMs);
+    };
+
+    spawnTick();
+    const interval = setInterval(spawnTick, cfg.spawnMs);
     return () => clearInterval(interval);
-  }, [cfg.gridSize, cfg.maxWater, cfg.spawnMs, isPlaying]);
+  }, [cfg.dwellMs, cfg.gridSize, cfg.maxWater, cfg.seed, cfg.spawnMs, isPlaying, roundIndex]);
 
   const handleRoundWin = useCallback(() => {
     playSoundEffect('clear', soundEnabled);
@@ -377,12 +460,13 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
 
       setCells((prev) => prev.map((v, i) => (i === idx ? 'empty' : v)));
 
-      if (type === 'spark') {
-        playSoundEffect('coin', soundEnabled);
+      if (type === 'spark' || type === 'gold') {
+        playSoundEffect(type === 'gold' ? 'blast' : 'coin', soundEnabled);
         if (hapticsEnabled) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         }
-        const nextScore = score + 1;
+        const pts = type === 'gold' ? 2 : 1;
+        const nextScore = score + pts;
         setScore(nextScore);
         if (nextScore >= cfg.targetSparks) {
           handleRoundWin();
@@ -470,7 +554,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
             <View style={styles.pill}>
               <Ionicons name="flash" size={15} color="#0EA5E9" />
               <Text style={styles.pillText}>
-                Round {roundIndex + 1}/{ROUNDS_PER_STAGE} • {cfg.gridSize}×{cfg.gridSize}
+                R{roundIndex + 1}/{ROUNDS_PER_STAGE} • {cfg.gridSize}×{cfg.gridSize} • {cfg.roundMode}
               </Text>
             </View>
             <View style={styles.pill}>
