@@ -61,6 +61,7 @@ export const ShopScreen: React.FC = () => {
       (t) => t.id !== 'classic' && unlockedCosmetics.includes(`sparkskin_${t.id}`)
     ).length;
 
+  const isDark = _themeColors.background === '#0E0821';
   const generalCards: {
     key: ShopCategoryKey;
     title: string;
@@ -76,8 +77,8 @@ export const ShopScreen: React.FC = () => {
       subtitle: 'Unlock exclusive profile & League badges with Stars',
       badge: `${unlockedAvatarsCount}/${SHOP_AVATARS.length} OWNED • ★ 3,000+`,
       icon: 'person-circle',
-      accent: '#7B1FA2',
-      bg: '#F3E5F5',
+      accent: isDark ? '#A855F7' : '#7C3AED',
+      bg: _themeColors.tintPurple,
     },
     {
       key: 'sparkpersons',
@@ -85,8 +86,8 @@ export const ShopScreen: React.FC = () => {
       subtitle: 'Sunset Amber, Midnight Gold, Emerald Neon & more hero styles',
       badge: `${unlockedSparkSkinsCount}/${MATCHSTICK_THEMES.length} OWNED • ★ 3,500`,
       icon: 'flame',
-      accent: '#EA580C',
-      bg: '#FFF7ED',
+      accent: isDark ? '#FB923C' : '#EA580C',
+      bg: _themeColors.tintWarm,
     },
     {
       key: 'hints',
@@ -94,7 +95,7 @@ export const ShopScreen: React.FC = () => {
       subtitle: 'Stock up on Hints usable across all 6 Spark modes',
       badge: `6 PACKS • ★ 100 – 40,000`,
       icon: 'bulb',
-      accent: '#B45309',
+      accent: isDark ? '#FACC15' : '#D97706',
       bg: _themeColors.tintYellow,
     },
   ];
@@ -257,10 +258,12 @@ const makeStyles = (COLORS: ThemeColors) =>
     },
     headerTitleRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
     headerShopBadge: {
-      width: 30,
-      height: 30,
-      borderRadius: 10,
-      backgroundColor: '#FF5A36',
+      width: 32,
+      height: 32,
+      borderRadius: 11,
+      backgroundColor: '#7C3AED',
+      borderBottomWidth: 3,
+      borderBottomColor: '#5B21B6',
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
@@ -269,7 +272,7 @@ const makeStyles = (COLORS: ThemeColors) =>
       flexShrink: 1,
       fontSize: 18,
       fontWeight: '900',
-      color: '#FF5A36',
+      color: COLORS.textPrimary,
       letterSpacing: 0.8,
     },
     walletRow: { flexDirection: 'row', gap: 6, flexShrink: 0 },
@@ -295,7 +298,7 @@ const makeStyles = (COLORS: ThemeColors) =>
       padding: 10,
       alignItems: 'center',
     },
-    toastText: { fontSize: 12.5, fontWeight: '800', color: '#1B5E20' },
+    toastText: { fontSize: 12.5, fontWeight: '800', color: COLORS.textPrimary },
     scrollContent: { paddingVertical: 14, paddingBottom: 36, gap: 12 },
     dailyCard: {
       flexDirection: 'row',
@@ -360,6 +363,8 @@ const makeStyles = (COLORS: ThemeColors) =>
       width: 52,
       height: 52,
       borderRadius: 16,
+      borderBottomWidth: 4,
+      borderBottomColor: 'rgba(0,0,0,0.28)',
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -403,6 +408,8 @@ const makeStyles = (COLORS: ThemeColors) =>
       width: 52,
       height: 52,
       borderRadius: 17,
+      borderBottomWidth: 4,
+      borderBottomColor: 'rgba(0,0,0,0.28)',
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -412,6 +419,8 @@ const makeStyles = (COLORS: ThemeColors) =>
       paddingHorizontal: 14,
       paddingVertical: 5,
       borderRadius: 999,
+      borderBottomWidth: 3,
+      borderBottomColor: 'rgba(0,0,0,0.32)',
       marginTop: 2,
     },
     openPillText: { fontSize: 10.5, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.6 },

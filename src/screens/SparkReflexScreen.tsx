@@ -306,7 +306,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
     consumeHint,
     completeStage,
   } = useGame();
-  const isDark = colors.background === '#12151C';
+  const isDark = colors.background === '#0E0821';
   const sparkSkinId = (equippedCosmetics.sparkperson ?? 'classic') as MatchstickThemeId;
   const { adsEnabled, interstitialEveryN } = useAdConfig();
   const styles = useMemo(() => makeStyles(colors), [colors]);

@@ -138,18 +138,18 @@ export const LeagueScreen: React.FC = () => {
               {user?.name ?? 'You (Player)'}
             </Text>
             <View style={styles.playerPillsRow}>
-              <View style={[styles.miniStatPill, { backgroundColor: '#7C3AED20' }]}>
-                <Text style={[styles.miniStatPillText, { color: '#7C3AED' }]}>
+              <View style={[styles.miniStatPill, { backgroundColor: '#7C3AED28' }]}>
+                <Text style={[styles.miniStatPillText, { color: _themeColors.background === '#0E0821' ? '#C4B5FD' : '#6D28D9' }]}>
                   Rank #{overall.myRank}
                 </Text>
               </View>
-              <View style={[styles.miniStatPill, { backgroundColor: '#F59E0B24' }]}>
-                <Text style={[styles.miniStatPillText, { color: '#B45309' }]}>
+              <View style={[styles.miniStatPill, { backgroundColor: '#F59E0B28' }]}>
+                <Text style={[styles.miniStatPillText, { color: _themeColors.background === '#0E0821' ? '#FDE047' : '#B45309' }]}>
                   {overall.userScore} PTS
                 </Text>
               </View>
-              <View style={[styles.miniStatPill, { backgroundColor: '#10B98122' }]}>
-                <Text style={[styles.miniStatPillText, { color: '#059669' }]}>
+              <View style={[styles.miniStatPill, { backgroundColor: '#10B98128' }]}>
+                <Text style={[styles.miniStatPillText, { color: _themeColors.background === '#0E0821' ? '#34D399' : '#059669' }]}>
                   {overall.userCleared} Won
                 </Text>
               </View>
