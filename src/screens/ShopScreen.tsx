@@ -6,6 +6,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { AnimatedBackground } from '../components/AnimatedBackground';
+import { CardSparkParticles } from '../components/CardSparkParticles';
 import { SHOP_AVATARS, useAuth } from '../context/AuthContext';
 import { useGame } from '../context/GameContext';
 import { ThemeColors } from '../theme';
@@ -154,6 +155,7 @@ export const ShopScreen: React.FC = () => {
             pressed && canClaimDaily && styles.pressed,
           ]}
         >
+          <CardSparkParticles color="#F59E0B" isDark={isDark} />
           <View style={styles.dailyLeft}>
             <View style={styles.iconCircle}>
               <Ionicons name="gift" size={24} color="#FFFFFF" />
@@ -179,10 +181,11 @@ export const ShopScreen: React.FC = () => {
             onPress={() => navigation.navigate('ShopDetail', { category: c.key })}
             style={({ pressed }) => [
               styles.catCard,
-              { borderColor: c.accent },
+              { borderColor: c.accent, shadowColor: c.accent },
               pressed && styles.pressed,
             ]}
           >
+            <CardSparkParticles color={c.accent} isDark={isDark} />
             <View style={[styles.catIconBox, { backgroundColor: c.accent }]}>
               <Ionicons name={c.icon} size={26} color="#FFFFFF" />
             </View>
@@ -219,10 +222,11 @@ export const ShopScreen: React.FC = () => {
                 onPress={() => navigation.navigate('ShopDetail', { category: g.mode })}
                 style={({ pressed }) => [
                   styles.gameTileCard,
-                  { borderColor: proOwned ? '#10B981' : g.accent },
+                  { borderColor: proOwned ? '#10B981' : g.accent, shadowColor: proOwned ? '#10B981' : g.accent },
                   pressed && styles.pressed,
                 ]}
               >
+                <CardSparkParticles color={proOwned ? '#10B981' : g.accent} isDark={isDark} />
                 <View style={[styles.gameIconCircle, { backgroundColor: g.accent }]}>
                   <Ionicons name={g.icon} size={24} color="#FFFFFF" />
                 </View>
@@ -311,6 +315,12 @@ const makeStyles = (COLORS: ThemeColors) =>
       borderRadius: 22,
       padding: 14,
       gap: 10,
+      overflow: 'hidden',
+      shadowColor: '#F59E0B',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.28,
+      shadowRadius: 10,
+      elevation: 6,
     },
     dailyCardDisabled: { opacity: 0.65 },
     dailyLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
@@ -354,10 +364,15 @@ const makeStyles = (COLORS: ThemeColors) =>
       backgroundColor: COLORS.unlockedTile,
       borderRadius: 22,
       borderWidth: 2,
-      borderBottomWidth: 5,
+      borderBottomWidth: 6,
       borderColor: COLORS.unlockedBorder,
       padding: 14,
       gap: 12,
+      overflow: 'hidden',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.26,
+      shadowRadius: 10,
+      elevation: 6,
     },
     catIconBox: {
       width: 52,
@@ -398,11 +413,16 @@ const makeStyles = (COLORS: ThemeColors) =>
       backgroundColor: COLORS.unlockedTile,
       borderRadius: 22,
       borderWidth: 2,
-      borderBottomWidth: 5,
+      borderBottomWidth: 6,
       borderColor: COLORS.unlockedBorder,
       padding: 14,
       alignItems: 'center',
       gap: 6,
+      overflow: 'hidden',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.26,
+      shadowRadius: 10,
+      elevation: 6,
     },
     gameIconCircle: {
       width: 52,

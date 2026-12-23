@@ -22,6 +22,7 @@ import Animated, {
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { AnimatedBackground } from '../components/AnimatedBackground';
+import { CardSparkParticles } from '../components/CardSparkParticles';
 import { AdBannerBar } from '../components/AdManager';
 import { SpinWheelModal } from '../components/SpinWheelModal';
 import { useGame } from '../context/GameContext';
@@ -186,64 +187,6 @@ const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
       <Circle cx={60} cy={16} r={10.5} fill="#22C55E" stroke="#BBF7D0" strokeWidth={2} />
       <Circle cx={60} cy={16} r={4} fill="#FFFFFF" />
     </Svg>
-  );
-};
-
-const CardSparkParticles: React.FC<{ color: string; isDark: boolean }> = ({ color, isDark }) => {
-  const op = isDark ? 0.36 : 0.22;
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <View
-        style={{
-          position: 'absolute',
-          top: 14,
-          right: 18,
-          width: 7,
-          height: 7,
-          borderRadius: 1.5,
-          backgroundColor: color,
-          opacity: op,
-          transform: [{ rotate: '45deg' }],
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          top: 38,
-          left: 16,
-          width: 5,
-          height: 5,
-          borderRadius: 2.5,
-          backgroundColor: color,
-          opacity: op * 0.9,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          bottom: 48,
-          right: 14,
-          width: 6,
-          height: 6,
-          borderRadius: 1.5,
-          backgroundColor: color,
-          opacity: op,
-          transform: [{ rotate: '45deg' }],
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          bottom: 22,
-          left: '46%',
-          width: 4,
-          height: 4,
-          borderRadius: 2,
-          backgroundColor: color,
-          opacity: op * 0.85,
-        }}
-      />
-    </View>
   );
 };
 

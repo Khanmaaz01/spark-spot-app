@@ -11,6 +11,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { AnimatedBackground } from '../components/AnimatedBackground';
+import { CardSparkParticles } from '../components/CardSparkParticles';
 import { getAvatarOption, useAuth } from '../context/AuthContext';
 import { useGame } from '../context/GameContext';
 import { ThemeColors } from '../theme';
@@ -130,6 +131,7 @@ export const LeagueScreen: React.FC = () => {
           onPress={() => navigation.navigate('Profile')}
           style={({ pressed }) => [styles.playerBanner, pressed && styles.pressed]}
         >
+          <CardSparkParticles color="#F59E0B" isDark={_themeColors.background === '#0E0821'} />
           <View style={[styles.myAvatar, { backgroundColor: myAvatar.bg }]}>
             <Ionicons name={myAvatar.icon} size={24} color={_themeColors.white} />
           </View>
@@ -173,12 +175,13 @@ export const LeagueScreen: React.FC = () => {
                 onPress={() => navigation.navigate('LeagueDetail', { filter: meta.key })}
                 style={({ pressed }) => [
                   styles.gameCard,
-                  { borderColor: meta.accent },
+                  { borderColor: meta.accent, shadowColor: meta.accent },
                   isTabletOrUnfolded && !isAllModes && { width: '48.8%' },
                   isTabletOrUnfolded && isAllModes && { width: '100%' },
                   pressed && styles.pressed,
                 ]}
               >
+              <CardSparkParticles color={meta.accent} isDark={_themeColors.background === '#0E0821'} />
               <View style={styles.cardTopRow}>
                 <View style={[styles.modeIconBox, { backgroundColor: meta.accent }]}>
                   <Ionicons name={meta.icon} size={23} color="#FFFFFF" />
@@ -263,7 +266,7 @@ const makeStyles = (COLORS: ThemeColors) =>
     headerTitle: {
       fontSize: 18,
       fontWeight: '900',
-      color: '#7C3AED',
+      color: COLORS.textPrimary,
       letterSpacing: 0.8,
     },
     seasonRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
@@ -287,9 +290,15 @@ const makeStyles = (COLORS: ThemeColors) =>
       backgroundColor: COLORS.unlockedTile,
       borderRadius: 22,
       borderWidth: 2,
-      borderBottomWidth: 5,
+      borderBottomWidth: 6,
       borderColor: '#F59E0B',
       padding: 14,
+      overflow: 'hidden',
+      shadowColor: '#F59E0B',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.28,
+      shadowRadius: 10,
+      elevation: 6,
     },
     myAvatar: {
       width: 48,
@@ -330,10 +339,15 @@ const makeStyles = (COLORS: ThemeColors) =>
       backgroundColor: COLORS.unlockedTile,
       borderRadius: 22,
       borderWidth: 2,
-      borderBottomWidth: 5,
+      borderBottomWidth: 6,
       borderColor: COLORS.unlockedBorder,
       padding: 14,
       gap: 10,
+      overflow: 'hidden',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.26,
+      shadowRadius: 10,
+      elevation: 6,
     },
     cardTopRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     modeIconBox: {

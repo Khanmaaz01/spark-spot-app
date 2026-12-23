@@ -17,6 +17,7 @@ import { NativeStackNavigationProp, NativeStackScreenProps } from '@react-naviga
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { AnimatedBackground } from '../components/AnimatedBackground';
+import { CardSparkParticles } from '../components/CardSparkParticles';
 import { AVATAR_OPTIONS, getAvatarOption, useAuth } from '../context/AuthContext';
 import { useGame } from '../context/GameContext';
 import { ThemeColors } from '../theme';
@@ -163,6 +164,7 @@ export const ProfileScreen: React.FC<Partial<NativeStackScreenProps<RootStackPar
 
           {user && !isEditingProfile ? (
             <View style={styles.heroProfileCard}>
+              <CardSparkParticles color="#A855F7" isDark={_themeColors.background === '#0E0821'} />
               <View style={[styles.avatarLarge, { backgroundColor: activeAvatar.bg }]}>
                 <Ionicons name={activeAvatar.icon} size={38} color={_themeColors.white} />
               </View>
@@ -482,15 +484,21 @@ const makeStyles = (COLORS: ThemeColors) =>
       borderRadius: 12,
       padding: 12,
     },
-    savedToastText: { fontSize: 13, fontWeight: '800', color: '#2E7D32' },
+    savedToastText: { fontSize: 13, fontWeight: '800', color: COLORS.textPrimary },
     heroProfileCard: {
       backgroundColor: COLORS.unlockedTile,
       borderRadius: 24,
       borderWidth: 2,
       borderBottomWidth: 6,
-      borderColor: '#F59E0B',
+      borderColor: '#A855F7',
       padding: 20,
       alignItems: 'center',
+      overflow: 'hidden',
+      shadowColor: '#A855F7',
+      shadowOffset: { width: 0, height: 5 },
+      shadowOpacity: 0.32,
+      shadowRadius: 12,
+      elevation: 7,
     },
     avatarLarge: {
       width: 78,
