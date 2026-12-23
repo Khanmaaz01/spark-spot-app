@@ -19,6 +19,7 @@ import {
   FirstStageGuideBanner,
   RoundCompleteOverlay,
   StageStartModal,
+  TutorialHandSvg,
   usePreventSystemBack,
 } from '../components/ChallengeModal';
 import { ClearStamp } from '../components/ClearStamp';
@@ -202,7 +203,12 @@ const PatternCell3DInner: React.FC<PatternCell3DProps> = ({
             <ThemedSparkPersonSvg size={Math.max(36, cellSize * 0.68)} themeId={sparkSkinId} />
           </Animated.View>
         ) : isHint ? (
-          <ThemedSparkPersonSvg size={Math.max(30, cellSize * 0.56)} themeId={sparkSkinId} />
+          <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+            <ThemedSparkPersonSvg size={Math.max(30, cellSize * 0.56)} themeId={sparkSkinId} />
+            <View pointerEvents="none" style={{ position: 'absolute', bottom: -6, right: -6 }}>
+              <TutorialHandSvg size={28} />
+            </View>
+          </View>
         ) : (
           <View
             style={{

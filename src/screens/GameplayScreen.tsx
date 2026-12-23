@@ -14,6 +14,7 @@ import {
   RoundCompleteOverlay,
   StageStartModal,
   TimerBadge,
+  TutorialHandSvg,
   usePreventSystemBack,
 } from '../components/ChallengeModal';
 import { ClearStamp } from '../components/ClearStamp';
@@ -224,18 +225,11 @@ const MatchTileInner: React.FC<MatchTileProps> = ({
           pointerEvents="none"
           style={{
             position: 'absolute',
-            top: 2,
-            backgroundColor: '#FBBF24',
-            paddingHorizontal: 5,
-            paddingVertical: 1,
-            borderRadius: 7,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 2,
+            bottom: -4,
+            right: -4,
           }}
         >
-          <Ionicons name="refresh" size={9} color="#1E1B18" />
-          <Text style={{ fontSize: 8.5, fontWeight: '900', color: '#1E1B18' }}>TAP</Text>
+          <TutorialHandSvg size={32} />
         </View>
       )}
     </Pressable>
@@ -688,9 +682,12 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
                 {isIgniting
                   ? 'IGNITING...'
                   : tutorialTargetCoord === 'IGNITE'
-                    ? 'TAP LIGHT MATCH! ↑'
+                    ? 'TAP LIGHT MATCH!'
                     : 'LIGHT MATCH!'}
               </Text>
+              {tutorialTargetCoord === 'IGNITE' && !isIgniting && (
+                <TutorialHandSvg size={30} />
+              )}
             </Pressable>
 
             <Pressable

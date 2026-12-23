@@ -27,6 +27,7 @@ import {
   GameAudioControls,
   GameStatsBar,
   StageStartModal,
+  TutorialHandSvg,
   usePreventSystemBack,
 } from '../components/ChallengeModal';
 import { ClearStamp } from '../components/ClearStamp';
@@ -266,8 +267,13 @@ const MatchboxTile: React.FC<MatchboxTileProps> = ({
               borderRadius: 14,
               borderWidth: 2.5,
               borderColor: '#FACC15',
+              alignItems: 'flex-end',
+              justifyContent: 'flex-end',
+              zIndex: 5,
             }}
-          />
+          >
+            <TutorialHandSvg size={28} />
+          </View>
         )}
 
         {/* Lifted 3D Matchstick Box */}

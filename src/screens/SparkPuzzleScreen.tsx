@@ -27,6 +27,7 @@ import {
   GameAudioControls,
   GameStatsBar,
   StageStartModal,
+  TutorialHandSvg,
   usePreventSystemBack,
 } from '../components/ChallengeModal';
 import { ClearStamp } from '../components/ClearStamp';
@@ -316,8 +317,12 @@ const SparkPersonNode: React.FC<SparkPersonNodeProps> = ({
               borderWidth: 3,
               borderColor: '#FACC15',
               backgroundColor: 'rgba(250, 204, 21, 0.18)',
+              alignItems: 'flex-end',
+              justifyContent: 'flex-end',
             }}
-          />
+          >
+            <TutorialHandSvg size={28} />
+          </View>
         )}
 
         <View style={{ alignItems: 'center', justifyContent: 'center' }}>

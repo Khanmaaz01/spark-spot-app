@@ -19,6 +19,7 @@ import {
   RoundCompleteOverlay,
   StageStartModal,
   TimerBadge,
+  TutorialHandSvg,
   usePreventSystemBack,
 } from '../components/ChallengeModal';
 import { ClearStamp } from '../components/ClearStamp';
@@ -273,16 +274,14 @@ const SpotterCell3DInner: React.FC<SpotterCell3DProps> = ({
         )}
         {isHinted && !isFound && (
           <View
+            pointerEvents="none"
             style={{
               position: 'absolute',
-              top: 2,
-              backgroundColor: '#FBBF24',
-              paddingHorizontal: 5,
-              paddingVertical: 1,
-              borderRadius: 7,
+              bottom: -4,
+              right: -4,
             }}
           >
-            <Text style={{ fontSize: 8.5, fontWeight: '900', color: '#1E1B18' }}>TAP</Text>
+            <TutorialHandSvg size={30} />
           </View>
         )}
       </Pressable>

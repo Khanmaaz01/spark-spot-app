@@ -15,6 +15,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useGame } from '../context/GameContext';
 import { MAX_ATTEMPTS, ThemeColors } from '../theme';
 import { playSoundEffect } from '../utils/soundEffects';
@@ -1347,6 +1348,59 @@ export const RoundCompleteOverlay: React.FC<RoundCompleteOverlayProps> = ({
         </Text>
       </Animated.View>
     </View>
+  );
+};
+
+interface TutorialHandSvgProps {
+  size?: number;
+}
+
+export const TutorialHandSvg: React.FC<TutorialHandSvgProps> = ({ size = 34 }) => {
+  const tap = useSharedValue(0);
+
+  useEffect(() => {
+    tap.value = withRepeat(
+      withSequence(
+        withTiming(-5, { duration: 360, easing: Easing.inOut(Easing.ease) }),
+        withTiming(2, { duration: 300, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      true
+    );
+  }, [tap]);
+
+  const handStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: tap.value }],
+  }));
+
+  return (
+    <Animated.View pointerEvents="none" style={handStyle}>
+      <Svg width={size} height={size} viewBox="0 0 48 48">
+        {/* Tap ripple ring under fingertip */}
+        <Circle
+          cx="18"
+          cy="10"
+          r="7"
+          fill="rgba(251, 191, 36, 0.35)"
+          stroke="#F59E0B"
+          strokeWidth="2"
+        />
+        {/* White-gloved pointer hand */}
+        <Path
+          d="M18 8 C19.8 8 21.2 9.4 21.2 11.2 L21.2 21.5 C22.2 20.8 23.6 20.8 24.8 21.4 C25.7 21.9 26.3 22.6 26.6 23.4 C27.6 22.8 29 22.8 30.1 23.4 C31 23.9 31.6 24.7 31.9 25.6 C32.9 25.2 34.1 25.3 35.1 26 C36.2 26.8 36.8 28.1 36.8 29.6 L36.8 35.2 C36.8 40.4 32.6 44 27.2 44 L22.5 44 C18.8 44 15.6 41.9 13.7 38.6 L9.6 31.2 C8.7 29.6 9.3 27.6 10.9 26.7 C12.4 25.9 14.3 26.4 15.2 27.9 L15.2 11.2 C15.2 9.4 16.4 8 18 8 Z"
+          fill="#FFFFFF"
+          stroke="#1E1B18"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        <Path
+          d="M21.2 22 L21.2 27 M26.6 23.8 L26.6 28.5 M31.8 25.8 L31.8 30"
+          stroke="#1E1B18"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </Svg>
+    </Animated.View>
   );
 };
 

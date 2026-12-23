@@ -20,6 +20,7 @@ import {
   RoundCompleteOverlay,
   StageStartModal,
   TimerBadge,
+  TutorialHandSvg,
   usePreventSystemBack,
 } from '../components/ChallengeModal';
 import { ClearStamp } from '../components/ClearStamp';
@@ -264,20 +265,14 @@ const ReflexBox3DInner: React.FC<ReflexBox3DProps> = ({
       ) : null}
       {isTutorial && state === 'spark' && (
         <View
+          pointerEvents="none"
           style={{
             position: 'absolute',
-            top: 4,
-            backgroundColor: '#FBBF24',
-            paddingHorizontal: 6,
-            paddingVertical: 1,
-            borderRadius: 8,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 2,
+            bottom: -4,
+            right: -4,
           }}
         >
-          <Ionicons name="arrow-down" size={10} color="#1E1B18" />
-          <Text style={{ fontSize: 9, fontWeight: '900', color: '#1E1B18' }}>TAP</Text>
+          <TutorialHandSvg size={28} />
         </View>
       )}
     </Pressable>
