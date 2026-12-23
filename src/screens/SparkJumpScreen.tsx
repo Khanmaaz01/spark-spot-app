@@ -510,10 +510,10 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
 
   const gap = roundData.gridSize >= 5 ? 6 : 9;
   const maxBoard = isTabletOrUnfolded
-    ? Math.min(width - 64, height - 340, 540)
+    ? Math.min(width - 64, height - 380, 520)
     : isCoverOrCompact
-      ? Math.min(width - 28, height - 310, 340)
-      : Math.min(width - 36, height - 370, 420);
+      ? Math.min(width - 32, height - 360, 310)
+      : Math.min(width - 40, height - 410, 410);
   const cellSize = Math.max(38, Math.floor((maxBoard - gap * (roundData.gridSize - 1)) / roundData.gridSize));
 
   const mechanicLabel =

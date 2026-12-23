@@ -556,10 +556,10 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
   );
   const gap = 0;
   const maxBoardWidth = isTabletOrUnfolded
-    ? Math.min(width - 64, height - 340, 540)
+    ? Math.min(width - 64, height - 380, 520)
     : isCoverOrCompact
-      ? Math.min(width - 28, height - 300, 340)
-      : Math.min(width - 36, height - 350, 460);
+      ? Math.min(width - 32, height - 360, 310)
+      : Math.min(width - 40, height - 410, 420);
   const cellSize = Math.max(40, Math.floor((maxBoardWidth - gap * (gridSize - 1)) / gridSize));
   const boardActualSize = cellSize * gridSize + gap * (gridSize - 1);
 
@@ -677,8 +677,13 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
                 pressed && !isIgniting && styles.igniteBtnPressed,
               ]}
             >
-              <Ionicons name="flame" size={22} color="#FFFFFF" />
-              <Text style={styles.igniteBtnText}>
+              <Ionicons name="flame" size={20} color="#FFFFFF" />
+              <Text
+                style={styles.igniteBtnText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
                 {isIgniting
                   ? 'IGNITING...'
                   : tutorialTargetCoord === 'IGNITE'
@@ -686,7 +691,9 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
                     : 'LIGHT MATCH!'}
               </Text>
               {tutorialTargetCoord === 'IGNITE' && !isIgniting && (
-                <TutorialHandSvg size={30} />
+                <View pointerEvents="none" style={{ position: 'absolute', right: 8, top: -10 }}>
+                  <TutorialHandSvg size={30} />
+                </View>
               )}
             </Pressable>
 
@@ -840,10 +847,11 @@ const makeStyles = (colors: ThemeColors) =>
       padding: 6,
     },
     statusBox: {
-      minHeight: 24,
+      minHeight: 28,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 12,
+      paddingHorizontal: 14,
+      marginVertical: 4,
     },
     statusText: {
       fontSize: 13,
@@ -861,15 +869,16 @@ const makeStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 14,
+      gap: 12,
       width: '100%',
       maxWidth: 420,
-      paddingBottom: 4,
+      paddingTop: 4,
+      paddingBottom: 8,
     },
     igniteBtn: {
       flex: 1,
-      height: 56,
-      borderRadius: 28,
+      height: 52,
+      borderRadius: 26,
       backgroundColor: '#E65100',
       borderBottomWidth: 6,
       borderBottomColor: '#9A3412',
@@ -877,6 +886,8 @@ const makeStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: 8,
+      paddingHorizontal: 12,
+      position: 'relative',
       shadowColor: '#E65100',
       shadowOffset: { width: 0, height: 5 },
       shadowOpacity: 0.38,

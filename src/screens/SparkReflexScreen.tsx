@@ -527,10 +527,10 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
 
   const gap = 10;
   const maxBoard = isTabletOrUnfolded
-    ? Math.min(width - 64, height - 340, 540)
+    ? Math.min(width - 64, height - 380, 520)
     : isCoverOrCompact
-      ? Math.min(width - 28, height - 310, 340)
-      : Math.min(width - 40, height - 360, 420);
+      ? Math.min(width - 32, height - 360, 310)
+      : Math.min(width - 40, height - 400, 410);
   const cellSize = Math.max(42, Math.floor((maxBoard - gap * (cfg.gridSize - 1)) / cfg.gridSize));
 
   return (
