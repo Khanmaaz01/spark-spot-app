@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -253,24 +254,30 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <AnimatedBackground />
 
-      {/* Top Bar with Player Avatar & Wallet */}
+      {/* Top Bar with App Logo & 3D Wallet */}
       <View style={styles.topBar}>
-        <View style={{ flex: 1, minWidth: 0, paddingRight: 8 }}>
-          <Text style={styles.brandSub} numberOfLines={1}>
-            BRAIN PUZZLE
-          </Text>
-          <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
-            SPARK SPOT
-          </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0, paddingRight: 8 }}>
+          <Image
+            source={require('../../assets/sparkSpot.png')}
+            style={{ width: 38, height: 38, borderRadius: 11 }}
+          />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.brandSub} numberOfLines={1}>
+              SPARK SPOT STUDIO
+            </Text>
+            <Text style={styles.brandTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
+              SPARK SPOT
+            </Text>
+          </View>
         </View>
 
         <View style={[styles.walletRow, { flexShrink: 0 }]}>
-          <View style={styles.walletPill}>
-            <Ionicons name="star" size={13} color={_themeColors.matchWoodShadow} />
+          <View style={[styles.walletPill, { borderBottomWidth: 3 }]}>
+            <Ionicons name="star" size={14} color="#F59E0B" />
             <Text style={styles.walletText} numberOfLines={1}>{coins.toLocaleString()}</Text>
           </View>
-          <View style={[styles.walletPill, { backgroundColor: _themeColors.hintYellow }]}>
-            <Ionicons name="bulb" size={13} color="#2C241E" />
+          <View style={[styles.walletPill, { backgroundColor: _themeColors.hintYellow, borderColor: '#CA8A04', borderBottomWidth: 3 }]}>
+            <Ionicons name="bulb" size={14} color="#2C241E" />
             <Text style={[styles.walletText, { color: '#2C241E' }]} numberOfLines={1}>{hintsRemaining}</Text>
           </View>
         </View>
@@ -297,29 +304,64 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           </View>
         ) : null}
 
-        {/* Hero Quick-Play Card */}
-        <View style={[styles.heroCard, { borderRadius: 24, borderWidth: 2.5, borderBottomWidth: 6, borderColor: _themeColors.hintYellowDark }]}>
+        {/* Hero 3D Arcade Quick-Play Card */}
+        <View
+          style={[
+            styles.heroCard,
+            {
+              backgroundColor: '#1A2030',
+              borderRadius: 26,
+              borderWidth: 2,
+              borderBottomWidth: 8,
+              borderColor: '#F59E0B',
+              overflow: 'hidden',
+            },
+          ]}
+        >
+          {/* Glossy top sheen */}
+          <View
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 4,
+              backgroundColor: 'rgba(255,255,255,0.22)',
+            }}
+          />
           <View style={styles.heroTop}>
             <View style={styles.heroInfo}>
-              <View style={{ alignSelf: 'flex-start', backgroundColor: _themeColors.accentRed, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, marginBottom: 6 }}>
-                <Text style={{ fontSize: 10, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.8 }}>
+              <View style={{ alignSelf: 'flex-start', backgroundColor: '#EF4444', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, marginBottom: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.9 }}>
                   QUICK PLAY
                 </Text>
               </View>
-              <Text style={styles.heroLevelText}>
+              <Text style={[styles.heroLevelText, { color: '#FFFFFF' }]}>
                 {MODE_NAMES[selectedMode]}
               </Text>
-              <Text style={styles.heroProgressText}>
+              <Text style={[styles.heroProgressText, { color: '#FDE047' }]}>
                 Level {currentLevel} of {TOTAL_LEVELS} • Stage {currentStats.unlockedStage}
               </Text>
             </View>
 
-            <Animated.View style={[styles.heroArt, heroAnimStyle]}>
+            <Animated.View
+              style={[
+                styles.heroArt,
+                heroAnimStyle,
+                {
+                  backgroundColor: 'rgba(255,255,255,0.08)',
+                  borderRadius: 20,
+                  padding: 8,
+                  borderWidth: 1.5,
+                  borderColor: 'rgba(255,255,255,0.14)',
+                },
+              ]}
+            >
               <HeroModeArtwork mode={selectedMode} />
             </Animated.View>
           </View>
 
-          <View style={styles.progressTrack}>
+          <View style={[styles.progressTrack, { backgroundColor: 'rgba(255,255,255,0.14)' }]}>
             <View
               style={[
                 styles.progressFill,
@@ -337,21 +379,38 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               onPress={handleContinue}
               style={({ pressed }) => [
                 styles.playBtn,
-                { borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: _themeColors.hintYellowDark },
+                {
+                  backgroundColor: '#FACC15',
+                  borderRadius: 16,
+                  borderWidth: 1.5,
+                  borderBottomWidth: 5,
+                  borderColor: '#CA8A04',
+                  borderBottomColor: '#A16207',
+                },
                 pressed && styles.pressed,
               ]}
             >
-              <Ionicons name="play-circle" size={22} color="#2C241E" />
-              <Text style={[styles.playBtnText, { color: '#2C241E', fontSize: 15 }]}>
+              <Ionicons name="play-circle" size={22} color="#1E1B18" />
+              <Text style={[styles.playBtnText, { color: '#1E1B18', fontSize: 15 }]}>
                 PLAY STAGE {currentStats.unlockedStage}!
               </Text>
             </Pressable>
 
             <Pressable
               onPress={() => handleOpenMode(selectedMode)}
-              style={({ pressed }) => [styles.stagesBtn, { borderRadius: 16, width: 52 }, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.stagesBtn,
+                {
+                  borderRadius: 16,
+                  width: 52,
+                  backgroundColor: 'rgba(255,255,255,0.12)',
+                  borderColor: 'rgba(255,255,255,0.22)',
+                  borderBottomColor: 'rgba(0,0,0,0.45)',
+                },
+                pressed && styles.pressed,
+              ]}
             >
-              <Ionicons name="grid" size={20} color={_themeColors.textPrimary} />
+              <Ionicons name="grid" size={20} color="#FFFFFF" />
             </Pressable>
           </View>
         </View>
@@ -376,26 +435,29 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 style={({ pressed }) => [
                   styles.modeCard,
                   {
-                    backgroundColor: card.iconBg,
+                    backgroundColor: _themeColors.cardBackground,
                     borderColor: card.accent,
-                    borderBottomWidth: 5,
+                    borderWidth: 2,
+                    borderBottomWidth: 8,
+                    borderRadius: 24,
+                    padding: 10,
                   },
                   isTabletOrUnfolded && { width: width >= 980 ? '18.8%' : '48.6%' },
-                  isCoverOrCompact && { padding: 10 },
+                  isCoverOrCompact && { padding: 8 },
                   isSelected && { transform: [{ scale: 1.01 }] },
                   pressed && styles.pressed,
                 ]}
               >
-                {/* 3D Visual Preview Stage */}
+                {/* 3D Dark Arcade Stage Preview Window */}
                 <View
                   style={{
                     width: '100%',
-                    height: 76,
-                    borderRadius: 16,
-                    backgroundColor: _themeColors.unlockedTile,
+                    height: 82,
+                    borderRadius: 17,
+                    backgroundColor: '#161B26',
                     borderWidth: 1.5,
                     borderBottomWidth: 4,
-                    borderColor: `${card.accent}55`,
+                    borderColor: `${card.accent}88`,
                     alignItems: 'center',
                     justifyContent: 'center',
                     marginBottom: 8,
@@ -403,36 +465,63 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                     overflow: 'hidden',
                   }}
                 >
+                  {/* Soft radial glow behind 3D artwork */}
+                  <View
+                    style={{
+                      position: 'absolute',
+                      width: 68,
+                      height: 68,
+                      borderRadius: 34,
+                      backgroundColor: `${card.accent}2E`,
+                    }}
+                  />
                   <HeroModeArtwork mode={card.mode} />
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 6,
+                      left: 6,
+                      backgroundColor: `${card.accent}33`,
+                      borderWidth: 1,
+                      borderColor: card.accent,
+                      paddingHorizontal: 6,
+                      paddingVertical: 1.5,
+                      borderRadius: 7,
+                    }}
+                  >
+                    <Text style={{ fontSize: 8.5, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.6 }}>
+                      {card.tag}
+                    </Text>
+                  </View>
                   <View
                     style={[
                       styles.modeTagPill,
-                      { backgroundColor: card.accent, position: 'absolute', top: 6, right: 6 },
+                      { backgroundColor: '#FACC15', position: 'absolute', top: 6, right: 6 },
                     ]}
                   >
-                    <Text style={[styles.modeTagText, { color: _themeColors.white }]}>
+                    <Text style={[styles.modeTagText, { color: '#1E1B18' }]}>
                       LV.{mData.currentLevel}
                     </Text>
                   </View>
                 </View>
 
-                <Text style={[styles.modeTitle, { color: '#1F1A17' }]} numberOfLines={1} adjustsFontSizeToFit>
+                <Text style={[styles.modeTitle, { color: _themeColors.textPrimary, paddingHorizontal: 3 }]} numberOfLines={1} adjustsFontSizeToFit>
                   {card.title}
                 </Text>
-                <Text style={[styles.modeTagline, { color: '#5B5048' }]} numberOfLines={1}>
+                <Text style={[styles.modeTagline, { color: _themeColors.textSecondary, paddingHorizontal: 3 }]} numberOfLines={1}>
                   {card.tagline}
                 </Text>
 
-                <View style={styles.modeProgressTrack}>
+                <View style={[styles.modeProgressTrack, { marginHorizontal: 3 }]}>
                   <View
                     style={[
                       styles.modeProgressFill,
-                      { width: `${pct}%`, backgroundColor: card.accent },
+                      { width: `${Math.max(4, pct)}%`, backgroundColor: card.accent },
                     ]}
                   />
                 </View>
 
-                <View style={styles.modeBottomRow}>
+                <View style={[styles.modeBottomRow, { paddingHorizontal: 3 }]}>
                   <Text style={[styles.modeSub, { color: card.accent }]} numberOfLines={1}>
                     {lvlStats.completedCount}/{STAGES_PER_LEVEL}
                   </Text>
@@ -441,12 +530,12 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                       styles.modePlayPill,
                       {
                         backgroundColor: card.accent,
-                        borderBottomWidth: 3,
-                        borderBottomColor: 'rgba(0,0,0,0.28)',
+                        borderBottomWidth: 3.5,
+                        borderBottomColor: 'rgba(0,0,0,0.32)',
                       },
                     ]}
                   >
-                    <Ionicons name="play" size={11} color={_themeColors.white} />
+                    <Ionicons name="play" size={11} color="#FFFFFF" />
                     <Text style={styles.modePlayText}>PLAY!</Text>
                   </View>
                 </View>
