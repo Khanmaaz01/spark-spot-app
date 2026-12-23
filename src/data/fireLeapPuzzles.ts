@@ -22,7 +22,7 @@ export function generateSparkFinderRound(
   stageId: number,
   roundIndex: number
 ): SparkFinderRoundConfig {
-  const globalRound = ((level - 1) * 50 + (stageId - 1)) * 3 + roundIndex + 1;
+  const globalRound = ((level - 1) * 50 + (stageId - 1)) * 4 + roundIndex + 1;
   const rng = seededRng((globalRound * 2654435761 + 98765) >>> 0);
 
   const isEasy = (level === 1 && stageId <= 15) || (level <= 15 && stageId <= 10);

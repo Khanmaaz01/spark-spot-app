@@ -1,6 +1,9 @@
+export type SparkFocusFormation = 'circle' | 'grid' | 'diamond' | 'rows';
+
 export interface SparkFocusRoundConfig {
   personCount: number;
   targetCount: number;
+  formation: SparkFocusFormation;
   difficulty: 'EASY' | 'MEDIUM' | 'HARD';
   initialTargetIndices: number[];
   /** Sequence of [slotA, slotB] swaps to animate */
@@ -21,23 +24,28 @@ export function generateSparkFocusRound(
   stageId: number,
   roundIndex: number
 ): SparkFocusRoundConfig {
-  const globalRound = ((level - 1) * 50 + (stageId - 1)) * 3 + roundIndex + 1;
+  const globalRound = ((level - 1) * 50 + (stageId - 1)) * 4 + roundIndex + 1;
   const rng = seededRng((globalRound * 2654435761 + 54321) >>> 0);
 
-  const isEasy = (level === 1 && stageId <= 10) || (level <= 10 && stageId <= 6);
-  const isHard = level >= 30 || stageId >= 28;
+  const isEasy = (level === 1 && stageId <= 5) || (level <= 5 && stageId <= 3);
+  const isHard = level >= 15 || stageId >= 15;
   const difficulty: 'EASY' | 'MEDIUM' | 'HARD' = isEasy ? 'EASY' : isHard ? 'HARD' : 'MEDIUM';
 
   const globalStage = (level - 1) * 50 + stageId;
-  // Base Spark Persons scales smoothly with stage (4 -> 10), then +1 every round (up to 12)
-  const basePersonCount = Math.min(10, 4 + Math.floor((globalStage - 1) / 4));
+  // Scale Spark Persons rapidly from 4 (Stage 1) -> 6 (Stage 3) -> 8 (Stage 6) -> 10 (Stage 10) -> 12
+  const basePersonCount = Math.min(10, 4 + Math.floor((globalStage - 1) / 1.5));
   const personCount = Math.min(12, basePersonCount + roundIndex);
 
-  // Target Red Sparks also scale with stage and round (1 -> 3)
+  const formations: SparkFocusFormation[] = ['circle', 'grid', 'diamond', 'rows'];
+  const formation = formations[(globalStage + roundIndex) % formations.length];
+
+  // Target Red Sparks scale from 1 -> 2 (Stage 3+) -> 3 (Stage 8+) -> 4 (Stage 20+)
   let targetCount = 1;
-  if (globalStage >= 25 || (globalStage >= 18 && roundIndex === 2)) {
+  if (globalStage >= 20 || (globalStage >= 12 && roundIndex >= 2)) {
+    targetCount = 4;
+  } else if (globalStage >= 8 || (globalStage >= 5 && roundIndex >= 2)) {
     targetCount = 3;
-  } else if (globalStage >= 7 || (globalStage >= 4 && roundIndex === 2)) {
+  } else if (globalStage >= 3 || roundIndex >= 2) {
     targetCount = 2;
   }
 
@@ -105,6 +113,7 @@ export function generateSparkFocusRound(
   return {
     personCount,
     targetCount,
+    formation,
     difficulty,
     initialTargetIndices,
     swapPairs,

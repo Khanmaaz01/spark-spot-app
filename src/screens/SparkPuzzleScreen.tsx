@@ -32,7 +32,7 @@ import { ClearStamp } from '../components/ClearStamp';
 import { HintButton } from '../components/HintButton';
 import { ThemedSparkPersonSvg } from '../components/ThemedSparkPersonSvg';
 import { useGame } from '../context/GameContext';
-import { generateSparkFocusRound } from '../data/sparkPuzzles';
+import { generateSparkFocusRound, SparkFocusFormation } from '../data/sparkPuzzles';
 import { LEVEL_COMPLETION_COINS, STAGES_PER_LEVEL, ThemeColors } from '../theme';
 import { RootStackParamList } from '../types/puzzle';
 import { MatchstickThemeId } from '../utils/playBilling';
@@ -50,15 +50,71 @@ interface SlotPoint {
   y: number;
 }
 
-function computeCircleSlots(
+function computeFormationSlots(
   count: number,
   arenaW: number,
   arenaH: number,
-  tileSize: number
+  tileSize: number,
+  formation: SparkFocusFormation
 ): SlotPoint[] {
   const cx = arenaW / 2;
   const cy = arenaH / 2;
   const points: SlotPoint[] = [];
+
+  if (formation === 'grid') {
+    const cols = count <= 4 ? 2 : count <= 9 ? 3 : 4;
+    const rows = Math.ceil(count / cols);
+    const cellW = Math.min(tileSize + 22, (arenaW - 24) / cols);
+    const cellH = Math.min(tileSize + 22, (arenaH - 24) / rows);
+    const startX = cx - (cols * cellW) / 2 + (cellW - tileSize) / 2;
+    const startY = cy - (rows * cellH) / 2 + (cellH - tileSize) / 2;
+    for (let i = 0; i < count; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      points.push({ x: startX + c * cellW, y: startY + r * cellH });
+    }
+    return points;
+  }
+
+  if (formation === 'diamond' || formation === 'rows') {
+    const radiusX = Math.max(44, arenaW * 0.48 - tileSize * 0.56);
+    const radiusY = Math.max(44, arenaH * 0.46 - tileSize * 0.56);
+    for (let i = 0; i < count; i++) {
+      if (formation === 'diamond') {
+        const t = (i / count) * 4;
+        const side = Math.floor(t);
+        const f = t - side;
+        let nx = 0;
+        let ny = 0;
+        if (side === 0) {
+          nx = f;
+          ny = -1 + f;
+        } else if (side === 1) {
+          nx = 1 - f;
+          ny = f;
+        } else if (side === 2) {
+          nx = -f;
+          ny = 1 - f;
+        } else {
+          nx = -1 + f;
+          ny = -f;
+        }
+        points.push({ x: cx + nx * radiusX - tileSize / 2, y: cy + ny * radiusY - tileSize / 2 });
+      } else {
+        // Two staggered zig-zag rows
+        const half = Math.ceil(count / 2);
+        const isTop = i < half;
+        const idxInRow = isTop ? i : i - half;
+        const rowLen = isTop ? half : count - half;
+        const spanW = Math.min(arenaW - tileSize - 16, rowLen * (tileSize + 14));
+        const stepX = rowLen > 1 ? spanW / (rowLen - 1) : 0;
+        const x = cx - spanW / 2 + idxInRow * stepX - tileSize / 2;
+        const y = cy + (isTop ? -radiusY * 0.48 : radiusY * 0.48) - tileSize / 2;
+        points.push({ x, y });
+      }
+    }
+    return points;
+  }
 
   if (count <= 8) {
     const radius = Math.max(40, Math.min(arenaW, arenaH) * 0.5 - tileSize * 0.58);
@@ -521,8 +577,15 @@ export const SparkPuzzleScreen: React.FC<Props> = ({ navigation, route }) => {
     Math.min(82, Math.floor(arenaSize / (config.personCount >= 9 ? 4.4 : 3.7)))
   );
   const slotPoints = useMemo(
-    () => computeCircleSlots(config.personCount, arenaSize, arenaSize, tileSize),
-    [config.personCount, arenaSize, tileSize]
+    () =>
+      computeFormationSlots(
+        config.personCount,
+        arenaSize,
+        arenaSize,
+        tileSize,
+        config.formation
+      ),
+    [config.personCount, config.formation, arenaSize, tileSize]
   );
 
   return (
