@@ -23,6 +23,7 @@ import { AdBannerBar, InterstitialAdModal, useAdConfig } from '../components/AdM
 import {
   ChallengeFailedModal,
   ExitConfirmModal,
+  FirstStageGuideBanner,
   GameAudioControls,
   GameStatsBar,
   StageStartModal,
@@ -554,6 +555,15 @@ export const FireLeapScreen: React.FC<Props> = ({ navigation, route }) => {
           <Text style={styles.tipText}>{statusTip}</Text>
         </View>
       )}
+
+      <FirstStageGuideBanner
+        visible={level === 1 && stageId === 1 && roundIndex === 0}
+        text={
+          phase === 'pick'
+            ? 'Tap the glowing Matchbox!'
+            : 'Watch which box Spark hides in!'
+        }
+      />
 
       {/* Spotlight Arena with 3D Matchstick Boxes */}
       <View style={styles.boardOuter}>

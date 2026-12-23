@@ -15,6 +15,7 @@ import { AdBannerBar, InterstitialAdModal, useAdConfig } from '../components/AdM
 import {
   ChallengeFailedModal,
   ExitConfirmModal,
+  FirstStageGuideBanner,
   RoundCompleteOverlay,
   StageStartModal,
   TimerBadge,
@@ -563,6 +564,11 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
                 : '!'}
             </Text>
           </View>
+
+          <FirstStageGuideBanner
+            visible={level === 1 && stageId === 1 && roundIndex === 0}
+            text="Tap the TILTED Spark Person!"
+          />
 
           <View style={{ gap }}>
             {Array.from({ length: roundData.gridSize }, (_, r) => (

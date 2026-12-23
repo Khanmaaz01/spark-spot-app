@@ -16,6 +16,7 @@ import { AdBannerBar, InterstitialAdModal, useAdConfig } from '../components/AdM
 import {
   ChallengeFailedModal,
   ExitConfirmModal,
+  FirstStageGuideBanner,
   RoundCompleteOverlay,
   StageStartModal,
   TimerBadge,
@@ -569,6 +570,11 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
           <Text style={styles.instruction}>
             Catch Spark Person popping out! Avoid Water splashes!
           </Text>
+
+          <FirstStageGuideBanner
+            visible={level === 1 && stageId === 1 && roundIndex === 0}
+            text="Tap Spark Person, avoid Water!"
+          />
 
           <View style={{ gap }}>
             {Array.from({ length: cfg.gridSize }, (_, r) => (

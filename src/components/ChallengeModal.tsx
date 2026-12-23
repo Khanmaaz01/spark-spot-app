@@ -1349,3 +1349,77 @@ export const RoundCompleteOverlay: React.FC<RoundCompleteOverlayProps> = ({
     </View>
   );
 };
+
+interface FirstStageGuideBannerProps {
+  visible: boolean;
+  text: string;
+  arrowDirection?: 'down' | 'up';
+}
+
+export const FirstStageGuideBanner: React.FC<FirstStageGuideBannerProps> = ({
+  visible,
+  text,
+  arrowDirection = 'down',
+}) => {
+  const bounce = useSharedValue(0);
+
+  useEffect(() => {
+    if (!visible) return;
+    bounce.value = withRepeat(
+      withSequence(
+        withTiming(4, { duration: 420, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0, { duration: 420, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      true
+    );
+  }, [visible, bounce]);
+
+  const arrowStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: bounce.value }],
+  }));
+
+  if (!visible) return null;
+
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        alignSelf: 'center',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: '#FDE047',
+        borderWidth: 2,
+        borderBottomWidth: 4,
+        borderColor: '#B45309',
+        borderRadius: 999,
+        paddingHorizontal: 14,
+        paddingVertical: 6,
+        marginVertical: 2,
+        elevation: 4,
+      }}
+    >
+      <View
+        style={{
+          backgroundColor: '#B45309',
+          paddingHorizontal: 6,
+          paddingVertical: 2,
+          borderRadius: 6,
+        }}
+      >
+        <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#FFFFFF' }}>HOW TO PLAY</Text>
+      </View>
+      <Text style={{ fontSize: 12, fontWeight: '900', color: '#1E1B18', flexShrink: 1 }}>
+        {text}
+      </Text>
+      <Animated.View style={arrowStyle}>
+        <Ionicons
+          name={arrowDirection === 'up' ? 'arrow-up' : 'arrow-down'}
+          size={16}
+          color="#B45309"
+        />
+      </Animated.View>
+    </View>
+  );
+};

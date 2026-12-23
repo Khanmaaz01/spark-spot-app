@@ -16,6 +16,7 @@ import { AdBannerBar, InterstitialAdModal, useAdConfig } from '../components/AdM
 import {
   ChallengeFailedModal,
   ExitConfirmModal,
+  FirstStageGuideBanner,
   RoundCompleteOverlay,
   StageStartModal,
   usePreventSystemBack,
@@ -478,6 +479,15 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
           </View>
 
           <Text style={styles.instruction}>{statusMsg}</Text>
+
+          <FirstStageGuideBanner
+            visible={level === 1 && stageId === 1 && roundIndex === 0}
+            text={
+              phase === 'watch'
+                ? 'Watch the order Spark pops up!'
+                : 'Tap the glowing pad in exact order!'
+            }
+          />
 
           <View style={{ gap }}>
             {Array.from({ length: roundData.gridSize }, (_, r) => (

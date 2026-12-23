@@ -10,6 +10,7 @@ import { AdBannerBar, InterstitialAdModal, useAdConfig } from '../components/AdM
 import {
   ChallengeFailedModal,
   ExitConfirmModal,
+  FirstStageGuideBanner,
   RoundCompleteOverlay,
   StageStartModal,
   TimerBadge,
@@ -584,6 +585,15 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
           <Text style={styles.instruction}>
             Tap matchsticks to rotate and connect the Flame to every Target!
           </Text>
+
+          <FirstStageGuideBanner
+            visible={level === 1 && stageId === 1 && roundIndex === 0}
+            text={
+              tutorialTargetCoord === 'IGNITE'
+                ? 'Now tap LIGHT MATCH! below'
+                : 'Tap the glowing matchstick to rotate'
+            }
+          />
 
           {/* Matchstick Grid Board */}
           <View

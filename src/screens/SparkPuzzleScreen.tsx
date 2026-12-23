@@ -23,6 +23,7 @@ import { AdBannerBar, InterstitialAdModal, useAdConfig } from '../components/AdM
 import {
   ChallengeFailedModal,
   ExitConfirmModal,
+  FirstStageGuideBanner,
   GameAudioControls,
   GameStatsBar,
   StageStartModal,
@@ -638,6 +639,15 @@ export const SparkPuzzleScreen: React.FC<Props> = ({ navigation, route }) => {
           <Text style={styles.tipText}>{statusTip}</Text>
         </View>
       </View>
+
+      <FirstStageGuideBanner
+        visible={level === 1 && stageId === 1 && roundIndex === 0}
+        text={
+          phase === 'pick'
+            ? 'Tap the glowing Spark Person!'
+            : 'Keep your eyes on the RED Spark!'
+        }
+      />
 
       {/* Circular Attention Arena */}
       <View style={styles.boardOuter}>
