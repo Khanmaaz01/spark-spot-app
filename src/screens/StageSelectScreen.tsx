@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   ScrollView,
@@ -283,23 +282,7 @@ export const StageSelectScreen: React.FC<Props> = ({ navigation, route }) => {
   const isJumpingRef = useRef(false);
   const jumpTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [bouncingStage, setBouncingStage] = useState<{ stageId: number; seq: number } | null>(null);
-  const [mapReady, setMapReady] = useState<boolean>(Boolean(autoAdvance));
-
-  useEffect(() => {
-    if (mapReady) return;
-    let cancelled = false;
-    let timerId: ReturnType<typeof setTimeout> | null = null;
-    const rafId = requestAnimationFrame(() => {
-      timerId = setTimeout(() => {
-        if (!cancelled) setMapReady(true);
-      }, 20);
-    });
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(rafId);
-      if (timerId) clearTimeout(timerId);
-    };
-  }, [mapReady]);
+  const mapReady = true;
 
   const idleStage = Math.min(unlockedStage, STAGES_PER_LEVEL);
   const initialMascotStage = autoAdvance ? autoAdvance.fromStage : idleStage;
@@ -409,9 +392,6 @@ export const StageSelectScreen: React.FC<Props> = ({ navigation, route }) => {
     }
     if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     playSoundEffect('tap', soundEnabled);
-    if (targetLevel !== level) {
-      setMapReady(false);
-    }
     setCurrentLevel(targetLevel, mode);
     navigation.setParams({ mode, level: targetLevel });
   };
@@ -786,34 +766,6 @@ export const StageSelectScreen: React.FC<Props> = ({ navigation, route }) => {
 
       {/* Candy Crush-style Winding Saga Map */}
       <Animated.View style={mapFadeStyle}>
-        {!mapReady ? (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 }}>
-            <Animated.View
-              style={[
-                {
-                  width: 112,
-                  height: 112,
-                  borderRadius: 34,
-                  backgroundColor: `${theme.accent}18`,
-                  borderWidth: 2.5,
-                  borderBottomWidth: 5,
-                  borderColor: theme.accent,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                },
-                pulseStyle,
-              ]}
-            >
-              <MatchstickFireMascot />
-            </Animated.View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <ActivityIndicator size="small" color={theme.accent} />
-              <Text style={{ fontSize: 14.5, fontWeight: '900', color: theme.accent, letterSpacing: 0.6 }}>
-                LOADING {theme.label} STAGES...
-              </Text>
-            </View>
-          </View>
-        ) : (
         <ScrollView
           ref={sagaScrollRef}
           showsVerticalScrollIndicator={false}
@@ -987,7 +939,6 @@ export const StageSelectScreen: React.FC<Props> = ({ navigation, route }) => {
             <MatchstickFireMascot />
           </Animated.View>
         </ScrollView>
-        )}
       </Animated.View>
     </SafeAreaView>
   );
