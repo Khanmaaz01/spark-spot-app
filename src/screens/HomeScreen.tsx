@@ -236,9 +236,9 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
    * so the cards never wrap into a single column or leave ragged rows.
    */
   const modeCardWidth = useMemo(() => {
-    if (isTabletOrUnfolded && width >= 900) return '31.8%' as const;
+    if (width >= 340) return '31.8%' as const;
     return '48.3%' as const;
-  }, [isTabletOrUnfolded, width]);
+  }, [width]);
 
   const handleContinue = () => {
     if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -423,7 +423,6 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             );
             const isSelected = selectedMode === card.mode;
 
-            const isDarkBg = _themeColors.background === '#0E0821';
             return (
               <Pressable
                 key={card.mode}
@@ -433,7 +432,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                   {
                     width: modeCardWidth,
                     borderColor: card.accent,
-                    backgroundColor: isDarkBg ? card.darkBg : card.iconBg,
+                    backgroundColor: card.darkBg,
                   },
                   isCoverOrCompact && styles.modeCardCompact,
                   isSelected && styles.modeCardSelected,
@@ -444,7 +443,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 <View
                   style={{
                     width: '100%',
-                    height: 82,
+                    height: 68,
                     alignItems: 'center',
                     justifyContent: 'center',
                     marginBottom: 4,
@@ -454,7 +453,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                   <View
                     style={[
                       styles.modePreviewGlow,
-                      { backgroundColor: `${card.accent}3D`, width: 72, height: 72, borderRadius: 36 },
+                      { backgroundColor: `${card.accent}3D`, width: 60, height: 60, borderRadius: 30 },
                     ]}
                   />
                   <HeroModeArtwork mode={card.mode} />
@@ -465,12 +464,12 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                       {
                         top: 0,
                         left: 0,
-                        backgroundColor: isDarkBg ? `${card.accent}38` : '#FFFFFF',
+                        backgroundColor: `${card.accent}38`,
                         borderColor: card.accent,
                       },
                     ]}
                   >
-                    <Text style={[styles.modeTagChipText, { color: isDarkBg ? '#FFFFFF' : card.accent }]}>
+                    <Text style={[styles.modeTagChipText, { color: '#FFFFFF' }]}>
                       {card.tag}
                     </Text>
                   </View>
@@ -484,14 +483,14 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
                 {/* Title + tagline */}
                 <Text
-                  style={[styles.modeTitle, { color: isDarkBg ? '#FFFFFF' : '#1F1A17' }]}
+                  style={[styles.modeTitle, { color: '#FFFFFF' }]}
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   minimumFontScale={0.8}
                 >
                   {card.title}
                 </Text>
-                <Text style={[styles.modeTagline, { color: isDarkBg ? '#D8B4FE' : '#5B5048' }]} numberOfLines={1}>
+                <Text style={[styles.modeTagline, { color: '#D8B4FE' }]} numberOfLines={1}>
                   {card.tagline}
                 </Text>
 
@@ -567,7 +566,7 @@ const makeStyles = (COLORS: ThemeColors) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: COLORS.background,
+      backgroundColor: '#0E0821',
     },
 
     /* ---------- TOP BAR ---------- */
@@ -575,10 +574,11 @@ const makeStyles = (COLORS: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 16,
+      paddingHorizontal: 14,
       paddingVertical: 10,
       borderBottomWidth: 1,
-      borderBottomColor: COLORS.unlockedBorder,
+      borderBottomColor: '#2D1B54',
+      backgroundColor: '#0E0821',
       gap: 10,
     },
     brandRow: {
@@ -598,16 +598,16 @@ const makeStyles = (COLORS: ThemeColors) =>
       minWidth: 0,
     },
     brandSub: {
-      fontSize: 9.5,
-      fontWeight: '800',
-      color: COLORS.textSecondary,
-      letterSpacing: 1.6,
+      fontSize: 10,
+      fontWeight: '900',
+      color: '#C084FC',
+      letterSpacing: 1.4,
     },
     brandTitle: {
-      fontSize: 18,
+      fontSize: 17,
       fontWeight: '900',
-      color: COLORS.accentRed,
-      letterSpacing: 1,
+      color: '#FFFFFF',
+      letterSpacing: 0.8,
       marginTop: 1,
     },
     walletRow: {
@@ -620,24 +620,24 @@ const makeStyles = (COLORS: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      backgroundColor: COLORS.cardBackground,
+      backgroundColor: '#1D1142',
       borderWidth: 1,
-      borderColor: COLORS.unlockedBorder,
+      borderColor: '#4C2889',
       borderBottomWidth: 3,
-      paddingHorizontal: 9,
+      paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: 13,
+      borderRadius: 16,
       minWidth: 54,
       justifyContent: 'center',
     },
     walletPillHint: {
-      backgroundColor: COLORS.hintYellow,
-      borderColor: '#CA8A04',
+      backgroundColor: '#2A1859',
+      borderColor: '#A16207',
     },
     walletText: {
       fontSize: 12.5,
       fontWeight: '800',
-      color: COLORS.textPrimary,
+      color: '#FFFFFF',
     },
 
     /* ---------- SCROLL ---------- */
@@ -678,28 +678,28 @@ const makeStyles = (COLORS: ThemeColors) =>
 
     /* ---------- HERO CARD ---------- */
     heroCard: {
-      backgroundColor: '#1A2030',
+      backgroundColor: '#1B0E3F',
       borderRadius: 24,
-      borderWidth: 2,
-      borderBottomWidth: 7,
-      borderColor: '#F59E0B',
+      borderWidth: 1.5,
+      borderBottomWidth: 6,
+      borderColor: '#7C3AED',
       paddingHorizontal: 16,
-      paddingTop: 16,
-      paddingBottom: 16,
+      paddingTop: 14,
+      paddingBottom: 14,
       overflow: 'hidden',
-      shadowColor: '#000',
+      shadowColor: '#7C3AED',
       shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.22,
-      shadowRadius: 12,
-      elevation: 7,
+      shadowOpacity: 0.3,
+      shadowRadius: 14,
+      elevation: 8,
     },
     heroSheen: {
       position: 'absolute',
       top: 0,
       left: 0,
       right: 0,
-      height: 4,
-      backgroundColor: 'rgba(255,255,255,0.22)',
+      height: 3,
+      backgroundColor: 'rgba(192,132,252,0.35)',
     },
     heroTop: {
       flexDirection: 'row',
@@ -713,7 +713,7 @@ const makeStyles = (COLORS: ThemeColors) =>
     },
     quickPlayBadge: {
       alignSelf: 'flex-start',
-      backgroundColor: '#EF4444',
+      backgroundColor: '#F43F5E',
       paddingHorizontal: 10,
       paddingVertical: 3,
       borderRadius: 999,
@@ -811,15 +811,22 @@ const makeStyles = (COLORS: ThemeColors) =>
     },
     modesHeader: {
       fontSize: 11.5,
-      fontWeight: '800',
-      color: COLORS.textSecondary,
+      fontWeight: '900',
+      color: '#FFFFFF',
       letterSpacing: 0.9,
       flexShrink: 1,
     },
     totalClearedText: {
-      fontSize: 11.5,
+      fontSize: 11,
       fontWeight: '800',
-      color: COLORS.textPrimary,
+      color: '#FDE047',
+      backgroundColor: '#1D1142',
+      borderWidth: 1,
+      borderColor: '#4C2889',
+      paddingHorizontal: 9,
+      paddingVertical: 3,
+      borderRadius: 12,
+      overflow: 'hidden',
       flexShrink: 0,
     },
 
@@ -831,33 +838,33 @@ const makeStyles = (COLORS: ThemeColors) =>
       alignItems: 'stretch',
     },
     modeCard: {
-      backgroundColor: COLORS.cardBackground,
-      borderRadius: 22,
-      borderWidth: 2,
-      borderBottomWidth: 7,
-      padding: 10,
-      marginBottom: 12,
+      backgroundColor: '#181036',
+      borderRadius: 18,
+      borderWidth: 1.5,
+      borderBottomWidth: 5,
+      padding: 7,
+      marginBottom: 10,
       overflow: 'hidden',
-      shadowColor: COLORS.textPrimary,
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.12,
-      shadowRadius: 6,
-      elevation: 4,
+      shadowOpacity: 0.25,
+      shadowRadius: 8,
+      elevation: 5,
     },
     modeCardCompact: {
-      padding: 8,
-      borderRadius: 18,
+      padding: 6,
+      borderRadius: 16,
     },
     modeCardSelected: {
       transform: [{ scale: 1.015 }],
     },
     modePreview: {
       width: '100%',
-      height: 84,
-      borderRadius: 16,
-      backgroundColor: '#161B26',
-      borderWidth: 1.5,
-      borderBottomWidth: 4,
+      height: 66,
+      borderRadius: 13,
+      backgroundColor: 'rgba(10, 5, 24, 0.52)',
+      borderWidth: 1,
+      borderBottomWidth: 3,
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: 9,
@@ -900,58 +907,58 @@ const makeStyles = (COLORS: ThemeColors) =>
       letterSpacing: 0.4,
     },
     modeTitle: {
-      fontSize: 14,
+      fontSize: 12,
       fontWeight: '900',
-      color: COLORS.textPrimary,
-      paddingHorizontal: 3,
+      color: '#FFFFFF',
+      paddingHorizontal: 2,
     },
     modeTagline: {
-      fontSize: 10.5,
+      fontSize: 9.5,
       fontWeight: '600',
-      color: COLORS.textSecondary,
-      paddingHorizontal: 3,
-      marginTop: 2,
-      marginBottom: 8,
+      color: 'rgba(255,255,255,0.72)',
+      paddingHorizontal: 2,
+      marginTop: 1,
+      marginBottom: 6,
     },
     modeProgressTrack: {
-      height: 5,
-      borderRadius: 3,
-      backgroundColor: COLORS.ghostSlot,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: 'rgba(255,255,255,0.14)',
       overflow: 'hidden',
-      marginHorizontal: 3,
+      marginHorizontal: 2,
     },
     modeProgressFill: {
       height: '100%',
-      borderRadius: 3,
+      borderRadius: 2,
     },
     modeBottomRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginTop: 9,
-      paddingHorizontal: 3,
-      gap: 6,
+      marginTop: 7,
+      paddingHorizontal: 2,
+      gap: 4,
     },
     modeSub: {
-      fontSize: 10.5,
+      fontSize: 9.5,
       fontWeight: '800',
       flexShrink: 1,
     },
     modePlayPill: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 3,
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 8,
-      borderBottomWidth: 3.5,
-      borderBottomColor: 'rgba(0,0,0,0.32)',
+      gap: 2,
+      paddingHorizontal: 6,
+      paddingVertical: 3,
+      borderRadius: 7,
+      borderBottomWidth: 3,
+      borderBottomColor: 'rgba(0,0,0,0.35)',
     },
     modePlayText: {
-      fontSize: 9,
+      fontSize: 8,
       fontWeight: '900',
       color: '#FFFFFF',
-      letterSpacing: 0.5,
+      letterSpacing: 0.4,
     },
 
     /* ---------- SPIN BANNER ---------- */

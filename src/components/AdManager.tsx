@@ -72,13 +72,11 @@ export const AdBannerBar: React.FC = () => {
           <Text style={styles.bannerTitle} numberOfLines={1}>
             Sponsored Ad Banner (320×50)
           </Text>
-          {bannerUnitId ? (
-            <Text style={styles.bannerSub} numberOfLines={1}>
-              Unit: {bannerUnitId}
-            </Text>
-          ) : null}
+          <Text style={styles.bannerSub} numberOfLines={1}>
+            {bannerUnitId ? 'Play more, win more!' : 'Play more, win more!'}
+          </Text>
         </View>
-        <Ionicons name="megaphone-outline" size={15} color={_themeColors.accentRed} />
+        <Ionicons name="gift" size={18} color="#F472B6" />
       </View>
     </View>
   );
@@ -251,37 +249,43 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   bannerBox: {
     width: '100%',
-    maxWidth: 320,
+    maxWidth: 340,
     height: 50,
-    borderRadius: 8,
-    backgroundColor: COLORS.unlockedTile,
-    borderWidth: 1,
-    borderColor: COLORS.unlockedBorder,
-    paddingHorizontal: 10,
+    borderRadius: 14,
+    backgroundColor: '#2D105A',
+    borderWidth: 1.5,
+    borderColor: '#A855F7',
+    paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 9,
+    shadowColor: '#9333EA',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 6,
   },
   adTag: {
-    backgroundColor: COLORS.accentRed,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
+    backgroundColor: '#EC4899',
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
+    borderRadius: 5,
   },
   adTagText: {
-    color: COLORS.white,
+    color: '#FFFFFF',
     fontSize: 9,
     fontWeight: '900',
     letterSpacing: 0.6,
   },
   bannerTitle: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '800',
-    color: COLORS.textPrimary,
+    color: '#FFFFFF',
   },
   bannerSub: {
-    fontSize: 9,
-    color: COLORS.textSecondary,
+    fontSize: 9.5,
+    color: '#E9D5FF',
+    fontWeight: '600',
   },
   fullBackdrop: {
     flex: 1,
