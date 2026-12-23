@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   Image,
@@ -20,7 +20,7 @@ import { AnimatedBackground } from '../components/AnimatedBackground';
 import { getAvatarOption, useAuth } from '../context/AuthContext';
 import { useGame } from '../context/GameContext';
 import { LANGUAGE_OPTIONS, TRANSLATIONS } from '../i18n/translations';
-import { COLORS } from '../theme';
+import { COLORS, ThemeColors } from '../theme';
 import { RootStackParamList } from '../types/puzzle';
 import { getRemindersEnabled, toggleReminderNotifications } from '../utils/notifications';
 import { useResponsive } from '../utils/responsive';
@@ -35,6 +35,7 @@ export const SettingsScreen: React.FC = () => {
     musicEnabled,
     darkModeEnabled,
     language,
+    colors: themeColors,
     completedCount,
     modes,
     personalizedAds,
@@ -45,6 +46,7 @@ export const SettingsScreen: React.FC = () => {
     setLanguage,
     setPersonalizedAds,
   } = useGame();
+  const styles = useMemo(() => makeStyles(themeColors), [themeColors]);
   const [remindersEnabled, setRemindersEnabled] = useState(true);
 
   useEffect(() => {
@@ -70,15 +72,15 @@ export const SettingsScreen: React.FC = () => {
         accent: '#FACC15',
       }
     : {
-        bg: COLORS.background,
-        surface: COLORS.unlockedTile,
-        surfaceAlt: COLORS.tintPurple,
-        border: COLORS.unlockedBorder,
-        text: COLORS.textPrimary,
-        subtext: COLORS.textSecondary,
-        pillBg: COLORS.tintPurple,
-        noteBg: COLORS.unlockedTile,
-        accent: COLORS.accentRed,
+        bg: themeColors.background,
+        surface: themeColors.unlockedTile,
+        surfaceAlt: themeColors.tintPurple,
+        border: themeColors.unlockedBorder,
+        text: themeColors.textPrimary,
+        subtext: themeColors.textSecondary,
+        pillBg: themeColors.tintPurple,
+        noteBg: themeColors.unlockedTile,
+        accent: themeColors.accentRed,
       };
   const maxUnlockedLevel = Math.max(
     modes.matchstick.unlockedLevel,
@@ -523,7 +525,8 @@ export const SettingsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = (COLORS: ThemeColors) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: COLORS.background,

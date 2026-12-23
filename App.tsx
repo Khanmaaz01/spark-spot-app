@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DarkTheme, DefaultTheme, NavigationContainer, NavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Ionicons } from '@expo/vector-icons';
+import { Tab3DIcon } from './src/components/Tab3DIcons';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { GameProvider, useGame } from './src/context/GameContext';
 import { SplashLoadingScreen } from './src/components/SplashLoadingScreen';
@@ -51,7 +51,7 @@ function ProfileTabStack() {
 }
 
 function MainTabs() {
-  const { language, colors } = useGame();
+  const { language, colors, darkModeEnabled } = useGame();
   const { isCoverOrCompact } = useResponsive();
   const t = TRANSLATIONS[language];
 
@@ -78,13 +78,14 @@ function MainTabs() {
           fontWeight: '800',
           letterSpacing: 0.4,
         },
-        tabBarIcon: ({ color, size, focused }) => {
-          let iconName: keyof typeof Ionicons.glyphMap = 'home';
-          if (route.name === 'Home') iconName = focused ? 'grid' : 'grid-outline';
-          if (route.name === 'League') iconName = focused ? 'trophy' : 'trophy-outline';
-          if (route.name === 'Shop') iconName = focused ? 'cart' : 'cart-outline';
-          if (route.name === 'Profile') iconName = focused ? 'person' : 'person-outline';
-          return <Ionicons name={iconName} size={size} color={color} />;
+        tabBarIcon: ({ focused }) => {
+          return (
+            <Tab3DIcon
+              route={route.name as 'Home' | 'League' | 'Shop' | 'Profile'}
+              focused={focused}
+              darkMode={darkModeEnabled}
+            />
+          );
         },
       })}
     >
