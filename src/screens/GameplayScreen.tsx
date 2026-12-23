@@ -219,6 +219,25 @@ const MatchTileInner: React.FC<MatchTileProps> = ({
           </>
         )}
       </Svg>
+      {isHinted && cell.rotatable && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 2,
+            backgroundColor: '#FBBF24',
+            paddingHorizontal: 5,
+            paddingVertical: 1,
+            borderRadius: 7,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 2,
+          }}
+        >
+          <Ionicons name="refresh" size={9} color="#1E1B18" />
+          <Text style={{ fontSize: 8.5, fontWeight: '900', color: '#1E1B18' }}>TAP</Text>
+        </View>
+      )}
     </Pressable>
   );
 };
@@ -262,6 +281,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
   const [earnedCoins, setEarnedCoins] = useState(0);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [hintedCoord, setHintedCoord] = useState<string | null>(null);
+  const [guideSkipped, setGuideSkipped] = useState(false);
 
   const [grid, setGrid] = useState<IgniteCell[][]>(
     () => generateMatchIgniteRound(level, stageId, 0).grid
@@ -523,15 +543,17 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
     navigateAfterClear();
   }, [adsEnabled, interstitialEveryN, navigateAfterClear, stageId]);
 
+  const showStageGuide = level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped;
+
   const tutorialTargetCoord = useMemo(() => {
-    if (level !== 1 || stageId !== 1 || roundIndex !== 0 || isIgniting) return null;
+    if (!showStageGuide || isIgniting) return null;
     const unaligned = grid.flat().find((cell) => {
       if (!cell.onSolutionPath || !cell.rotatable) return false;
       if (cell.shape === 'straight') return cell.rotation % 2 !== cell.solvedRotation % 2;
       return cell.rotation !== cell.solvedRotation;
     });
     return unaligned ? `${unaligned.row},${unaligned.col}` : 'IGNITE';
-  }, [grid, isIgniting, level, roundIndex, stageId]);
+  }, [grid, isIgniting, showStageGuide]);
 
   const gridSize = grid.length || 3;
   const targetCount = useMemo(
@@ -587,12 +609,13 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
           </Text>
 
           <FirstStageGuideBanner
-            visible={level === 1 && stageId === 1 && roundIndex === 0}
+            visible={showStageGuide}
             text={
               tutorialTargetCoord === 'IGNITE'
-                ? 'Now tap LIGHT MATCH! below'
-                : 'Tap the glowing matchstick to rotate'
+                ? 'Step 2: Now tap LIGHT MATCH!'
+                : 'Step 1: Tap the glowing matchstick!'
             }
+            onSkip={() => setGuideSkipped(true)}
           />
 
           {/* Matchstick Grid Board */}

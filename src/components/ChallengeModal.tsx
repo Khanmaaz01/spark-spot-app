@@ -1354,12 +1354,14 @@ interface FirstStageGuideBannerProps {
   visible: boolean;
   text: string;
   arrowDirection?: 'down' | 'up';
+  onSkip?: () => void;
 }
 
 export const FirstStageGuideBanner: React.FC<FirstStageGuideBannerProps> = ({
   visible,
   text,
   arrowDirection = 'down',
+  onSkip,
 }) => {
   const bounce = useSharedValue(0);
 
@@ -1383,7 +1385,7 @@ export const FirstStageGuideBanner: React.FC<FirstStageGuideBannerProps> = ({
 
   return (
     <View
-      pointerEvents="none"
+      pointerEvents="box-none"
       style={{
         alignSelf: 'center',
         flexDirection: 'row',
@@ -1394,7 +1396,7 @@ export const FirstStageGuideBanner: React.FC<FirstStageGuideBannerProps> = ({
         borderBottomWidth: 4,
         borderColor: '#B45309',
         borderRadius: 999,
-        paddingHorizontal: 14,
+        paddingHorizontal: 12,
         paddingVertical: 6,
         marginVertical: 2,
         elevation: 4,
@@ -1420,6 +1422,20 @@ export const FirstStageGuideBanner: React.FC<FirstStageGuideBannerProps> = ({
           color="#B45309"
         />
       </Animated.View>
+      {onSkip && (
+        <Pressable
+          onPress={onSkip}
+          style={{
+            backgroundColor: '#1E1B18',
+            paddingHorizontal: 8,
+            paddingVertical: 3,
+            borderRadius: 999,
+            marginLeft: 2,
+          }}
+        >
+          <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#FFFFFF' }}>SKIP</Text>
+        </Pressable>
+      )}
     </View>
   );
 };

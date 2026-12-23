@@ -333,6 +333,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
   );
   const [score, setScore] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(cfg.timeSeconds);
+  const [guideSkipped, setGuideSkipped] = useState(false);
 
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -572,8 +573,9 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
           </Text>
 
           <FirstStageGuideBanner
-            visible={level === 1 && stageId === 1 && roundIndex === 0}
+            visible={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
             text="Tap Spark Person, avoid Water!"
+            onSkip={() => setGuideSkipped(true)}
           />
 
           <View style={{ gap }}>
@@ -587,7 +589,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
                       cellSize={cellSize}
                       state={cells[idx] ?? 'empty'}
                       isDark={isDark}
-                      isTutorial={level === 1 && stageId === 1 && roundIndex === 0}
+                      isTutorial={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
                       sparkSkinId={sparkSkinId}
                       onPress={() => handleCellPress(idx)}
                     />

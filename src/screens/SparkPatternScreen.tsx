@@ -275,6 +275,7 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
   const [activeFlashCell, setActiveFlashCell] = useState<number | null>(null);
   const [hintFlashCell, setHintFlashCell] = useState<number | null>(null);
   const [userStep, setUserStep] = useState(0);
+  const [guideSkipped, setGuideSkipped] = useState(false);
   const [statusMsg, setStatusMsg] = useState('Watch Spark Person jump across the pads!');
 
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -481,12 +482,13 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
           <Text style={styles.instruction}>{statusMsg}</Text>
 
           <FirstStageGuideBanner
-            visible={level === 1 && stageId === 1 && roundIndex === 0}
+            visible={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
             text={
               phase === 'watch'
                 ? 'Watch the order Spark pops up!'
                 : 'Tap the glowing pad in exact order!'
             }
+            onSkip={() => setGuideSkipped(true)}
           />
 
           <View style={{ gap }}>
@@ -496,8 +498,9 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
                   const idx = r * roundData.gridSize + c;
                   const isTutorial =
                     level === 1 &&
-                    stageId === 1 &&
+                    stageId <= 2 &&
                     roundIndex === 0 &&
+                    !guideSkipped &&
                     phase === 'recall' &&
                     roundData.sequence[userStep] === idx;
                   return (

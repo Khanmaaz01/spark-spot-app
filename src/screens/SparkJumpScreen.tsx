@@ -336,6 +336,7 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
   const [foundCells, setFoundCells] = useState<Set<number>>(new Set());
   const [wrongCells, setWrongCells] = useState<Set<number>>(new Set());
   const [hintActive, setHintActive] = useState(false);
+  const [guideSkipped, setGuideSkipped] = useState(false);
 
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const clearAllTimers = useCallback(() => {
@@ -566,8 +567,9 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
           </View>
 
           <FirstStageGuideBanner
-            visible={level === 1 && stageId === 1 && roundIndex === 0}
+            visible={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
             text="Tap the TILTED Spark Person!"
+            onSkip={() => setGuideSkipped(true)}
           />
 
           <View style={{ gap }}>
@@ -577,7 +579,7 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
                   const idx = r * roundData.gridSize + c;
                   const isTarget = roundData.targetIndices.includes(idx);
                   const isTutorial =
-                    level === 1 && stageId === 1 && roundIndex === 0 && isTarget;
+                    level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped && isTarget;
                   return (
                     <SpotterCell3D
                       key={c}

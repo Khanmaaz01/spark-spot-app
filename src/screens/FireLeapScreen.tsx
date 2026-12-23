@@ -336,6 +336,7 @@ export const FireLeapScreen: React.FC<Props> = ({ navigation, route }) => {
   const [foundSparks, setFoundSparks] = useState<Set<number>>(new Set());
   const [triesLeft, setTriesLeft] = useState(maxTries);
   const [hintBoxId, setHintBoxId] = useState<number | null>(null);
+  const [guideSkipped, setGuideSkipped] = useState(false);
   const [statusTip, setStatusTip] = useState<string | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
   const [isCleared, setIsCleared] = useState(false);
@@ -557,12 +558,13 @@ export const FireLeapScreen: React.FC<Props> = ({ navigation, route }) => {
       )}
 
       <FirstStageGuideBanner
-        visible={level === 1 && stageId === 1 && roundIndex === 0}
+        visible={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
         text={
           phase === 'pick'
             ? 'Tap the glowing Matchbox!'
             : 'Watch which box Spark hides in!'
         }
+        onSkip={() => setGuideSkipped(true)}
       />
 
       {/* Spotlight Arena with 3D Matchstick Boxes */}
@@ -580,8 +582,9 @@ export const FireLeapScreen: React.FC<Props> = ({ navigation, route }) => {
               isHinted={
                 hintBoxId === boxId ||
                 (level === 1 &&
-                  stageId === 1 &&
+                  stageId <= 2 &&
                   roundIndex === 0 &&
+                  !guideSkipped &&
                   phase === 'pick' &&
                   config.initialSparkIndices.includes(boxId) &&
                   !foundSparks.has(boxId))

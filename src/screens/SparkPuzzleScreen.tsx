@@ -412,6 +412,7 @@ export const SparkPuzzleScreen: React.FC<Props> = ({ navigation, route }) => {
   const [wrongPicks, setWrongPicks] = useState<Set<number>>(new Set());
   const [triesLeft, setTriesLeft] = useState(maxTries);
   const [hintPersonId, setHintPersonId] = useState<number | null>(null);
+  const [guideSkipped, setGuideSkipped] = useState(false);
   const [statusTip, setStatusTip] = useState<string>(
     'FOLLOW THE RED SPARK PERSON!'
   );
@@ -641,12 +642,13 @@ export const SparkPuzzleScreen: React.FC<Props> = ({ navigation, route }) => {
       </View>
 
       <FirstStageGuideBanner
-        visible={level === 1 && stageId === 1 && roundIndex === 0}
+        visible={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
         text={
           phase === 'pick'
             ? 'Tap the glowing Spark Person!'
             : 'Keep your eyes on the RED Spark!'
         }
+        onSkip={() => setGuideSkipped(true)}
       />
 
       {/* Circular Attention Arena */}
@@ -673,8 +675,9 @@ export const SparkPuzzleScreen: React.FC<Props> = ({ navigation, route }) => {
                 isHinted={
                   hintPersonId === personId ||
                   (level === 1 &&
-                    stageId === 1 &&
+                    stageId <= 2 &&
                     roundIndex === 0 &&
+                    !guideSkipped &&
                     phase === 'pick' &&
                     config.initialTargetIndices.includes(personId) &&
                     !foundTargets.has(personId))
