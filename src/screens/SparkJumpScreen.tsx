@@ -27,7 +27,7 @@ import { TopHUD } from '../components/TopHUD';
 import { useGame } from '../context/GameContext';
 import { MAX_ATTEMPTS, STAGES_PER_LEVEL, TOTAL_LEVELS, ThemeColors } from '../theme';
 import { RootStackParamList } from '../types/puzzle';
-import { MATCHSTICK_THEMES, MatchstickThemeId } from '../utils/playBilling';
+import { MatchstickThemeId } from '../utils/playBilling';
 import { playSoundEffect } from '../utils/soundEffects';
 import { useResponsive } from '../utils/responsive';
 
@@ -35,7 +35,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'SparkJumpPuzzle'>;
 
 const ROUNDS_PER_STAGE = 4;
 
-type RoundMechanic = 'odd_color' | 'odd_tilt' | 'memory_match' | 'water_chaos';
+type RoundMechanic = 'tilt_basic' | 'tilt_swap' | 'tilt_water' | 'tilt_blitz';
 
 const SIMILAR_THEME_GROUPS: MatchstickThemeId[][] = [
   ['classic', 'sunset', 'gold'],
@@ -78,8 +78,8 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
   const seed = (Math.imul(globalRound, 2654435761) ^ 0x3c91a2) >>> 0;
   const rand = mulberry32(seed);
 
-  // Each of the 4 rounds is a distinct brain challenge!
-  const mechanics: RoundMechanic[] = ['odd_color', 'odd_tilt', 'memory_match', 'water_chaos'];
+  // All 4 rounds use Tilted Spotter (same Spark color so nothing stands out by color!)
+  const mechanics: RoundMechanic[] = ['tilt_basic', 'tilt_swap', 'tilt_water', 'tilt_blitz'];
   const mechanic = mechanics[roundIndex % mechanics.length];
 
   let gridSize = 4;
@@ -96,18 +96,13 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
   const total = gridSize * gridSize;
   const group = SIMILAR_THEME_GROUPS[(globalStage + roundIndex) % SIMILAR_THEME_GROUPS.length];
   const targetThemeId = group[Math.floor(rand() * group.length)];
-  const closeOthers = group.filter((id) => id !== targetThemeId);
-  const allIds = MATCHSTICK_THEMES.map((t) => t.id).filter((id) => id !== targetThemeId);
-  const decoyPool = closeOthers.length > 0 ? closeOthers : allIds;
 
   const targetCount =
-    mechanic === 'odd_color'
-      ? Math.min(4, 1 + Math.floor(globalStage / 3))
-      : mechanic === 'odd_tilt'
-        ? Math.min(3, 1 + Math.floor(globalStage / 5))
-        : mechanic === 'memory_match'
-          ? Math.min(5, 2 + Math.floor(globalStage / 6))
-          : Math.min(5, 2 + Math.floor(globalStage / 4));
+    mechanic === 'tilt_basic'
+      ? Math.min(3, 1 + Math.floor(globalStage / 4))
+      : mechanic === 'tilt_swap'
+        ? Math.min(3, 1 + Math.floor(globalStage / 3))
+        : Math.min(4, 2 + Math.floor(globalStage / 5));
 
   const indices = Array.from({ length: total }, (_, i) => i);
   for (let i = indices.length - 1; i > 0; i--) {
@@ -120,66 +115,36 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
   const targetSet = new Set(targetIndices);
 
   const waterCount =
-    mechanic === 'water_chaos'
-      ? Math.min(Math.floor(total * 0.34), 4 + Math.floor(globalStage / 2))
-      : globalStage >= 8 && mechanic === 'odd_color'
-        ? Math.min(4, Math.floor(globalStage / 6))
-        : 0;
+    mechanic === 'tilt_water' || mechanic === 'tilt_blitz'
+      ? Math.min(Math.floor(total * 0.28), 2 + roundIndex + Math.floor(globalStage / 3))
+      : 0;
   const waterSet = new Set(indices.slice(targetCount, targetCount + waterCount));
 
-  // Tilt angle becomes subtler on higher stages (38° -> 10°), and decoys also wobble slightly on Stage 6+
-  const tiltAngle = Math.max(10, 38 - Math.floor((globalStage - 1) * 1.3));
+  // Tilt angle becomes subtler on higher stages and rounds (36° -> 10°)
+  const tiltAngle = Math.max(10, 36 - Math.floor((globalStage - 1) * 1.2) - roundIndex * 3);
   const cells: SpotterCellData[] = [];
 
   for (let i = 0; i < total; i++) {
     const isTarget = targetSet.has(i);
     const isWater = waterSet.has(i);
-    if (mechanic === 'odd_color') {
-      const baseTheme = decoyPool[0];
-      cells.push({
-        themeId: isTarget ? targetThemeId : baseTheme,
-        rotateDeg: 0,
-        scale: 1,
-        isWater,
-      });
-    } else if (mechanic === 'odd_tilt') {
-      const decoyTilt = globalStage >= 6 ? Math.round((rand() - 0.5) * 10) : 0;
-      cells.push({
-        themeId: targetThemeId,
-        rotateDeg: isTarget ? (rand() < 0.5 ? tiltAngle : -tiltAngle) : decoyTilt,
-        scale: isTarget && globalStage >= 4 ? 0.85 : 1,
-        isWater: false,
-      });
-    } else if (mechanic === 'memory_match') {
-      cells.push({
-        themeId: isTarget
-          ? targetThemeId
-          : decoyPool[Math.floor(rand() * decoyPool.length)],
-        rotateDeg: 0,
-        scale: 1,
-        isWater: false,
-      });
-    } else {
-      cells.push({
-        themeId: isTarget
-          ? targetThemeId
-          : decoyPool[Math.floor(rand() * decoyPool.length)],
-        rotateDeg: 0,
-        scale: 1,
-        isWater,
-      });
-    }
+    const decoyTilt =
+      globalStage >= 5 || roundIndex >= 1 ? Math.round((rand() - 0.5) * 8) : 0;
+    cells.push({
+      themeId: targetThemeId,
+      rotateDeg: isTarget ? (rand() < 0.5 ? tiltAngle : -tiltAngle) : decoyTilt,
+      scale: isTarget && (globalStage >= 4 || roundIndex >= 2) ? 0.88 : 1,
+      isWater,
+    });
   }
 
-  const timeSeconds = Math.max(8, 14 - Math.floor((globalStage - 1) / 5) - roundIndex);
+  const timeSeconds = Math.max(8, 15 - Math.floor((globalStage - 1) / 5) - roundIndex);
   const shuffleMs =
-    mechanic === 'water_chaos'
-      ? Math.max(550, 1250 - (globalStage - 1) * 24)
-      : mechanic === 'memory_match' || globalStage >= 4
-        ? Math.max(700, 1550 - (globalStage - 1) * 20)
+    mechanic === 'tilt_blitz'
+      ? Math.max(600, 1300 - (globalStage - 1) * 22)
+      : mechanic === 'tilt_swap' || mechanic === 'tilt_water'
+        ? Math.max(800, 1700 - (globalStage - 1) * 18)
         : 0;
-  const memoryHideMs =
-    mechanic === 'memory_match' ? Math.max(950, 1950 - (globalStage - 1) * 30) : 0;
+  const memoryHideMs = 0;
 
   return {
     mechanic,
@@ -370,7 +335,6 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
   const [foundCells, setFoundCells] = useState<Set<number>>(new Set());
   const [wrongCells, setWrongCells] = useState<Set<number>>(new Set());
   const [hintActive, setHintActive] = useState(false);
-  const [memoryHidden, setMemoryHidden] = useState(false);
 
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const clearAllTimers = useCallback(() => {
@@ -394,11 +358,6 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
       setFoundCells(new Set());
       setWrongCells(new Set());
       setHintActive(false);
-      setMemoryHidden(false);
-      if (next.memoryHideMs > 0) {
-        const t = setTimeout(() => setMemoryHidden(true), next.memoryHideMs);
-        timersRef.current.push(t);
-      }
     },
     [clearAllTimers, level, stageId]
   );
@@ -526,7 +485,6 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
     if (!consumeHint()) return;
     playSoundEffect('blast', soundEnabled);
     setHintActive(true);
-    setMemoryHidden(false);
   }, [consumeHint, hintActive, hintsRemaining, isPlaying, soundEnabled]);
 
   const navigateAfterClear = useCallback(() => {
@@ -558,13 +516,13 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
   const cellSize = Math.max(38, Math.floor((maxBoard - gap * (roundData.gridSize - 1)) / roundData.gridSize));
 
   const mechanicLabel =
-    roundData.mechanic === 'odd_color'
-      ? 'COLOR SPOT'
-      : roundData.mechanic === 'odd_tilt'
-        ? 'TILT SPOT'
-        : roundData.mechanic === 'memory_match'
-          ? 'MEMORY MATCH'
-          : 'CHAOS TRAPS';
+    roundData.mechanic === 'tilt_basic'
+      ? 'TILT SPOT'
+      : roundData.mechanic === 'tilt_swap'
+        ? 'TILT SWAP'
+        : roundData.mechanic === 'tilt_water'
+          ? 'TILT + WATER'
+          : 'TILT BLITZ';
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -597,30 +555,13 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
           </View>
 
           <View style={styles.promptCard}>
-            {roundData.mechanic === 'odd_color' ? (
-              <Text style={styles.promptTitle}>
-                Spot {roundData.targetIndices.length > 1 ? `ALL ${roundData.targetIndices.length}` : 'the'}{' '}
-                <Text style={{ color: '#D93829' }}>DIFFERENT COLOR</Text> Spark!
-              </Text>
-            ) : roundData.mechanic === 'odd_tilt' ? (
-              <Text style={styles.promptTitle}>
-                Spot {roundData.targetIndices.length > 1 ? `ALL ${roundData.targetIndices.length}` : 'the'}{' '}
-                <Text style={{ color: '#7C3AED' }}>TILTED</Text> Spark!
-              </Text>
-            ) : (
-              <View style={styles.matchRow}>
-                <Text style={styles.promptTitle}>
-                  Find {roundData.targetIndices.length}× Spark{roundData.mechanic === 'water_chaos' ? ' (Avoid Water!)' : ''}:
-                </Text>
-                {memoryHidden ? (
-                  <View style={styles.mysteryBox}>
-                    <Text style={styles.mysteryText}>?</Text>
-                  </View>
-                ) : (
-                  <ThemedSparkPersonSvg size={36} themeId={roundData.targetThemeId} />
-                )}
-              </View>
-            )}
+            <Text style={styles.promptTitle}>
+              Spot {roundData.targetIndices.length > 1 ? `ALL ${roundData.targetIndices.length}` : 'the'}{' '}
+              <Text style={{ color: '#7C3AED' }}>TILTED</Text> Spark
+              {roundData.mechanic === 'tilt_water' || roundData.mechanic === 'tilt_blitz'
+                ? ' (Avoid Water!)'
+                : '!'}
+            </Text>
           </View>
 
           <View style={{ gap }}>
@@ -651,11 +592,9 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
           <View style={styles.controlsRow}>
             <HintButton hintsRemaining={hintsRemaining} onPress={handleHint} />
             <Text style={styles.hintCaption}>
-              {roundData.mechanic === 'memory_match'
-                ? 'Memorize the target before it hides!'
-                : roundData.mechanic === 'water_chaos'
-                  ? 'Avoid Water traps while Spark swaps!'
-                  : 'Hint highlights the target Spark!'}
+              {roundData.shuffleMs > 0
+                ? 'Spot the tilted Spark while tiles swap!'
+                : 'Hint highlights a tilted Spark!'}
             </Text>
           </View>
         </View>

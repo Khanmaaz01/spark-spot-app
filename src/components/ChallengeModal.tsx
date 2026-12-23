@@ -122,8 +122,8 @@ const MODE_GUIDES: Record<string, string[]> = {
     'Tap LIGHT MATCH! to ignite the chain — clear all 4 rounds using your 3 hearts (♥)!',
   ],
   'Spark Spotter': [
-    'On Odd rounds, spot the 1 different 3D Spark Person hiding in the grid.',
-    'On Match rounds, find the exact Spark Person shown at the top!',
+    'All Spark Persons share the same look — spot the TILTED Spark Person(s)!',
+    'On higher rounds, tiles swap positions and Water traps appear (do not tap Water!).',
     'Clear all 4 increasingly larger grids before time runs out using your 3 hearts (♥)!',
   ],
   'Spark Pattern': [
