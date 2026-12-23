@@ -189,6 +189,64 @@ const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
   );
 };
 
+const CardSparkParticles: React.FC<{ color: string; isDark: boolean }> = ({ color, isDark }) => {
+  const op = isDark ? 0.36 : 0.22;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <View
+        style={{
+          position: 'absolute',
+          top: 14,
+          right: 18,
+          width: 7,
+          height: 7,
+          borderRadius: 1.5,
+          backgroundColor: color,
+          opacity: op,
+          transform: [{ rotate: '45deg' }],
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: 38,
+          left: 16,
+          width: 5,
+          height: 5,
+          borderRadius: 2.5,
+          backgroundColor: color,
+          opacity: op * 0.9,
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          bottom: 48,
+          right: 14,
+          width: 6,
+          height: 6,
+          borderRadius: 1.5,
+          backgroundColor: color,
+          opacity: op,
+          transform: [{ rotate: '45deg' }],
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          bottom: 22,
+          left: '46%',
+          width: 4,
+          height: 4,
+          borderRadius: 2,
+          backgroundColor: color,
+          opacity: op * 0.85,
+        }}
+      />
+    </View>
+  );
+};
+
 export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const { colors: _themeColors, darkModeEnabled } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
@@ -348,10 +406,12 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           ]}
         >
           <View style={styles.heroSheen} />
+          <CardSparkParticles color={darkModeEnabled ? '#C084FC' : '#7C3AED'} isDark={darkModeEnabled} />
 
-          <View style={styles.heroTop}>
-            <View style={styles.heroInfo}>
+          <View style={styles.heroSplitRow}>
+            <View style={styles.heroLeftCol}>
               <View style={styles.quickPlayBadge}>
+                <Ionicons name="flash" size={10} color="#FDE047" />
                 <Text style={styles.quickPlayBadgeText}>QUICK PLAY</Text>
               </View>
               <Text
@@ -368,44 +428,58 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               >
                 Level {currentLevel} of {TOTAL_LEVELS} • Stage {currentStats.unlockedStage}
               </Text>
+
+              <View
+                style={[
+                  styles.heroProgressTrack,
+                  !darkModeEnabled && { backgroundColor: '#EDE9FE' },
+                ]}
+              >
+                <View style={[styles.heroProgressFill, { width: `${heroProgressPct}%` }]} />
+              </View>
+
+              <Pressable
+                onPress={handleContinue}
+                style={({ pressed }) => [styles.playBtn, pressed && styles.pressed]}
+              >
+                <Ionicons name="play-circle" size={20} color="#1E1B18" />
+                <Text
+                  style={styles.playBtnText}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                >
+                  PLAY STAGE {currentStats.unlockedStage}!
+                </Text>
+              </Pressable>
             </View>
 
-            <Animated.View style={[styles.heroArt, heroAnimStyle]}>
-              <HeroModeArtwork mode={selectedMode} />
-            </Animated.View>
-          </View>
+            <View style={styles.heroRightCol}>
+              <Animated.View style={[styles.heroArtSeamless, heroAnimStyle]}>
+                <View
+                  style={{
+                    position: 'absolute',
+                    width: 78,
+                    height: 78,
+                    borderRadius: 39,
+                    backgroundColor: darkModeEnabled ? 'rgba(168,85,247,0.22)' : 'rgba(124,58,237,0.12)',
+                  }}
+                />
+                <HeroModeArtwork mode={selectedMode} />
+              </Animated.View>
 
-          <View style={styles.heroProgressTrack}>
-            <View style={[styles.heroProgressFill, { width: `${heroProgressPct}%` }]} />
-          </View>
-
-          <View style={styles.heroActions}>
-            <Pressable
-              onPress={handleContinue}
-              style={({ pressed }) => [styles.playBtn, pressed && styles.pressed]}
-            >
-              <Ionicons name="play-circle" size={21} color="#1E1B18" />
-              <Text
-                style={styles.playBtnText}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.7}
+              <Pressable
+                onPress={() => handleOpenMode(selectedMode)}
+                style={({ pressed }) => [
+                  styles.stagesBtn,
+                  !darkModeEnabled && { backgroundColor: '#F3E8FF', borderColor: '#C4B5FD', borderBottomColor: '#A78BFA' },
+                  pressed && styles.pressed,
+                ]}
+                accessibilityLabel="Open stage select"
               >
-                PLAY STAGE {currentStats.unlockedStage}!
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => handleOpenMode(selectedMode)}
-              style={({ pressed }) => [
-                styles.stagesBtn,
-                !darkModeEnabled && { backgroundColor: '#F3E8FF', borderColor: '#C4B5FD', borderBottomColor: '#A78BFA' },
-                pressed && styles.pressed,
-              ]}
-              accessibilityLabel="Open stage select"
-            >
-              <Ionicons name="grid" size={19} color={darkModeEnabled ? '#FFFFFF' : '#6D28D9'} />
-            </Pressable>
+                <Ionicons name="grid" size={19} color={darkModeEnabled ? '#FFFFFF' : '#6D28D9'} />
+              </Pressable>
+            </View>
           </View>
         </View>
 
@@ -446,6 +520,9 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                   pressed && styles.pressed,
                 ]}
               >
+                {/* Spark diamond & dot particles */}
+                <CardSparkParticles color={card.accent} isDark={darkModeEnabled} />
+
                 {/* Seamless full-card artwork stage (matches reference UI) */}
                 <View
                   style={{
@@ -708,23 +785,32 @@ const makeStyles = (COLORS: ThemeColors) =>
       height: 3,
       backgroundColor: 'rgba(192,132,252,0.35)',
     },
-    heroTop: {
+    heroSplitRow: {
       flexDirection: 'row',
-      alignItems: 'center',
+      alignItems: 'stretch',
+      justifyContent: 'space-between',
+      gap: 12,
+    },
+    heroLeftCol: {
+      flex: 1,
+      minWidth: 0,
+      justifyContent: 'space-between',
+    },
+    heroRightCol: {
+      alignItems: 'flex-end',
       justifyContent: 'space-between',
       gap: 10,
     },
-    heroInfo: {
-      flex: 1,
-      minWidth: 0,
-    },
     quickPlayBadge: {
       alignSelf: 'flex-start',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
       backgroundColor: '#F43F5E',
       paddingHorizontal: 10,
-      paddingVertical: 3,
+      paddingVertical: 3.5,
       borderRadius: 999,
-      marginBottom: 7,
+      marginBottom: 6,
     },
     quickPlayBadgeText: {
       fontSize: 9.5,
@@ -733,65 +819,55 @@ const makeStyles = (COLORS: ThemeColors) =>
       letterSpacing: 0.9,
     },
     heroLevelText: {
-      fontSize: 23,
+      fontSize: 21,
       fontWeight: '900',
       color: '#FFFFFF',
-      letterSpacing: 0.8,
+      letterSpacing: 0.6,
     },
     heroProgressText: {
-      fontSize: 12.5,
+      fontSize: 12,
       fontWeight: '700',
       color: '#FDE047',
-      marginTop: 3,
+      marginTop: 2,
     },
-    heroArt: {
-      width: 88,
-      height: 78,
+    heroArtSeamless: {
+      width: 92,
+      height: 82,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: 'rgba(255,255,255,0.08)',
-      borderRadius: 20,
-      borderWidth: 1.5,
-      borderColor: 'rgba(255,255,255,0.14)',
     },
     heroProgressTrack: {
-      height: 9,
-      borderRadius: 5,
-      backgroundColor: 'rgba(255,255,255,0.14)',
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: 'rgba(255,255,255,0.16)',
       overflow: 'hidden',
-      marginTop: 16,
-      marginBottom: 16,
+      marginTop: 10,
+      marginBottom: 12,
     },
     heroProgressFill: {
       height: '100%',
       backgroundColor: '#FACC15',
-      borderRadius: 5,
-    },
-    heroActions: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 10,
+      borderRadius: 4,
     },
     playBtn: {
-      flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 8,
+      gap: 7,
       backgroundColor: '#FACC15',
-      borderRadius: 16,
+      borderRadius: 15,
       borderWidth: 1.5,
       borderColor: '#CA8A04',
       borderBottomWidth: 5,
       borderBottomColor: '#A16207',
-      paddingVertical: 12,
+      paddingVertical: 11,
       paddingHorizontal: 12,
     },
     playBtnText: {
-      fontSize: 14.5,
+      fontSize: 13.5,
       fontWeight: '900',
       color: '#1E1B18',
-      letterSpacing: 0.6,
+      letterSpacing: 0.5,
       flexShrink: 1,
     },
     stagesBtn: {
