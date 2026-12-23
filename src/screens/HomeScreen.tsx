@@ -19,7 +19,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Ellipse, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { AnimatedBackground } from '../components/AnimatedBackground';
 import { AdBannerBar } from '../components/AdManager';
@@ -51,12 +51,12 @@ interface ModeCardDef {
 }
 
 const MODE_CARDS: ModeCardDef[] = [
-  { mode: 'matchstick', title: 'Spark Match', tagline: 'Rotate & ignite!', tag: 'CLASSIC', icon: 'flame', accent: '#EF4444', iconBg: '#FFEBEE', darkBg: '#2D0E1B' },
-  { mode: 'spark', title: 'Spark Focus', tagline: 'Track the Spark!', tag: 'IQ', icon: 'scan', accent: '#8B5CF6', iconBg: '#F3E8FF', darkBg: '#1F1042' },
-  { mode: 'fireleap', title: 'Spark Finder', tagline: 'Find the box!', tag: 'IQ', icon: 'eye', accent: '#F59E0B', iconBg: '#FEF3C7', darkBg: '#2D160B' },
-  { mode: 'sparkjump', title: 'Spark Spotter', tagline: 'Spot odd Spark!', tag: 'BRAIN', icon: 'sparkles', accent: '#10B981', iconBg: '#D1FAE5', darkBg: '#0B281E' },
-  { mode: 'sparkpattern', title: 'Spark Pattern', tagline: 'Remember order!', tag: 'MEMORY', icon: 'apps', accent: '#EC4899', iconBg: '#FCE7F3', darkBg: '#2E0E26' },
-  { mode: 'sparkreflex', title: 'Spark Reflex', tagline: 'Catch Sparks!', tag: 'SPEED', icon: 'flash', accent: '#0EA5E9', iconBg: '#E0F2FE', darkBg: '#0C1F38' },
+  { mode: 'matchstick', title: 'Spark Match', tagline: 'Rotate & ignite!', tag: 'CLASSIC', icon: 'flame', accent: '#EF4444', iconBg: '#FFEBEE', darkBg: '#3B0B1B' },
+  { mode: 'spark', title: 'Spark Focus', tagline: 'Track the Spark!', tag: 'IQ', icon: 'scan', accent: '#8B5CF6', iconBg: '#F3E8FF', darkBg: '#210E4B' },
+  { mode: 'fireleap', title: 'Spark Finder', tagline: 'Find the box!', tag: 'IQ', icon: 'eye', accent: '#F59E0B', iconBg: '#FEF3C7', darkBg: '#381706' },
+  { mode: 'sparkjump', title: 'Spark Spotter', tagline: 'Spot odd Spark!', tag: 'BRAIN', icon: 'sparkles', accent: '#10B981', iconBg: '#D1FAE5', darkBg: '#072B1C' },
+  { mode: 'sparkpattern', title: 'Spark Pattern', tagline: 'Remember order!', tag: 'MEMORY', icon: 'apps', accent: '#EC4899', iconBg: '#FCE7F3', darkBg: '#3B0A2E' },
+  { mode: 'sparkreflex', title: 'Spark Reflex', tagline: 'Catch Sparks!', tag: 'SPEED', icon: 'flash', accent: '#0EA5E9', iconBg: '#E0F2FE', darkBg: '#072244' },
 ];
 
 const MODE_NAMES: Record<GameMode, string> = {
@@ -122,18 +122,18 @@ const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
   if (mode === 'sparkjump') {
     return (
       <Svg width={74} height={64} viewBox="0 0 74 64">
-        <Rect x={10} y={8} width={24} height={22} rx={6} fill="#FFF8EE" stroke="#E6D6C1" strokeWidth={1.5} />
-        <Rect x={40} y={8} width={24} height={22} rx={6} fill="#FEF3C7" stroke="#F59E0B" strokeWidth={1.8} />
-        <Rect x={10} y={34} width={24} height={22} rx={6} fill="#FFF8EE" stroke="#E6D6C1" strokeWidth={1.5} />
-        <Rect x={40} y={34} width={24} height={22} rx={6} fill="#FFF8EE" stroke="#E6D6C1" strokeWidth={1.5} />
-        <Circle cx={22} cy={19} r={5.5} fill="#E63928" />
-        <Circle cx={22} cy={13} r={3} fill="#FFCA28" />
-        <Circle cx={22} cy={45} r={5.5} fill="#E63928" />
-        <Circle cx={22} cy={39} r={3} fill="#FFCA28" />
-        <Circle cx={52} cy={45} r={5.5} fill="#E63928" />
-        <Circle cx={52} cy={39} r={3} fill="#FFCA28" />
-        <Circle cx={54} cy={19} r={5.5} fill="#E63928" />
-        <Circle cx={58} cy={14} r={3.2} fill="#10B981" />
+        <Rect x={11} y={7} width={23} height={22} rx={6} fill="#FFFFFF" stroke="#D1FAE5" strokeWidth={1.4} />
+        <Rect x={40} y={7} width={23} height={22} rx={6} fill="#FFFFFF" stroke="#D1FAE5" strokeWidth={1.4} />
+        <Rect x={11} y={35} width={23} height={22} rx={6} fill="#FFFFFF" stroke="#D1FAE5" strokeWidth={1.4} />
+        <Rect x={40} y={35} width={23} height={22} rx={6} fill="#FFFFFF" stroke="#D1FAE5" strokeWidth={1.4} />
+        <Circle cx={22.5} cy={18} r={5.5} fill="#EF4444" />
+        <Circle cx={22.5} cy={15} r={2.5} fill="#FACC15" />
+        <Circle cx={51.5} cy={18} r={5.5} fill="#EF4444" />
+        <Circle cx={51.5} cy={15} r={2.5} fill="#FACC15" />
+        <Circle cx={22.5} cy={46} r={5.5} fill="#EF4444" />
+        <Circle cx={22.5} cy={43} r={2.5} fill="#FACC15" />
+        <Circle cx={53} cy={46} r={5.5} fill="#EF4444" />
+        <Circle cx={56} cy={42} r={2.8} fill="#10B981" />
       </Svg>
     );
   }
@@ -164,14 +164,27 @@ const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
     );
   }
   return (
-    <Svg width={74} height={64} viewBox="0 0 74 64">
-      <Line x1={18} y1={46} x2={37} y2={46} stroke="#C98E4B" strokeWidth={6} strokeLinecap="round" />
-      <Line x1={37} y1={46} x2={37} y2={18} stroke="#C98E4B" strokeWidth={6} strokeLinecap="round" />
-      <Line x1={37} y1={18} x2={56} y2={18} stroke="#FFB74D" strokeWidth={6} strokeLinecap="round" />
-      <Circle cx={18} cy={46} r={9} fill="#E65100" />
-      <Path d="M18 39 C21 42, 22 45, 20 48 C19 50, 17 50, 16 48 C14 45, 15 42, 18 39 Z" fill="#FFCA28" />
-      <Circle cx={56} cy={18} r={9} fill="#43A047" stroke="#A5D6A7" strokeWidth={2} />
-      <Circle cx={56} cy={18} r={3.5} fill="#FFFFFF" />
+    <Svg width={78} height={64} viewBox="0 0 78 64">
+      <Path
+        d="M17 47 L38 47 L38 17 L60 17"
+        fill="none"
+        stroke="#B45309"
+        strokeWidth={9}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M17 45 L38 45 L38 15 L60 15"
+        fill="none"
+        stroke="#FBBF24"
+        strokeWidth={6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx={17} cy={46} r={9.5} fill="#EF4444" stroke="#FCA5A5" strokeWidth={2} />
+      <Circle cx={17} cy={46} r={3.5} fill="#FFFFFF" />
+      <Circle cx={60} cy={16} r={10.5} fill="#22C55E" stroke="#BBF7D0" strokeWidth={2} />
+      <Circle cx={60} cy={16} r={4} fill="#FFFFFF" />
     </Svg>
   );
 };
@@ -427,20 +440,21 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                   pressed && styles.pressed,
                 ]}
               >
-                {/* Stage preview window */}
+                {/* Seamless full-card artwork stage (matches reference UI) */}
                 <View
-                  style={[
-                    styles.modePreview,
-                    {
-                      backgroundColor: isDarkBg ? 'rgba(14,8,33,0.45)' : 'rgba(255,255,255,0.65)',
-                      borderColor: `${card.accent}66`,
-                    },
-                  ]}
+                  style={{
+                    width: '100%',
+                    height: 82,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: 4,
+                    position: 'relative',
+                  }}
                 >
                   <View
                     style={[
                       styles.modePreviewGlow,
-                      { backgroundColor: `${card.accent}36` },
+                      { backgroundColor: `${card.accent}3D`, width: 72, height: 72, borderRadius: 36 },
                     ]}
                   />
                   <HeroModeArtwork mode={card.mode} />
@@ -448,7 +462,12 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                   <View
                     style={[
                       styles.modeTagChip,
-                      { backgroundColor: isDarkBg ? `${card.accent}38` : '#FFFFFF', borderColor: card.accent },
+                      {
+                        top: 0,
+                        left: 0,
+                        backgroundColor: isDarkBg ? `${card.accent}38` : '#FFFFFF',
+                        borderColor: card.accent,
+                      },
                     ]}
                   >
                     <Text style={[styles.modeTagChipText, { color: isDarkBg ? '#FFFFFF' : card.accent }]}>
@@ -456,7 +475,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                     </Text>
                   </View>
 
-                  <View style={styles.modeLevelPill}>
+                  <View style={[styles.modeLevelPill, { top: 0, right: 0 }]}>
                     <Text style={styles.modeLevelPillText}>
                       LV.{mData.currentLevel}
                     </Text>
