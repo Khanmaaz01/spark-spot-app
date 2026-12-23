@@ -277,8 +277,8 @@ const SpotterCell3DInner: React.FC<SpotterCell3DProps> = ({
             pointerEvents="none"
             style={{
               position: 'absolute',
-              bottom: -4,
-              right: -4,
+              top: '46%',
+              left: '40%',
             }}
           >
             <TutorialHandSvg size={30} />
@@ -566,9 +566,9 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
           </View>
 
           <FirstStageGuideBanner
-            visible={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
+            visible={level === 1 && stageId <= 3 && !guideSkipped}
             text="Tap the TILTED Spark Person!"
-            onSkip={() => setGuideSkipped(true)}
+            onSkip={stageId > 1 ? () => setGuideSkipped(true) : undefined}
           />
 
           <View style={{ gap }}>
@@ -578,7 +578,7 @@ const SparkSpotterContent: React.FC<Props> = ({ navigation, route }) => {
                   const idx = r * roundData.gridSize + c;
                   const isTarget = roundData.targetIndices.includes(idx);
                   const isTutorial =
-                    level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped && isTarget;
+                    level === 1 && stageId <= 3 && !guideSkipped && isTarget;
                   return (
                     <SpotterCell3D
                       key={c}

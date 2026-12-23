@@ -564,13 +564,13 @@ export const FireLeapScreen: React.FC<Props> = ({ navigation, route }) => {
       )}
 
       <FirstStageGuideBanner
-        visible={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
+        visible={level === 1 && stageId <= 3 && !guideSkipped}
         text={
           phase === 'pick'
             ? 'Tap the glowing Matchbox!'
             : 'Watch which box Spark hides in!'
         }
-        onSkip={() => setGuideSkipped(true)}
+        onSkip={stageId > 1 ? () => setGuideSkipped(true) : undefined}
       />
 
       {/* Spotlight Arena with 3D Matchstick Boxes */}
@@ -588,8 +588,7 @@ export const FireLeapScreen: React.FC<Props> = ({ navigation, route }) => {
               isHinted={
                 hintBoxId === boxId ||
                 (level === 1 &&
-                  stageId <= 2 &&
-                  roundIndex === 0 &&
+                  stageId <= 3 &&
                   !guideSkipped &&
                   phase === 'pick' &&
                   config.initialSparkIndices.includes(boxId) &&

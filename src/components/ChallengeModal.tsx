@@ -1370,31 +1370,31 @@ export const TutorialHandSvg: React.FC<TutorialHandSvgProps> = ({ size = 34 }) =
   }, [tap]);
 
   const handStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: tap.value }],
+    transform: [{ translateY: tap.value }, { rotate: '-15deg' }],
   }));
 
   return (
     <Animated.View pointerEvents="none" style={handStyle}>
       <Svg width={size} height={size} viewBox="0 0 48 48">
-        {/* Tap ripple ring under fingertip */}
+        {/* Tap ripple ring centered on index fingertip */}
         <Circle
-          cx="18"
-          cy="10"
+          cx="22"
+          cy="9"
           r="7"
-          fill="rgba(251, 191, 36, 0.35)"
+          fill="rgba(251, 191, 36, 0.38)"
           stroke="#F59E0B"
           strokeWidth="2"
         />
-        {/* White-gloved pointer hand */}
+        {/* White-gloved pointer hand pointing upward-left toward center */}
         <Path
-          d="M18 8 C19.8 8 21.2 9.4 21.2 11.2 L21.2 21.5 C22.2 20.8 23.6 20.8 24.8 21.4 C25.7 21.9 26.3 22.6 26.6 23.4 C27.6 22.8 29 22.8 30.1 23.4 C31 23.9 31.6 24.7 31.9 25.6 C32.9 25.2 34.1 25.3 35.1 26 C36.2 26.8 36.8 28.1 36.8 29.6 L36.8 35.2 C36.8 40.4 32.6 44 27.2 44 L22.5 44 C18.8 44 15.6 41.9 13.7 38.6 L9.6 31.2 C8.7 29.6 9.3 27.6 10.9 26.7 C12.4 25.9 14.3 26.4 15.2 27.9 L15.2 11.2 C15.2 9.4 16.4 8 18 8 Z"
+          d="M22 7 C23.8 7 25.2 8.4 25.2 10.2 L25.2 21.5 C26.2 20.8 27.6 20.8 28.8 21.4 C29.7 21.9 30.3 22.6 30.6 23.4 C31.6 22.8 33 22.8 34.1 23.4 C35 23.9 35.6 24.7 35.9 25.6 C36.9 25.2 38.1 25.3 39.1 26 C40.2 26.8 40.8 28.1 40.8 29.6 L40.8 35.2 C40.8 40.4 36.6 44 31.2 44 L26.5 44 C22.8 44 19.6 41.9 17.7 38.6 L13.6 31.2 C12.7 29.6 13.3 27.6 14.9 26.7 C16.4 25.9 18.3 26.4 19.2 27.9 L19.2 10.2 C19.2 8.4 20.4 7 22 7 Z"
           fill="#FFFFFF"
           stroke="#1E1B18"
           strokeWidth="2.4"
           strokeLinejoin="round"
         />
         <Path
-          d="M21.2 22 L21.2 27 M26.6 23.8 L26.6 28.5 M31.8 25.8 L31.8 30"
+          d="M25.2 22 L25.2 27 M30.6 23.8 L30.6 28.5 M35.8 25.8 L35.8 30"
           stroke="#1E1B18"
           strokeWidth="1.8"
           strokeLinecap="round"

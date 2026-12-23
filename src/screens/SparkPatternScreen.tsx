@@ -205,7 +205,7 @@ const PatternCell3DInner: React.FC<PatternCell3DProps> = ({
         ) : isHint ? (
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
             <ThemedSparkPersonSvg size={Math.max(30, cellSize * 0.56)} themeId={sparkSkinId} />
-            <View pointerEvents="none" style={{ position: 'absolute', bottom: -6, right: -6 }}>
+            <View pointerEvents="none" style={{ position: 'absolute', top: '46%', left: '40%' }}>
               <TutorialHandSvg size={28} />
             </View>
           </View>
@@ -488,13 +488,13 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
           <Text style={styles.instruction}>{statusMsg}</Text>
 
           <FirstStageGuideBanner
-            visible={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
+            visible={level === 1 && stageId <= 3 && !guideSkipped}
             text={
               phase === 'watch'
                 ? 'Watch the order Spark pops up!'
                 : 'Tap the glowing pad in exact order!'
             }
-            onSkip={() => setGuideSkipped(true)}
+            onSkip={stageId > 1 ? () => setGuideSkipped(true) : undefined}
           />
 
           <View style={{ gap }}>
@@ -504,8 +504,7 @@ const SparkPatternContent: React.FC<Props> = ({ navigation, route }) => {
                   const idx = r * roundData.gridSize + c;
                   const isTutorial =
                     level === 1 &&
-                    stageId <= 2 &&
-                    roundIndex === 0 &&
+                    stageId <= 3 &&
                     !guideSkipped &&
                     phase === 'recall' &&
                     roundData.sequence[userStep] === idx;

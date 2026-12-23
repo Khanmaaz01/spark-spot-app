@@ -268,8 +268,8 @@ const ReflexBox3DInner: React.FC<ReflexBox3DProps> = ({
           pointerEvents="none"
           style={{
             position: 'absolute',
-            bottom: -4,
-            right: -4,
+            top: '46%',
+            left: '40%',
           }}
         >
           <TutorialHandSvg size={28} />
@@ -568,9 +568,9 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
           </Text>
 
           <FirstStageGuideBanner
-            visible={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
+            visible={level === 1 && stageId <= 3 && !guideSkipped}
             text="Tap Spark Person, avoid Water!"
-            onSkip={() => setGuideSkipped(true)}
+            onSkip={stageId > 1 ? () => setGuideSkipped(true) : undefined}
           />
 
           <View style={{ gap }}>
@@ -584,7 +584,7 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
                       cellSize={cellSize}
                       state={cells[idx] ?? 'empty'}
                       isDark={isDark}
-                      isTutorial={level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped}
+                      isTutorial={level === 1 && stageId <= 3 && !guideSkipped}
                       sparkSkinId={sparkSkinId}
                       onPress={() => handleCellPress(idx)}
                     />

@@ -225,8 +225,8 @@ const MatchTileInner: React.FC<MatchTileProps> = ({
           pointerEvents="none"
           style={{
             position: 'absolute',
-            bottom: -4,
-            right: -4,
+            top: '46%',
+            left: '40%',
           }}
         >
           <TutorialHandSvg size={32} />
@@ -537,7 +537,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
     navigateAfterClear();
   }, [adsEnabled, interstitialEveryN, navigateAfterClear, stageId]);
 
-  const showStageGuide = level === 1 && stageId <= 2 && roundIndex === 0 && !guideSkipped;
+  const showStageGuide = level === 1 && stageId <= 3 && !guideSkipped;
 
   const tutorialTargetCoord = useMemo(() => {
     if (!showStageGuide || isIgniting) return null;
@@ -609,7 +609,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
                 ? 'Step 2: Now tap LIGHT MATCH!'
                 : 'Step 1: Tap the glowing matchstick!'
             }
-            onSkip={() => setGuideSkipped(true)}
+            onSkip={stageId > 1 ? () => setGuideSkipped(true) : undefined}
           />
 
           {/* Matchstick Grid Board */}
@@ -691,8 +691,8 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
                     : 'LIGHT MATCH!'}
               </Text>
               {tutorialTargetCoord === 'IGNITE' && !isIgniting && (
-                <View pointerEvents="none" style={{ position: 'absolute', right: 8, top: -10 }}>
-                  <TutorialHandSvg size={30} />
+                <View pointerEvents="none" style={{ position: 'absolute', right: 16, bottom: -10 }}>
+                  <TutorialHandSvg size={32} />
                 </View>
               )}
             </Pressable>
