@@ -82,10 +82,12 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
   const mechanics: RoundMechanic[] = ['odd_color', 'odd_tilt', 'memory_match', 'water_chaos'];
   const mechanic = mechanics[roundIndex % mechanics.length];
 
-  let gridSize = 3;
-  if (globalStage >= 10) {
+  let gridSize = 4;
+  if (globalStage >= 15) {
+    gridSize = roundIndex >= 2 ? 7 : 6;
+  } else if (globalStage >= 5) {
     gridSize = roundIndex >= 2 ? 6 : 5;
-  } else if (globalStage >= 3) {
+  } else if (globalStage >= 2) {
     gridSize = roundIndex === 0 ? 4 : roundIndex <= 2 ? 5 : 6;
   } else {
     gridSize = roundIndex === 0 ? 3 : roundIndex <= 2 ? 4 : 5;
@@ -100,12 +102,12 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
 
   const targetCount =
     mechanic === 'odd_color'
-      ? globalStage >= 5 ? 2 : 1
+      ? Math.min(4, 1 + Math.floor(globalStage / 3))
       : mechanic === 'odd_tilt'
-        ? globalStage >= 8 ? 2 : 1
+        ? Math.min(3, 1 + Math.floor(globalStage / 5))
         : mechanic === 'memory_match'
-          ? Math.min(3, 2 + Math.floor(globalStage / 15))
-          : Math.min(4, 2 + Math.floor(globalStage / 10));
+          ? Math.min(5, 2 + Math.floor(globalStage / 6))
+          : Math.min(5, 2 + Math.floor(globalStage / 4));
 
   const indices = Array.from({ length: total }, (_, i) => i);
   for (let i = indices.length - 1; i > 0; i--) {
@@ -119,12 +121,14 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
 
   const waterCount =
     mechanic === 'water_chaos'
-      ? Math.min(Math.floor(total * 0.28), 3 + Math.floor(globalStage / 4))
-      : 0;
+      ? Math.min(Math.floor(total * 0.34), 4 + Math.floor(globalStage / 2))
+      : globalStage >= 8 && mechanic === 'odd_color'
+        ? Math.min(4, Math.floor(globalStage / 6))
+        : 0;
   const waterSet = new Set(indices.slice(targetCount, targetCount + waterCount));
 
-  // Tilt angle becomes subtler on higher stages (45° -> 12°)
-  const tiltAngle = Math.max(12, 46 - Math.floor((globalStage - 1) * 1.4));
+  // Tilt angle becomes subtler on higher stages (38° -> 10°), and decoys also wobble slightly on Stage 6+
+  const tiltAngle = Math.max(10, 38 - Math.floor((globalStage - 1) * 1.3));
   const cells: SpotterCellData[] = [];
 
   for (let i = 0; i < total; i++) {
@@ -136,13 +140,14 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
         themeId: isTarget ? targetThemeId : baseTheme,
         rotateDeg: 0,
         scale: 1,
-        isWater: false,
+        isWater,
       });
     } else if (mechanic === 'odd_tilt') {
+      const decoyTilt = globalStage >= 6 ? Math.round((rand() - 0.5) * 10) : 0;
       cells.push({
         themeId: targetThemeId,
-        rotateDeg: isTarget ? (rand() < 0.5 ? tiltAngle : -tiltAngle) : 0,
-        scale: isTarget && globalStage >= 6 ? 0.82 : 1,
+        rotateDeg: isTarget ? (rand() < 0.5 ? tiltAngle : -tiltAngle) : decoyTilt,
+        scale: isTarget && globalStage >= 4 ? 0.85 : 1,
         isWater: false,
       });
     } else if (mechanic === 'memory_match') {
@@ -166,14 +171,15 @@ function buildSpotterRound(level: number, stageId: number, roundIndex: number): 
     }
   }
 
-  const timeSeconds = Math.max(8, 17 - Math.floor((globalStage - 1) / 4) - roundIndex);
+  const timeSeconds = Math.max(8, 14 - Math.floor((globalStage - 1) / 5) - roundIndex);
   const shuffleMs =
     mechanic === 'water_chaos'
-      ? Math.max(650, 1600 - (globalStage - 1) * 24)
-      : mechanic === 'memory_match' && globalStage >= 2
-        ? Math.max(850, 2000 - (globalStage - 1) * 18)
+      ? Math.max(550, 1250 - (globalStage - 1) * 24)
+      : mechanic === 'memory_match' || globalStage >= 4
+        ? Math.max(700, 1550 - (globalStage - 1) * 20)
         : 0;
-  const memoryHideMs = mechanic === 'memory_match' ? 2400 : 0;
+  const memoryHideMs =
+    mechanic === 'memory_match' ? Math.max(950, 1950 - (globalStage - 1) * 30) : 0;
 
   return {
     mechanic,
