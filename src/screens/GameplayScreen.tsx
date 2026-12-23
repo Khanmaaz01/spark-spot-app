@@ -654,8 +654,8 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
             {statusMessage ? (
               <Text style={styles.statusText}>{statusMessage}</Text>
             ) : (
-              <Text style={styles.statusSubText}>
-                Water tiles block fire. Align the sticks and tap LIGHT MATCH!
+              <Text style={styles.statusSubText} numberOfLines={1} adjustsFontSizeToFit>
+                Align sticks from Flame to Target, then tap LIGHT MATCH!
               </Text>
             )}
           </View>
@@ -684,11 +684,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
                 adjustsFontSizeToFit
                 minimumFontScale={0.75}
               >
-                {isIgniting
-                  ? 'IGNITING...'
-                  : tutorialTargetCoord === 'IGNITE'
-                    ? 'TAP LIGHT MATCH!'
-                    : 'LIGHT MATCH!'}
+                {isIgniting ? 'IGNITING...' : 'LIGHT MATCH!'}
               </Text>
               {tutorialTargetCoord === 'IGNITE' && !isIgniting && (
                 <View pointerEvents="none" style={{ position: 'absolute', right: 16, bottom: -10 }}>
@@ -902,9 +898,10 @@ const makeStyles = (colors: ThemeColors) =>
     },
     igniteBtnText: {
       color: '#FFFFFF',
-      fontSize: 16,
+      fontSize: 15,
       fontWeight: '800',
-      letterSpacing: 0.8,
+      letterSpacing: 0.6,
+      flexShrink: 1,
     },
     resetRoundBtn: {
       width: 54,
