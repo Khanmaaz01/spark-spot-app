@@ -236,9 +236,9 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
    * so the cards never wrap into a single column or leave ragged rows.
    */
   const modeCardWidth = useMemo(() => {
-    if (width >= 340) return '31.8%' as const;
+    if (isTabletOrUnfolded && width >= 900) return '31.8%' as const;
     return '48.3%' as const;
-  }, [width]);
+  }, [isTabletOrUnfolded, width]);
 
   const handleContinue = () => {
     if (hapticsEnabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -307,8 +307,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             </Text>
           </View>
           <View style={[styles.walletPill, styles.walletPillHint]}>
-            <Ionicons name="bulb" size={13} color="#2C241E" />
-            <Text style={[styles.walletText, { color: '#2C241E' }]} numberOfLines={1}>
+            <Ionicons name="bulb" size={13} color="#FACC15" />
+            <Text style={[styles.walletText, { color: '#FFFFFF' }]} numberOfLines={1}>
               {hintsRemaining}
             </Text>
           </View>
@@ -443,7 +443,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 <View
                   style={{
                     width: '100%',
-                    height: 68,
+                    height: 82,
                     alignItems: 'center',
                     justifyContent: 'center',
                     marginBottom: 4,
@@ -453,7 +453,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                   <View
                     style={[
                       styles.modePreviewGlow,
-                      { backgroundColor: `${card.accent}3D`, width: 60, height: 60, borderRadius: 30 },
+                      { backgroundColor: `${card.accent}3D`, width: 72, height: 72, borderRadius: 36 },
                     ]}
                   />
                   <HeroModeArtwork mode={card.mode} />
@@ -839,11 +839,11 @@ const makeStyles = (COLORS: ThemeColors) =>
     },
     modeCard: {
       backgroundColor: '#181036',
-      borderRadius: 18,
+      borderRadius: 22,
       borderWidth: 1.5,
-      borderBottomWidth: 5,
-      padding: 7,
-      marginBottom: 10,
+      borderBottomWidth: 6,
+      padding: 10,
+      marginBottom: 12,
       overflow: 'hidden',
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 4 },
@@ -907,58 +907,58 @@ const makeStyles = (COLORS: ThemeColors) =>
       letterSpacing: 0.4,
     },
     modeTitle: {
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '900',
       color: '#FFFFFF',
-      paddingHorizontal: 2,
+      paddingHorizontal: 3,
     },
     modeTagline: {
-      fontSize: 9.5,
+      fontSize: 10.5,
       fontWeight: '600',
       color: 'rgba(255,255,255,0.72)',
-      paddingHorizontal: 2,
-      marginTop: 1,
-      marginBottom: 6,
+      paddingHorizontal: 3,
+      marginTop: 2,
+      marginBottom: 8,
     },
     modeProgressTrack: {
-      height: 4,
-      borderRadius: 2,
+      height: 5,
+      borderRadius: 3,
       backgroundColor: 'rgba(255,255,255,0.14)',
       overflow: 'hidden',
-      marginHorizontal: 2,
+      marginHorizontal: 3,
     },
     modeProgressFill: {
       height: '100%',
-      borderRadius: 2,
+      borderRadius: 3,
     },
     modeBottomRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginTop: 7,
-      paddingHorizontal: 2,
-      gap: 4,
+      marginTop: 9,
+      paddingHorizontal: 3,
+      gap: 6,
     },
     modeSub: {
-      fontSize: 9.5,
+      fontSize: 10.5,
       fontWeight: '800',
       flexShrink: 1,
     },
     modePlayPill: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 2,
-      paddingHorizontal: 6,
-      paddingVertical: 3,
-      borderRadius: 7,
-      borderBottomWidth: 3,
+      gap: 3,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 8,
+      borderBottomWidth: 3.5,
       borderBottomColor: 'rgba(0,0,0,0.35)',
     },
     modePlayText: {
-      fontSize: 8,
+      fontSize: 9,
       fontWeight: '900',
       color: '#FFFFFF',
-      letterSpacing: 0.4,
+      letterSpacing: 0.5,
     },
 
     /* ---------- SPIN BANNER ---------- */
