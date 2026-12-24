@@ -699,8 +699,11 @@ const makeStyles = (colors: ThemeColors) =>
     },
     infoRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
       alignItems: 'center',
-      gap: 8,
+      gap: 7,
+      width: '100%',
     },
     pill: {
       flexDirection: 'row',

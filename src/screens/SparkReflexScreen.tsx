@@ -548,9 +548,9 @@ const SparkReflexContent: React.FC<Props> = ({ navigation, route }) => {
 
         <View style={[styles.content, { maxWidth: maxContainerWidth }]}>
           <View style={styles.infoRow}>
-            <View style={styles.pill}>
-              <Ionicons name="flash" size={15} color="#0EA5E9" />
-              <Text style={styles.pillText}>
+            <View style={[styles.pill, { flexShrink: 1 }]}>
+              <Ionicons name="flash" size={14} color="#0EA5E9" />
+              <Text style={styles.pillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                 R{roundIndex + 1}/{ROUNDS_PER_STAGE} • {cfg.gridSize}×{cfg.gridSize} • {cfg.roundMode}
               </Text>
             </View>
@@ -693,24 +693,29 @@ const makeStyles = (colors: ThemeColors) =>
     },
     infoRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
       alignItems: 'center',
-      gap: 10,
+      gap: 7,
+      width: '100%',
     },
     pill: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 6,
+      gap: 5,
       backgroundColor: colors.cardBackground,
-      borderWidth: 1,
+      borderWidth: 1.5,
+      borderBottomWidth: 3,
       borderColor: colors.unlockedBorder,
-      paddingHorizontal: 12,
-      paddingVertical: 6,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
       borderRadius: 999,
     },
     pillText: {
-      fontSize: 13,
+      fontSize: 12,
       fontWeight: '700',
       color: colors.textPrimary,
+      flexShrink: 1,
     },
     instruction: {
       fontSize: 14,
