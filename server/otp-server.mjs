@@ -51,8 +51,8 @@ function requireAdmin(req, res, reqUrl) {
 }
 
 const DEFAULT_APP_CONFIG = {
-  adsEnabled: false,
-  bannerAdsEnabled: false,
+  adsEnabled: true,
+  bannerAdsEnabled: true,
   interstitialEveryNStages: 3,
   rewardedAdsEnabled: true,
   rewardedAdHints: 1,
@@ -60,10 +60,10 @@ const DEFAULT_APP_CONFIG = {
   blockHoldEnabled: true,
   blockFreeHolds: 2,
   blockAdHoldBonus: 1,
-  admobAndroidBannerId: '',
-  admobIosBannerId: '',
-  admobInterstitialId: '',
-  admobRewardedId: '',
+  admobAndroidBannerId: 'ca-app-pub-3940256099942544/6300978111',
+  admobIosBannerId: 'ca-app-pub-3940256099942544/2934735716',
+  admobInterstitialId: 'ca-app-pub-3940256099942544/1033173712',
+  admobRewardedId: 'ca-app-pub-3940256099942544/5224354917',
   announcementText: '',
   maintenanceMode: false,
   latestVersion: '1.0.0',
