@@ -1,14 +1,30 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Modal, NativeModules, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Modal,
+  NativeModules,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TurboModuleRegistry,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useGame } from '../context/GameContext';
 import { ThemeColors } from '../theme';
 
 type GoogleMobileAdsModuleType = typeof import('react-native-google-mobile-ads');
 
+function hasNativeAdMobModule(): boolean {
+  if (Platform.OS === 'web') return false;
+  return Boolean(
+    TurboModuleRegistry.get('RNGoogleMobileAdsModule') ||
+      (NativeModules as Record<string, unknown>)?.RNGoogleMobileAdsModule
+  );
+}
+
 function getGoogleMobileAds(): GoogleMobileAdsModuleType | null {
-  if (Platform.OS === 'web') return null;
-  if (!(NativeModules as Record<string, unknown>)?.RNGoogleMobileAdsModule) return null;
+  if (!hasNativeAdMobModule()) return null;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require('react-native-google-mobile-ads') as GoogleMobileAdsModuleType;
@@ -57,9 +73,7 @@ export function useAdConfig() {
     (Platform.OS === 'ios'
       ? GOOGLE_TEST_AD_IDS.IOS_REWARDED
       : GOOGLE_TEST_AD_IDS.ANDROID_REWARDED);
-  const hasNativeAdSdk = Boolean(
-    (NativeModules as Record<string, unknown>)?.RNGoogleMobileAdsModule
-  );
+  const hasNativeAdSdk = hasNativeAdMobModule();
 
   return {
     adsEnabled: isAdFree ? false : Boolean(remoteConfig.adsEnabled),
@@ -85,6 +99,7 @@ export const AdBannerBar: React.FC = () => {
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
   const { isAdFree } = useGame();
   const { bannerEnabled, bannerUnitId, hasNativeAdSdk } = useAdConfig();
+  const [useTestFallback, setUseTestFallback] = useState(false);
   const [nativeFailed, setNativeFailed] = useState(false);
 
   useEffect(() => {
@@ -96,14 +111,25 @@ export const AdBannerBar: React.FC = () => {
   if (isAdFree || !bannerEnabled) return null;
 
   const gma = hasNativeAdSdk ? getGoogleMobileAds() : null;
+  const testBannerId =
+    Platform.OS === 'ios' ? GOOGLE_TEST_AD_IDS.IOS_BANNER : GOOGLE_TEST_AD_IDS.ANDROID_BANNER;
+  const activeUnitId = useTestFallback ? testBannerId : bannerUnitId;
+
   if (gma?.BannerAd && gma?.BannerAdSize && !nativeFailed) {
     const NativeBannerAd = gma.BannerAd;
     return (
       <View style={styles.bannerWrap}>
         <NativeBannerAd
-          unitId={bannerUnitId}
+          key={activeUnitId}
+          unitId={activeUnitId}
           size={gma.BannerAdSize.BANNER}
-          onAdFailedToLoad={() => setNativeFailed(true)}
+          onAdFailedToLoad={() => {
+            if (!useTestFallback && activeUnitId !== testBannerId) {
+              setUseTestFallback(true);
+            } else {
+              setNativeFailed(true);
+            }
+          }}
         />
       </View>
     );
