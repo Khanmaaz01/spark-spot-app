@@ -103,9 +103,9 @@ const AnimatedTornadoTile: React.FC<{
   }));
 
   const size = Math.round(cellSize * 0.78);
-  const c1 = isDark ? '#BAE6FD' : '#0284C7';
-  const c2 = isDark ? '#7DD3FC' : '#0EA5E9';
-  const c3 = isDark ? '#38BDF8' : '#0369A1';
+  const c1 = isDark ? '#E5E7EB' : '#6B7280';
+  const c2 = isDark ? '#9CA3AF' : '#4B5563';
+  const c3 = isDark ? '#4B5563' : '#374151';
 
   return (
     <View
