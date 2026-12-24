@@ -12,7 +12,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Line, Path, Rect } from 'react-native-svg';
 import { AnimatedBackground } from '../components/AnimatedBackground';
 import { AdBannerBar, InterstitialAdModal, useAdConfig } from '../components/AdManager';
 import {
@@ -67,41 +67,46 @@ interface MatchTileProps {
   onPress: () => void;
 }
 
-const AnimatedBlockerTile: React.FC<{
+const AnimatedTornadoTile: React.FC<{
   cellSize: number;
-  isAir: boolean;
   isDark: boolean;
-}> = ({ cellSize, isAir, isDark }) => {
-  const sway = useSharedValue(0);
+}> = ({ cellSize, isDark }) => {
+  const twist = useSharedValue(0);
+  const spin = useSharedValue(0);
 
   useEffect(() => {
-    sway.value = withRepeat(
+    twist.value = withRepeat(
       withSequence(
-        withTiming(1, { duration: isAir ? 950 : 1200, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0, { duration: isAir ? 950 : 1200, easing: Easing.inOut(Easing.ease) })
+        withTiming(1, { duration: 480, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0, { duration: 480, easing: Easing.inOut(Easing.sin) })
       ),
       -1,
       true
     );
-  }, [isAir, sway]);
+    spin.value = withRepeat(
+      withTiming(360, { duration: 950, easing: Easing.linear }),
+      -1,
+      false
+    );
+  }, [twist, spin]);
 
-  const animStyle = useAnimatedStyle(() =>
-    isAir
-      ? {
-          transform: [
-            { translateX: -3 + sway.value * 6 },
-            { scale: 0.96 + sway.value * 0.08 },
-          ],
-        }
-      : {
-          transform: [
-            { translateY: -2 + sway.value * 4 },
-            { scale: 0.96 + sway.value * 0.07 },
-          ],
-        }
-  );
+  const funnelStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: -2.5 + twist.value * 5 },
+      { skewX: `${-5 + twist.value * 10}deg` },
+      { scaleY: 0.96 + twist.value * 0.06 },
+    ],
+  }));
 
-  const dropSize = Math.round(cellSize * 0.7);
+  const vortexSpinStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${spin.value}deg` }],
+  }));
+
+  const size = Math.round(cellSize * 0.78);
+  const c1 = isDark ? '#BAE6FD' : '#0284C7';
+  const c2 = isDark ? '#7DD3FC' : '#0EA5E9';
+  const c3 = isDark ? '#38BDF8' : '#0369A1';
+
   return (
     <View
       style={{
@@ -111,58 +116,91 @@ const AnimatedBlockerTile: React.FC<{
         justifyContent: 'center',
       }}
     >
+      {/* Spinning outer wind orbit */}
       <Animated.View
+        pointerEvents="none"
         style={[
           {
-            width: dropSize,
-            height: dropSize,
-            borderRadius: dropSize / 2,
-            backgroundColor: isAir
-              ? isDark
-                ? 'rgba(56, 189, 248, 0.22)'
-                : 'rgba(14, 165, 233, 0.14)'
-              : isDark
-                ? 'rgba(30, 136, 229, 0.26)'
-                : 'rgba(30, 136, 229, 0.15)',
-            borderWidth: 1.5,
-            borderColor: isAir ? 'rgba(56, 189, 248, 0.45)' : 'rgba(100, 181, 246, 0.4)',
+            position: 'absolute',
+            width: size,
+            height: size,
             alignItems: 'center',
             justifyContent: 'center',
           },
-          animStyle,
+          vortexSpinStyle,
         ]}
       >
-        {isAir ? (
-          <Svg width={Math.max(22, cellSize * 0.46)} height={Math.max(22, cellSize * 0.46)} viewBox="0 0 40 40">
-            <Path
-              d="M6 14 H25 C29 14 31 11 29 8 C27 6 23 7 23 10"
-              stroke={isDark ? '#7DD3FC' : '#0284C7'}
-              strokeWidth={3}
-              strokeLinecap="round"
-              fill="none"
-            />
-            <Path
-              d="M4 21 H31 C35 21 37 24 35 27 C33 29 29 28 29 25"
-              stroke={isDark ? '#BAE6FD' : '#0EA5E9'}
-              strokeWidth={3}
-              strokeLinecap="round"
-              fill="none"
-            />
-            <Path
-              d="M10 28 H22"
-              stroke={isDark ? '#38BDF8' : '#0369A1'}
-              strokeWidth={2.8}
-              strokeLinecap="round"
-              fill="none"
-            />
-          </Svg>
-        ) : (
-          <Ionicons
-            name="water"
-            size={Math.max(20, cellSize * 0.44)}
-            color={isDark ? '#64B5F6' : '#1E88E5'}
+        <Svg width={size} height={size} viewBox="0 0 64 64">
+          <Path
+            d="M14 22 A20 20 0 0 1 48 16"
+            stroke={c2}
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            fill="none"
+            opacity={0.7}
           />
-        )}
+          <Path
+            d="M50 42 A20 20 0 0 1 16 48"
+            stroke={c1}
+            strokeWidth={2}
+            strokeLinecap="round"
+            fill="none"
+            opacity={0.65}
+          />
+          <Circle cx={12} cy={30} r={2.2} fill={c1} opacity={0.85} />
+          <Circle cx={52} cy={34} r={2} fill={c2} opacity={0.85} />
+        </Svg>
+      </Animated.View>
+
+      {/* Twisting 3D Tornado Funnel */}
+      <Animated.View style={funnelStyle}>
+        <Svg width={size} height={size} viewBox="0 0 64 64">
+          {/* Ground dust shadow */}
+          <Ellipse cx={32} cy={56} rx={12} ry={3.5} fill={c3} opacity={0.35} />
+          {/* Top storm cloud swirl */}
+          <Ellipse cx={32} cy={14} rx={21} ry={6.5} fill={c3} opacity={0.55} />
+          <Ellipse cx={32} cy={13.5} rx={18} ry={5} fill="none" stroke={c1} strokeWidth={3} />
+          {/* Funnel Ring 2 */}
+          <Path
+            d="M16 22 Q32 27 48 22"
+            stroke={c2}
+            strokeWidth={4.2}
+            strokeLinecap="round"
+            fill="none"
+          />
+          {/* Funnel Ring 3 */}
+          <Path
+            d="M20 30 Q32 35 44 30"
+            stroke={c1}
+            strokeWidth={3.8}
+            strokeLinecap="round"
+            fill="none"
+          />
+          {/* Funnel Ring 4 */}
+          <Path
+            d="M24 38 Q32 42 40 38"
+            stroke={c2}
+            strokeWidth={3.4}
+            strokeLinecap="round"
+            fill="none"
+          />
+          {/* Funnel Ring 5 */}
+          <Path
+            d="M27 45 Q32 48.5 37 45"
+            stroke={c1}
+            strokeWidth={3}
+            strokeLinecap="round"
+            fill="none"
+          />
+          {/* Tail tip */}
+          <Path
+            d="M30 51 Q32 54.5 34 51"
+            stroke={c2}
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            fill="none"
+          />
+        </Svg>
       </Animated.View>
     </View>
   );
@@ -204,8 +242,7 @@ const MatchTileInner: React.FC<MatchTileProps> = ({
   }));
 
   if (cell.kind === 'water') {
-    const isAir = (rowIndex + colIndex) % 2 === 1;
-    return <AnimatedBlockerTile cellSize={cellSize} isAir={isAir} isDark={isDark} />;
+    return <AnimatedTornadoTile cellSize={cellSize} isDark={isDark} />;
   }
 
   const woodColor = isLit ? '#FFB74D' : isDark ? '#D7A86E' : '#C98E4B';
