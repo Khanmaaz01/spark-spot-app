@@ -9,7 +9,8 @@ export type MatchstickThemeId =
   | 'violet'
   | 'sunset'
   | 'rose'
-  | 'titanium';
+  | 'titanium'
+  | 'nova';
 
 export interface MatchstickThemeDef {
   id: MatchstickThemeId;
@@ -152,6 +153,20 @@ export const MATCHSTICK_THEMES: MatchstickThemeDef[] = [
     cardBack: '#1E293B',
     displayPrice: '$0.99',
     sku: 'com.matchstickmindpuzzle.theme_titanium',
+  },
+  {
+    id: 'nova',
+    name: 'Cosmic Nova',
+    desc: 'Starlight indigo & blazing supernova flame tips (All 6 Games)',
+    wood: '#818CF8',
+    woodShadow: '#4338CA',
+    tip: '#E11D48',
+    tipHighlight: '#FB7185',
+    accent: '#6366F1',
+    cardBorder: '#A5B4FC',
+    cardBack: '#312E81',
+    displayPrice: '$0.99',
+    sku: 'com.matchstickmindpuzzle.theme_nova',
   },
 ];
 
