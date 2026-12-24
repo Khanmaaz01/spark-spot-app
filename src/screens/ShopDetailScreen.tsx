@@ -5,6 +5,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { AnimatedBackground } from '../components/AnimatedBackground';
+import { CardSparkParticles } from '../components/CardSparkParticles';
 import { ThemedSparkPersonSvg } from '../components/ThemedSparkPersonSvg';
 import { AvatarOption, SHOP_AVATARS, useAuth } from '../context/AuthContext';
 import { RemoteShopItem, useGame } from '../context/GameContext';
@@ -474,56 +475,89 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
         {category === 'sparkpersons' && (
           <>
             <Text style={styles.sectionTitle}>SPARK PERSON HERO SKINS</Text>
-            {MATCHSTICK_THEMES.map((theme) => {
-              const cosmeticId = `sparkskin_${theme.id}`;
-              const remote = remoteMap.get(cosmeticId);
-              if (remote && remote.enabled === false) return null;
-              const effectiveCost = theme.id === 'classic' ? 0 : (remote ? remote.starCost : SPARK_PERSON_SKIN_STAR_COST);
-              const isUnlocked = theme.id === 'classic' || unlockedCosmetics.includes(cosmeticId);
-              const isEquipped = (equippedCosmetics.sparkperson ?? 'classic') === theme.id;
-              return (
-                <Pressable
-                  key={theme.id}
-                  onPress={() =>
-                    setSelectedItem({ kind: 'sparkSkin', theme, cost: effectiveCost })
-                  }
-                  style={({ pressed }) => [
-                    styles.listCard,
-                    isEquipped && styles.equippedBorder,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <View style={styles.previewBox}>
-                    <ThemedSparkPersonSvg size={38} theme={theme} />
-                  </View>
-                  <View style={styles.flexCol}>
-                    <Text style={styles.cardTitle}>
-                      {theme.id === 'classic' ? 'Classic Flame Hero' : `${theme.name} Hero`}
-                    </Text>
-                    <Text style={styles.cardSub}>
-                      Customizes your Spark Person across Stages, Spark Finder & Spark Focus
-                    </Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.starPillBtn,
-                      isEquipped && styles.equippedPill,
-                      isUnlocked && !isEquipped && styles.equipPill,
+            <Text style={styles.sectionSub}>
+              Tap any skin to preview &amp; equip across Stage Maps, Spark Finder &amp; Spark Focus!
+            </Text>
+            <View style={styles.gridTwo}>
+              {MATCHSTICK_THEMES.map((theme) => {
+                const cosmeticId = `sparkskin_${theme.id}`;
+                const remote = remoteMap.get(cosmeticId);
+                if (remote && remote.enabled === false) return null;
+                const effectiveCost =
+                  theme.id === 'classic'
+                    ? 0
+                    : remote
+                      ? remote.starCost
+                      : SPARK_PERSON_SKIN_STAR_COST;
+                const isUnlocked =
+                  theme.id === 'classic' || unlockedCosmetics.includes(cosmeticId);
+                const isEquipped = (equippedCosmetics.sparkperson ?? 'classic') === theme.id;
+                const isDark = _themeColors.background === '#0E0821';
+                const accent = theme.tipHighlight || theme.tip || '#F59E0B';
+                return (
+                  <Pressable
+                    key={theme.id}
+                    onPress={() =>
+                      setSelectedItem({ kind: 'sparkSkin', theme, cost: effectiveCost })
+                    }
+                    style={({ pressed }) => [
+                      styles.gridCard,
+                      {
+                        borderColor: isEquipped ? '#10B981' : accent,
+                        shadowColor: isEquipped ? '#10B981' : accent,
+                        overflow: 'hidden',
+                      },
+                      isEquipped && styles.equippedBorder,
+                      pressed && styles.pressed,
                     ]}
                   >
-                    <Text
+                    <CardSparkParticles color={accent} isDark={isDark} />
+                    <View
+                      style={{
+                        width: 82,
+                        height: 82,
+                        borderRadius: 41,
+                        backgroundColor: isDark ? `${accent}26` : `${accent}18`,
+                        borderWidth: 2,
+                        borderColor: `${accent}66`,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginBottom: 4,
+                      }}
+                    >
+                      <ThemedSparkPersonSvg size={64} theme={theme} />
+                    </View>
+                    <Text style={styles.cardTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                      {theme.id === 'classic' ? 'Classic Flame' : theme.name}
+                    </Text>
+                    <Text style={styles.cardSubCenter} numberOfLines={1}>
+                      {isEquipped ? 'Active Hero' : isUnlocked ? 'Unlocked' : 'Hero Skin'}
+                    </Text>
+                    <View
                       style={[
-                        styles.starPillText,
-                        isEquipped && { color: '#FFFFFF' },
-                        isUnlocked && !isEquipped && { color: _themeColors.textPrimary },
+                        styles.starPillBtn,
+                        isEquipped && styles.equippedPill,
+                        isUnlocked && !isEquipped && styles.equipPill,
                       ]}
                     >
-                      {isEquipped ? 'EQUIPPED' : isUnlocked ? 'EQUIP' : `★ ${effectiveCost.toLocaleString()}`}
-                    </Text>
-                  </View>
-                </Pressable>
-              );
-            })}
+                      <Text
+                        style={[
+                          styles.starPillText,
+                          isEquipped && { color: '#FFFFFF' },
+                          isUnlocked && !isEquipped && { color: _themeColors.textPrimary },
+                        ]}
+                      >
+                        {isEquipped
+                          ? 'EQUIPPED'
+                          : isUnlocked
+                            ? 'EQUIP'
+                            : `★ ${effectiveCost.toLocaleString()}`}
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
           </>
         )}
 
@@ -784,10 +818,13 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               let iconBg = _themeColors.tintYellow;
 
               if (selectedItem.kind === 'starHint') {
+                const isDark = _themeColors.background === '#0E0821';
                 title = selectedItem.pack.title;
-                subtitle = `Adds +${selectedItem.pack.hints} Hint${selectedItem.pack.hints > 1 ? 's' : ''} usable across all 8 puzzle games.`;
+                subtitle = `Adds +${selectedItem.pack.hints} Hint${selectedItem.pack.hints > 1 ? 's' : ''} usable across all 6 puzzle games.`;
                 cost = selectedItem.pack.cost;
                 iconName = 'bulb';
+                iconColor = isDark ? '#FACC15' : '#D97706';
+                iconBg = isDark ? '#3B230A' : '#FEF3C7';
               } else if (selectedItem.kind === 'product') {
                 title = selectedItem.product.title;
                 subtitle = selectedItem.product.subtitle;
@@ -805,6 +842,8 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                 iconColor = '#FFFFFF';
                 iconBg = _themeColors.accentRed;
               } else if (selectedItem.kind === 'sparkSkin') {
+                const isDark = _themeColors.background === '#0E0821';
+                const accent = selectedItem.theme.tipHighlight || selectedItem.theme.tip || '#F59E0B';
                 title =
                   selectedItem.theme.id === 'classic'
                     ? 'Classic Flame Hero'
@@ -818,7 +857,7 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                 isEquipped = (equippedCosmetics.sparkperson ?? 'classic') === selectedItem.theme.id;
                 iconName = 'flame';
                 iconColor = '#FFFFFF';
-                iconBg = '#FFF7ED';
+                iconBg = isDark ? `${accent}26` : `${accent}18`;
               } else if (selectedItem.kind === 'cosmetic') {
                 title = selectedItem.cosmetic.title;
                 subtitle = selectedItem.cosmetic.desc;
@@ -850,9 +889,21 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               return (
                 <View style={styles.modalCard}>
                   <View style={styles.modalHeader}>
-                    <View style={[styles.modalIconCircle, { backgroundColor: iconBg }]}>
+                    <View
+                      style={[
+                        styles.modalIconCircle,
+                        { backgroundColor: iconBg },
+                        selectedItem.kind === 'sparkSkin' && {
+                          width: 80,
+                          height: 80,
+                          borderRadius: 40,
+                          borderWidth: 2,
+                          borderColor: selectedItem.theme.tipHighlight || selectedItem.theme.tip || '#F59E0B',
+                        },
+                      ]}
+                    >
                       {selectedItem.kind === 'sparkSkin' ? (
-                        <ThemedSparkPersonSvg size={38} theme={selectedItem.theme} />
+                        <ThemedSparkPersonSvg size={60} theme={selectedItem.theme} />
                       ) : (
                         <Ionicons name={iconName} size={28} color={iconColor} />
                       )}
