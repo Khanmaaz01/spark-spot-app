@@ -129,28 +129,33 @@ const MODE_ACCENTS: Record<string, string> = {
   'Spark Reflex': '#0EA5E9',
 };
 
-const StageGameArtwork: React.FC<{ modeName: string; accent: string }> = ({ modeName, accent }) => {
-  if (modeName === 'Spark Focus') {
+export const StageGameArtwork: React.FC<{ modeName: string; accent: string; size?: number }> = ({
+  modeName,
+  accent,
+  size = 68,
+}) => {
+  const key = modeName.trim().toUpperCase();
+  if (key === 'SPARK FOCUS') {
     return (
-      <Svg width={68} height={68} viewBox="0 0 80 80">
+      <Svg width={size} height={size} viewBox="0 0 80 80">
         <Circle cx={40} cy={40} r={30} fill={`${accent}26`} stroke={accent} strokeWidth={2.5} strokeDasharray="7 5" />
         <Circle cx={40} cy={40} r={18} fill={`${accent}44`} stroke="#DDD6FE" strokeWidth={2} />
         <Circle cx={40} cy={40} r={7} fill="#FACC15" />
       </Svg>
     );
   }
-  if (modeName === 'Spark Finder') {
+  if (key === 'SPARK FINDER') {
     return (
-      <Svg width={68} height={68} viewBox="0 0 80 80">
+      <Svg width={size} height={size} viewBox="0 0 80 80">
         <Rect x={14} y={24} width={52} height={38} rx={10} fill="#92400E" stroke="#F59E0B" strokeWidth={2.5} />
         <Rect x={19} y={16} width={42} height={18} rx={7} fill="#F59E0B" />
         <Path d="M40 28 C46 35 47 43 40 48 C33 43 34 35 40 28 Z" fill="#FEF08A" />
       </Svg>
     );
   }
-  if (modeName === 'Spark Spotter') {
+  if (key === 'SPARK SPOTTER') {
     return (
-      <Svg width={68} height={68} viewBox="0 0 80 80">
+      <Svg width={size} height={size} viewBox="0 0 80 80">
         <Rect x={12} y={12} width={25} height={25} rx={7} fill="#065F46" stroke="#34D399" strokeWidth={2} />
         <Rect x={43} y={12} width={25} height={25} rx={7} fill="#065F46" stroke="#34D399" strokeWidth={2} />
         <Rect x={12} y={43} width={25} height={25} rx={7} fill="#065F46" stroke="#34D399" strokeWidth={2} />
@@ -160,9 +165,9 @@ const StageGameArtwork: React.FC<{ modeName: string; accent: string }> = ({ mode
       </Svg>
     );
   }
-  if (modeName === 'Spark Pattern') {
+  if (key === 'SPARK PATTERN') {
     return (
-      <Svg width={68} height={68} viewBox="0 0 80 80">
+      <Svg width={size} height={size} viewBox="0 0 80 80">
         <Rect x={12} y={12} width={25} height={25} rx={7} fill="#EC4899" stroke="#FBCFE8" strokeWidth={2} />
         <Rect x={43} y={12} width={25} height={25} rx={7} fill="#831843" stroke="#F472B6" strokeWidth={1.8} />
         <Rect x={12} y={43} width={25} height={25} rx={7} fill="#831843" stroke="#F472B6" strokeWidth={1.8} />
@@ -170,9 +175,9 @@ const StageGameArtwork: React.FC<{ modeName: string; accent: string }> = ({ mode
       </Svg>
     );
   }
-  if (modeName === 'Spark Reflex') {
+  if (key === 'SPARK REFLEX') {
     return (
-      <Svg width={68} height={68} viewBox="0 0 80 80">
+      <Svg width={size} height={size} viewBox="0 0 80 80">
         <Circle cx={40} cy={40} r={30} fill="#0EA5E928" stroke="#38BDF8" strokeWidth={2.5} />
         <Path d="M44 14 L24 44 H39 L35 66 L56 36 H41 Z" fill="#FACC15" stroke="#FEF08A" strokeWidth={1.8} />
       </Svg>
@@ -180,7 +185,7 @@ const StageGameArtwork: React.FC<{ modeName: string; accent: string }> = ({ mode
   }
   // Spark Match (default)
   return (
-    <Svg width={68} height={68} viewBox="0 0 80 80">
+    <Svg width={size} height={size} viewBox="0 0 80 80">
       <Line x1={18} y1={56} x2={42} y2={42} stroke="#F59E0B" strokeWidth={7} strokeLinecap="round" />
       <Line x1={42} y1={42} x2={60} y2={20} stroke="#F59E0B" strokeWidth={7} strokeLinecap="round" />
       <Circle cx={18} cy={56} r={9} fill="#EF4444" stroke="#FCA5A5" strokeWidth={2} />

@@ -22,6 +22,7 @@ import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { AnimatedBackground } from '../components/AnimatedBackground';
 import { CardSparkParticles } from '../components/CardSparkParticles';
+import { StageGameArtwork } from '../components/ChallengeModal';
 import { ThemedSparkPersonSvg } from '../components/ThemedSparkPersonSvg';
 import { useGame } from '../context/GameContext';
 import { getStage } from '../data/stages';
@@ -801,17 +802,17 @@ export const StageSelectScreen: React.FC<Props> = ({ navigation, route }) => {
         <CardSparkParticles color={theme.accent} isDark={darkModeEnabled} />
         <View
           style={{
-            width: 36,
-            height: 36,
-            borderRadius: 12,
-            backgroundColor: theme.accent,
-            borderBottomWidth: 3,
-            borderBottomColor: 'rgba(0,0,0,0.3)',
+            width: 52,
+            height: 52,
+            borderRadius: 16,
+            backgroundColor: darkModeEnabled ? `${theme.accent}22` : `${theme.accent}14`,
+            borderWidth: 1.5,
+            borderColor: theme.accent,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Ionicons name={theme.icon} size={20} color="#FFFFFF" />
+          <StageGameArtwork modeName={theme.label} accent={theme.accent} size={44} />
         </View>
         <View style={{ flex: 1 }}>
           <Text
