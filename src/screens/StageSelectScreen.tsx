@@ -21,6 +21,7 @@ import Animated, {
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { AnimatedBackground } from '../components/AnimatedBackground';
+import { CardSparkParticles } from '../components/CardSparkParticles';
 import { ThemedSparkPersonSvg } from '../components/ThemedSparkPersonSvg';
 import { useGame } from '../context/GameContext';
 import { getStage } from '../data/stages';
@@ -34,60 +35,74 @@ type Props = NativeStackScreenProps<RootStackParamList, 'StageSelect'>;
 
 interface ModeTheme {
   label: string;
+  tagline: string;
   icon: keyof typeof Ionicons.glyphMap;
   accent: string;
   pathColor: string;
   bgTint: string;
+  darkBg: string;
   nodeRadius: number;
 }
 
 const MODE_THEMES: Record<GameMode, ModeTheme> = {
   matchstick: {
     label: 'SPARK MATCH',
+    tagline: 'Rotate sticks & ignite!',
     icon: 'flame',
-    accent: '#D93829',
-    pathColor: '#D4A359',
-    bgTint: '#FAF5FF',
+    accent: '#EF4444',
+    pathColor: '#FCA5A5',
+    bgTint: '#FFF1F2',
+    darkBg: '#220710',
     nodeRadius: 33,
   },
   spark: {
     label: 'SPARK FOCUS',
+    tagline: 'Track the glowing Spark!',
     icon: 'scan',
-    accent: '#7C3AED',
-    pathColor: '#A78BFA',
+    accent: '#8B5CF6',
+    pathColor: '#C4B5FD',
     bgTint: '#F5F3FF',
+    darkBg: '#14092E',
     nodeRadius: 24,
   },
   fireleap: {
     label: 'SPARK FINDER',
+    tagline: 'Find the hidden box!',
     icon: 'eye',
-    accent: '#D97706',
-    pathColor: '#FBBF24',
-    bgTint: '#FAF5FF',
+    accent: '#F59E0B',
+    pathColor: '#FDE68A',
+    bgTint: '#FFFBEB',
+    darkBg: '#211005',
     nodeRadius: 26,
   },
   sparkjump: {
     label: 'SPARK SPOTTER',
+    tagline: 'Spot the odd tilted Spark!',
     icon: 'sparkles',
     accent: '#10B981',
-    pathColor: '#34D399',
-    bgTint: '#F5F3FF',
+    pathColor: '#6EE7B7',
+    bgTint: '#ECFDF5',
+    darkBg: '#041C13',
     nodeRadius: 26,
   },
   sparkpattern: {
     label: 'SPARK PATTERN',
+    tagline: 'Remember the flash order!',
     icon: 'apps',
     accent: '#EC4899',
-    pathColor: '#F472B6',
-    bgTint: '#FAF5FF',
+    pathColor: '#F9A8D4',
+    bgTint: '#FDF2F8',
+    darkBg: '#23071B',
     nodeRadius: 26,
   },
   sparkreflex: {
     label: 'SPARK REFLEX',
+    tagline: 'Catch Sparks, dodge water!',
     icon: 'flash',
     accent: '#0EA5E9',
-    pathColor: '#38BDF8',
-    bgTint: '#F5F3FF',
+    pathColor: '#7DD3FC',
+    bgTint: '#EFF6FF',
+    darkBg: '#05172E',
     nodeRadius: 26,
   },
 };
@@ -622,7 +637,7 @@ export const StageSelectScreen: React.FC<Props> = ({ navigation, route }) => {
     <SafeAreaView
       style={[
         styles.safeArea,
-        { backgroundColor: darkModeEnabled ? _themeColors.background : theme.bgTint },
+        { backgroundColor: darkModeEnabled ? theme.darkBg : theme.bgTint },
       ]}
       edges={['top', 'bottom']}
     >
@@ -765,6 +780,82 @@ export const StageSelectScreen: React.FC<Props> = ({ navigation, route }) => {
       )}
 
       {/* Candy Crush-style Winding Saga Map */}
+      <View
+        style={{
+          marginHorizontal: 14,
+          marginTop: 4,
+          marginBottom: 4,
+          borderRadius: 16,
+          borderWidth: 1.5,
+          borderBottomWidth: 4,
+          borderColor: theme.accent,
+          backgroundColor: darkModeEnabled ? 'rgba(20, 12, 46, 0.78)' : '#FFFFFF',
+          paddingHorizontal: 12,
+          paddingVertical: 9,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          overflow: 'hidden',
+        }}
+      >
+        <CardSparkParticles color={theme.accent} isDark={darkModeEnabled} />
+        <View
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 12,
+            backgroundColor: theme.accent,
+            borderBottomWidth: 3,
+            borderBottomColor: 'rgba(0,0,0,0.3)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Ionicons name={theme.icon} size={20} color="#FFFFFF" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text
+            style={{
+              fontSize: 13.5,
+              fontWeight: '900',
+              color: darkModeEnabled ? '#FFFFFF' : '#1E103C',
+              letterSpacing: 0.5,
+            }}
+            numberOfLines={1}
+          >
+            {theme.label}
+          </Text>
+          <Text
+            style={{
+              fontSize: 11,
+              fontWeight: '600',
+              color: darkModeEnabled ? theme.pathColor : theme.accent,
+            }}
+            numberOfLines={1}
+          >
+            {theme.tagline}
+          </Text>
+        </View>
+        <Pressable
+          onPress={() => launchStage(level, unlockedStage, false)}
+          style={({ pressed }) => [
+            {
+              backgroundColor: theme.accent,
+              paddingHorizontal: 11,
+              paddingVertical: 6,
+              borderRadius: 999,
+              borderBottomWidth: 3,
+              borderBottomColor: 'rgba(0,0,0,0.3)',
+            },
+            pressed && { opacity: 0.85, transform: [{ scale: 0.96 }] },
+          ]}
+        >
+          <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#FFFFFF' }}>
+            PLAY #{unlockedStage}
+          </Text>
+        </Pressable>
+      </View>
+
       <Animated.View style={mapFadeStyle}>
         <ScrollView
           ref={sagaScrollRef}
