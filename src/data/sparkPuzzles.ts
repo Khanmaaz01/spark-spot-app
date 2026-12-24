@@ -39,24 +39,20 @@ export function generateSparkFocusRound(
   const formations: SparkFocusFormation[] = ['circle', 'grid', 'diamond', 'rows'];
   const formation = formations[(globalStage + roundIndex) % formations.length];
 
-  // Target Red Sparks scale from 1 -> 2 (Stage 3+) -> 3 (Stage 8+) -> 4 (Stage 20+)
+  // Target Red Sparks: 1 on early rounds, max 2 targets across all stages
   let targetCount = 1;
-  if (globalStage >= 20 || (globalStage >= 12 && roundIndex >= 2)) {
-    targetCount = 4;
-  } else if (globalStage >= 8 || (globalStage >= 5 && roundIndex >= 2)) {
-    targetCount = 3;
-  } else if (globalStage >= 3 || roundIndex >= 2) {
+  if (globalStage >= 3 || roundIndex >= 2) {
     targetCount = 2;
   }
 
   const swapCount =
-    8 +
-    Math.floor((personCount - 4) * 1.5) +
-    roundIndex * 3 +
-    Math.min(14, Math.floor((globalStage - 1) / 2));
+    12 +
+    Math.floor((personCount - 4) * 1.8) +
+    roundIndex * 4 +
+    Math.min(18, Math.floor((globalStage - 1) / 2));
   const swapDurationMs = Math.max(
-    145,
-    450 - (personCount - 4) * 26 - roundIndex * 32 - Math.min(75, Math.floor((globalStage - 1) * 1.4))
+    240,
+    520 - (personCount - 4) * 20 - roundIndex * 24 - Math.min(70, Math.floor((globalStage - 1) * 1.2))
   );
 
   const allIndices = Array.from({ length: personCount }, (_, i) => i);
