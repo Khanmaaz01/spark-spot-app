@@ -4,51 +4,54 @@ import { Ionicons } from '@expo/vector-icons';
 import { useGame } from '../context/GameContext';
 import { ThemeColors } from '../theme';
 
+export const GOOGLE_TEST_AD_IDS = {
+  ANDROID_APP_ID: 'ca-app-pub-3940256099942544~3347511713',
+  IOS_APP_ID: 'ca-app-pub-3940256099942544~1458002511',
+  ANDROID_BANNER: 'ca-app-pub-3940256099942544/6300978111',
+  IOS_BANNER: 'ca-app-pub-3940256099942544/2934735716',
+  ANDROID_INTERSTITIAL: 'ca-app-pub-3940256099942544/1033173712',
+  IOS_INTERSTITIAL: 'ca-app-pub-3940256099942544/4411468910',
+  ANDROID_REWARDED: 'ca-app-pub-3940256099942544/5224354917',
+  IOS_REWARDED: 'ca-app-pub-3940256099942544/1712485313',
+} as const;
+
 /**
  * Google AdMob Test / Configured Unit IDs (synced from Admin Panel /app-config).
- * When building a production EAS native binary, swap the renderers below with
- * `react-native-google-mobile-ads` BannerAd / InterstitialAd / RewardedAd.
+ * Falls back to official Google AdMob Test Ad Unit IDs so ads can be tested immediately.
  */
 export function useAdConfig() {
   const { remoteConfig, isAdFree } = useGame();
   const bannerUnitId =
     Platform.OS === 'ios'
-      ? remoteConfig.admobIosBannerId || ''
-      : remoteConfig.admobAndroidBannerId || '';
-  const hasLiveBanner = Boolean(bannerUnitId);
-  const hasLiveRewarded = Boolean(remoteConfig.admobRewardedId);
+      ? remoteConfig.admobIosBannerId || GOOGLE_TEST_AD_IDS.IOS_BANNER
+      : remoteConfig.admobAndroidBannerId || GOOGLE_TEST_AD_IDS.ANDROID_BANNER;
+  const interstitialUnitId =
+    remoteConfig.admobInterstitialId ||
+    (Platform.OS === 'ios'
+      ? GOOGLE_TEST_AD_IDS.IOS_INTERSTITIAL
+      : GOOGLE_TEST_AD_IDS.ANDROID_INTERSTITIAL);
+  const rewardedUnitId =
+    remoteConfig.admobRewardedId ||
+    (Platform.OS === 'ios'
+      ? GOOGLE_TEST_AD_IDS.IOS_REWARDED
+      : GOOGLE_TEST_AD_IDS.ANDROID_REWARDED);
   const hasNativeAdSdk = Boolean(
     (NativeModules as Record<string, unknown>)?.RNGoogleMobileAdsModule
   );
 
   return {
-    adsEnabled: isAdFree
-      ? false
-      : __DEV__
-        ? remoteConfig.adsEnabled
-        : Boolean(remoteConfig.adsEnabled && hasLiveBanner && hasNativeAdSdk),
+    adsEnabled: isAdFree ? false : Boolean(remoteConfig.adsEnabled),
     bannerEnabled: isAdFree
       ? false
-      : __DEV__
-        ? remoteConfig.adsEnabled && remoteConfig.bannerAdsEnabled
-        : Boolean(
-            remoteConfig.adsEnabled &&
-              remoteConfig.bannerAdsEnabled &&
-              hasLiveBanner &&
-              hasNativeAdSdk
-          ),
-    rewardedEnabled: __DEV__
-      ? Boolean(remoteConfig.adsEnabled && remoteConfig.rewardedAdsEnabled)
-      : Boolean(
-          remoteConfig.adsEnabled &&
-            remoteConfig.rewardedAdsEnabled &&
-            hasLiveRewarded &&
-            hasNativeAdSdk
-        ),
+      : Boolean(remoteConfig.adsEnabled && remoteConfig.bannerAdsEnabled),
+    rewardedEnabled: Boolean(remoteConfig.adsEnabled && remoteConfig.rewardedAdsEnabled),
     interstitialEveryN: Math.max(1, remoteConfig.interstitialEveryNStages || 3),
     rewardedHints: Math.max(1, remoteConfig.rewardedAdHints || 1),
     rewardedCoins: Math.max(5, remoteConfig.rewardedAdCoins || 25),
     bannerUnitId,
+    interstitialUnitId,
+    rewardedUnitId,
+    hasNativeAdSdk,
   };
 }
 
@@ -82,7 +85,7 @@ export const AdBannerBar: React.FC = () => {
             Sponsored Ad Banner (320×50)
           </Text>
           <Text style={[styles.bannerSub, !darkModeEnabled && { color: '#6D28D9' }]} numberOfLines={1}>
-            {bannerUnitId ? 'Play more, win more!' : 'Play more, win more!'}
+            {`Test ID: ${bannerUnitId}`}
           </Text>
         </View>
         <Ionicons name="gift" size={18} color={darkModeEnabled ? '#F472B6' : '#7C3AED'} />
@@ -110,6 +113,7 @@ export const InterstitialAdModal: React.FC<InterstitialAdModalProps> = ({
 const InterstitialAdContent: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { colors: _themeColors } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
+  const { interstitialUnitId } = useAdConfig();
   const [secondsLeft, setSecondsLeft] = useState(4);
 
   useEffect(() => {
@@ -141,6 +145,9 @@ const InterstitialAdContent: React.FC<{ onClose: () => void }> = ({ onClose }) =
             <Text style={styles.adHeadline}>Sponsored Brain Boost</Text>
             <Text style={styles.adDesc}>
               Full-screen Interstitial Ad slot triggered between stages or on pause.
+            </Text>
+            <Text style={[styles.bannerSub, { marginTop: 6 }]} numberOfLines={1}>
+              Unit: {interstitialUnitId}
             </Text>
           </View>
 
@@ -183,7 +190,7 @@ const RewardedAdContent: React.FC<{
 }> = ({ onRewardEarned, onCancel }) => {
   const { colors: _themeColors } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
-  const { rewardedHints, rewardedCoins } = useAdConfig();
+  const { rewardedHints, rewardedCoins, rewardedUnitId } = useAdConfig();
   const [secondsLeft, setSecondsLeft] = useState(5);
 
   useEffect(() => {
@@ -223,6 +230,9 @@ const RewardedAdContent: React.FC<{
               {completed
                 ? `Claim +${rewardedHints} Hint & +${rewardedCoins} Coins!`
                 : `Finish watching to earn +${rewardedHints} Hint & +${rewardedCoins} Coins.`}
+            </Text>
+            <Text style={[styles.bannerSub, { marginTop: 6 }]} numberOfLines={1}>
+              Unit: {rewardedUnitId}
             </Text>
           </View>
 

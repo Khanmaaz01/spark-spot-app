@@ -101,11 +101,16 @@ export interface RemoteAppConfig {
 }
 
 const DEFAULT_REMOTE_CONFIG: RemoteAppConfig = {
-  adsEnabled: false,
-  bannerAdsEnabled: false,
+  adsEnabled: true,
+  bannerAdsEnabled: true,
   interstitialEveryNStages: 3,
-  rewardedAdsEnabled: false,
+  rewardedAdsEnabled: true,
   rewardedAdHints: 1,
+  rewardedAdCoins: 25,
+  admobAndroidBannerId: 'ca-app-pub-3940256099942544/6300978111',
+  admobIosBannerId: 'ca-app-pub-3940256099942544/2934735716',
+  admobInterstitialId: 'ca-app-pub-3940256099942544/1033173712',
+  admobRewardedId: 'ca-app-pub-3940256099942544/5224354917',
   blockHoldEnabled: true,
   blockFreeHolds: 2,
   blockAdHoldBonus: 1,
@@ -226,7 +231,18 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .then((r) => r.json())
         .then((d: { ok?: boolean; config?: Partial<RemoteAppConfig> }) => {
           if (active && d.ok && d.config) {
-            setRemoteConfig({ ...DEFAULT_REMOTE_CONFIG, ...d.config });
+            setRemoteConfig({
+              ...DEFAULT_REMOTE_CONFIG,
+              ...d.config,
+              admobAndroidBannerId:
+                d.config.admobAndroidBannerId || DEFAULT_REMOTE_CONFIG.admobAndroidBannerId,
+              admobIosBannerId:
+                d.config.admobIosBannerId || DEFAULT_REMOTE_CONFIG.admobIosBannerId,
+              admobInterstitialId:
+                d.config.admobInterstitialId || DEFAULT_REMOTE_CONFIG.admobInterstitialId,
+              admobRewardedId:
+                d.config.admobRewardedId || DEFAULT_REMOTE_CONFIG.admobRewardedId,
+            });
           }
         })
         .catch(() => {
