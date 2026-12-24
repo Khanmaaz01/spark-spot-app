@@ -15,12 +15,15 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 import { useGame } from '../context/GameContext';
 import { MAX_ATTEMPTS, ThemeColors } from '../theme';
+import { MatchstickThemeId } from '../utils/playBilling';
 import { playSoundEffect } from '../utils/soundEffects';
 import { AnimatedBackground } from './AnimatedBackground';
+import { CardSparkParticles } from './CardSparkParticles';
 import { RewardedAdModal, useAdConfig } from './AdManager';
+import { ThemedSparkPersonSvg } from './ThemedSparkPersonSvg';
 
 interface TimerBadgeProps {
   secondsLeft: number;
@@ -116,123 +119,95 @@ interface StageStartModalProps {
   onBack: () => void;
 }
 
-const MODE_GUIDES: Record<string, string[]> = {
-  'Spark Match': [
-    'Tap any matchstick tile to rotate it 90° and form a connected path.',
-    'Connect the Starter Flame to every green Target Lantern (avoid Water tiles!).',
-    'Tap LIGHT MATCH! to ignite the chain — clear all 4 rounds using your 3 hearts (♥)!',
-  ],
-  'Spark Spotter': [
-    'All Spark Persons share the same look — spot the TILTED Spark Person(s)!',
-    'On higher rounds, tiles swap positions and Water traps appear (do not tap Water!).',
-    'Clear all 4 increasingly larger grids before time runs out using your 3 hearts (♥)!',
-  ],
-  'Spark Pattern': [
-    'Watch closely as the Spark lanterns flash in a specific order.',
-    'Tap the exact same lanterns in order once the watch phase ends.',
-    'Clear all 4 rounds with increasingly longer patterns using your 3 hearts (♥)!',
-  ],
-  'Spark Reflex': [
-    'Tap Golden Sparks as fast as you can before the timer runs out.',
-    'Avoid tapping Water splashes — each mistake costs 1 heart (♥)!',
-    'Catch the target number of Sparks across all 4 rounds to win!',
-  ],
-  'Color Sort': [
-    'Tap a tube to lift & tilt it, then tap another tube to pour colored water.',
-    'You can pour into an empty tube or onto the same top water color.',
-    'Sort every color into its own glass tube within your move budget to win!',
-  ],
-  'Riddle Quest': [
-    'Read the riddle carefully and think laterally.',
-    'Pick the right answer from the 4 choices.',
-    'Complete all 5 unique riddles within your try budget to clear the stage!',
-  ],
-  'Block 8×8': [
-    'Drag or tap a block piece from the bottom tray.',
-    'Drop or tap an open spot on the 8×8 grid & clear full lines for bonus blasts.',
-    'Place all target shapes before the countdown timer & moves run out!',
-  ],
-  'Memory Match': [
-    'Tap hidden cards to flip and reveal their icons.',
-    'Remember card locations and match every pair or triplet.',
-    'Clear all 5 shuffled rounds within your flip budget!',
-  ],
-  'Word Scramble': [
-    'Swipe (or tap start & end letter) in any straight line: horizontal, vertical, or diagonal.',
-    'Find every word shown in the Word Bank below the grid.',
-    'Higher stages add more words & larger grids — clear them all within your try budget!',
-  ],
-  'Color Flow': [
-    'Drag from any colored dot to its matching twin dot to draw a glowing pipe.',
-    'Pipes cannot cross each other — fill the grid and connect every color pair!',
-    'Use Undo or Hint anytime — built for kids, parents, and grandparents alike!',
-  ],
-  'Jigsaw Fit': [
-    'Check the Reference Preview at the top to see the picture you are building.',
-    'Drag & drop (or tap) a jigsaw piece from the 3-slot tray onto the matching board spot.',
-    'Complete all 5 interlocking SVG picture boards within your try budget!',
-  ],
-  'Spark Focus': [
-    'Watch the glowing RED Spark Person closely among the other Spark Persons!',
-    'All Spark Persons turn identical and shuffle around the circle — keep your eyes locked!',
-    'Tap the special Spark Person(s) you tracked to pass all 3 rounds!',
-  ],
-  'Spark Finder': [
-    'Watch closely as the Matchstick Boxes lift up to show the glowing Fire Spark(s)!',
-    'Keep your eyes locked while the Matchstick Boxes swap and shuffle across the board.',
-    'Tap the Matchstick Box hiding each Fire Spark to clear all 3 rounds!',
-  ],
-};
-
-const MODE_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
-  Matchstick: 'flame',
-  'Color Sort': 'color-filter',
-  'Riddle Quest': 'help-buoy',
-  'Block 8×8': 'apps',
-  'Memory Match': 'albums',
-  'Word Scramble': 'text',
-  'Color Flow': 'git-commit',
-  'Jigsaw Fit': 'extension-puzzle',
-  'Spark Focus': 'scan',
-  'Spark Finder': 'flame',
-};
-
 const MODE_ACCENTS: Record<string, string> = {
-  Matchstick: '#EA580C',
-  'Color Sort': '#0891B2',
-  'Riddle Quest': '#7C3AED',
-  'Block 8×8': '#2563EB',
-  'Memory Match': '#0D9488',
-  'Word Scramble': '#D97706',
-  'Color Flow': '#E11D48',
-  'Jigsaw Fit': '#4F46E5',
-  'Spark Focus': '#EF4444',
+  'Spark Match': '#EF4444',
+  Matchstick: '#EF4444',
+  'Spark Focus': '#8B5CF6',
   'Spark Finder': '#F59E0B',
+  'Spark Spotter': '#10B981',
+  'Spark Pattern': '#EC4899',
+  'Spark Reflex': '#0EA5E9',
 };
 
-const STEP_COLORS = ['#FF5A36', '#3B82F6', '#10B981'];
+const StageGameArtwork: React.FC<{ modeName: string; accent: string }> = ({ modeName, accent }) => {
+  if (modeName === 'Spark Focus') {
+    return (
+      <Svg width={68} height={68} viewBox="0 0 80 80">
+        <Circle cx={40} cy={40} r={30} fill={`${accent}26`} stroke={accent} strokeWidth={2.5} strokeDasharray="7 5" />
+        <Circle cx={40} cy={40} r={18} fill={`${accent}44`} stroke="#DDD6FE" strokeWidth={2} />
+        <Circle cx={40} cy={40} r={7} fill="#FACC15" />
+      </Svg>
+    );
+  }
+  if (modeName === 'Spark Finder') {
+    return (
+      <Svg width={68} height={68} viewBox="0 0 80 80">
+        <Rect x={14} y={24} width={52} height={38} rx={10} fill="#92400E" stroke="#F59E0B" strokeWidth={2.5} />
+        <Rect x={19} y={16} width={42} height={18} rx={7} fill="#F59E0B" />
+        <Path d="M40 28 C46 35 47 43 40 48 C33 43 34 35 40 28 Z" fill="#FEF08A" />
+      </Svg>
+    );
+  }
+  if (modeName === 'Spark Spotter') {
+    return (
+      <Svg width={68} height={68} viewBox="0 0 80 80">
+        <Rect x={12} y={12} width={25} height={25} rx={7} fill="#065F46" stroke="#34D399" strokeWidth={2} />
+        <Rect x={43} y={12} width={25} height={25} rx={7} fill="#065F46" stroke="#34D399" strokeWidth={2} />
+        <Rect x={12} y={43} width={25} height={25} rx={7} fill="#065F46" stroke="#34D399" strokeWidth={2} />
+        <G rotation={24} origin="55.5, 55.5">
+          <Rect x={43} y={43} width={25} height={25} rx={7} fill="#10B981" stroke="#FACC15" strokeWidth={2.5} />
+        </G>
+      </Svg>
+    );
+  }
+  if (modeName === 'Spark Pattern') {
+    return (
+      <Svg width={68} height={68} viewBox="0 0 80 80">
+        <Rect x={12} y={12} width={25} height={25} rx={7} fill="#EC4899" stroke="#FBCFE8" strokeWidth={2} />
+        <Rect x={43} y={12} width={25} height={25} rx={7} fill="#831843" stroke="#F472B6" strokeWidth={1.8} />
+        <Rect x={12} y={43} width={25} height={25} rx={7} fill="#831843" stroke="#F472B6" strokeWidth={1.8} />
+        <Rect x={43} y={43} width={25} height={25} rx={7} fill="#FACC15" stroke="#FEF08A" strokeWidth={2} />
+      </Svg>
+    );
+  }
+  if (modeName === 'Spark Reflex') {
+    return (
+      <Svg width={68} height={68} viewBox="0 0 80 80">
+        <Circle cx={40} cy={40} r={30} fill="#0EA5E928" stroke="#38BDF8" strokeWidth={2.5} />
+        <Path d="M44 14 L24 44 H39 L35 66 L56 36 H41 Z" fill="#FACC15" stroke="#FEF08A" strokeWidth={1.8} />
+      </Svg>
+    );
+  }
+  // Spark Match (default)
+  return (
+    <Svg width={68} height={68} viewBox="0 0 80 80">
+      <Line x1={18} y1={56} x2={42} y2={42} stroke="#F59E0B" strokeWidth={7} strokeLinecap="round" />
+      <Line x1={42} y1={42} x2={60} y2={20} stroke="#F59E0B" strokeWidth={7} strokeLinecap="round" />
+      <Circle cx={18} cy={56} r={9} fill="#EF4444" stroke="#FCA5A5" strokeWidth={2} />
+      <Circle cx={60} cy={20} r={9} fill="#22C55E" stroke="#BBF7D0" strokeWidth={2} />
+    </Svg>
+  );
+};
 
 export const StageStartModal: React.FC<StageStartModalProps> = ({
   visible,
   modeName,
   level,
   stageId,
-  difficultyLabel,
-  roundsLabel = '5 Rounds',
+  roundsLabel = '4 Rounds',
   movesLabel,
   rewardCoins,
-  steps,
   onStart,
   onBack,
 }) => {
-  const { colors: _themeColors } = useGame();
+  const { colors: _themeColors, darkModeEnabled, equippedCosmetics } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
   const { width } = useWindowDimensions();
   if (!visible) return null;
   const isCompact = width < 360;
-  const guideSteps = steps ?? MODE_GUIDES[modeName] ?? MODE_GUIDES.Matchstick;
-  const modeIcon = MODE_ICONS[modeName] ?? 'flame';
-  const modeAccent = MODE_ACCENTS[modeName] ?? '#EA580C';
+  const modeAccent = MODE_ACCENTS[modeName] ?? '#7C3AED';
+  const equippedThemeId = (equippedCosmetics.sparkperson ?? 'classic') as MatchstickThemeId;
+  const isDark = darkModeEnabled || _themeColors.background === '#0E0821';
 
   return (
     <Modal visible animationType="fade" onRequestClose={onBack}>
@@ -245,86 +220,152 @@ export const StageStartModal: React.FC<StageStartModalProps> = ({
           >
             <Ionicons name="chevron-back" size={22} color={_themeColors.textPrimary} />
           </Pressable>
-          <View style={[styles.modeBadge, { backgroundColor: `${modeAccent}1E`, borderColor: modeAccent }]}>
-            <Text style={[styles.modeTag, { color: modeAccent }]}>{modeName.toUpperCase()}</Text>
+          <View style={[styles.modeBadge, { backgroundColor: `${modeAccent}24`, borderColor: modeAccent }]}>
+            <Text style={[styles.modeTag, { color: isDark ? '#FFFFFF' : modeAccent }]}>
+              {modeName.toUpperCase()}
+            </Text>
           </View>
           <View style={{ width: 38 }} />
         </View>
 
         <ScrollView
-          contentContainerStyle={[styles.fullScrollContent, isCompact && { paddingHorizontal: 16 }]}
+          contentContainerStyle={[
+            styles.fullScrollContent,
+            { justifyContent: 'center', flexGrow: 1 },
+            isCompact && { paddingHorizontal: 16 },
+          ]}
           showsVerticalScrollIndicator={false}
         >
+          {/* 3D Hero Card showing Equipped Spark Person + Active Game Artwork */}
           <View
             style={[
-              styles.heroIconWrap,
+              styles.startHeroCard,
               {
-                backgroundColor: modeAccent,
-                borderColor: '#FBBF24',
-                borderWidth: 3,
-                borderRadius: 28,
+                borderColor: modeAccent,
+                shadowColor: modeAccent,
+                backgroundColor: isDark ? '#1B1040' : '#FFFFFF',
               },
             ]}
           >
-            <Ionicons name={modeIcon} size={40} color="#FFFFFF" />
+            <CardSparkParticles color={modeAccent} isDark={isDark} />
+            <View style={styles.startHeroVisualRow}>
+              <View
+                style={[
+                  styles.startAvatarRing,
+                  {
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F5F3FF',
+                    borderColor: modeAccent,
+                  },
+                ]}
+              >
+                <ThemedSparkPersonSvg size={72} themeId={equippedThemeId} />
+              </View>
+              <Ionicons name="flash" size={20} color="#FACC15" />
+              <View
+                style={[
+                  styles.startAvatarRing,
+                  {
+                    backgroundColor: isDark ? `${modeAccent}24` : `${modeAccent}14`,
+                    borderColor: modeAccent,
+                  },
+                ]}
+              >
+                <StageGameArtwork modeName={modeName} accent={modeAccent} />
+              </View>
+            </View>
+
+            <Text style={[styles.fullStartTitle, { color: _themeColors.textPrimary }, isCompact && { fontSize: 22 }]}>
+              LEVEL {level} • STAGE {stageId}
+            </Text>
+            <Text style={[styles.fullStartSub, { color: isDark ? '#D8B4FE' : '#6D28D9', marginBottom: 0 }]}>
+              {modeName} Challenge
+            </Text>
           </View>
 
-          <Text style={[styles.fullStartTitle, { color: modeAccent }, isCompact && { fontSize: 22 }]}>
-            LEVEL {level} • STAGE {stageId}
-          </Text>
-          <Text style={styles.fullStartSub}>
-            Ready for fun? Check the 3 easy steps below and let&apos;s play!
-          </Text>
-
+          {/* Clean 3-Card Stage Summary */}
           <View style={styles.briefGrid}>
-            <View style={[styles.briefItem, { borderColor: '#8B5CF6', backgroundColor: '#8B5CF614' }]}>
-              <Ionicons name="layers" size={isCompact ? 20 : 23} color="#7C3AED" />
-              <Text style={[styles.briefVal, { color: '#7C3AED' }, isCompact && { fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit>
+            <View
+              style={[
+                styles.briefItem,
+                {
+                  borderColor: '#A855F7',
+                  backgroundColor: isDark ? '#211047' : '#FFFFFF',
+                  overflow: 'hidden',
+                },
+              ]}
+            >
+              <CardSparkParticles color="#A855F7" isDark={isDark} />
+              <Ionicons name="layers" size={isCompact ? 19 : 22} color={isDark ? '#C084FC' : '#7C3AED'} />
+              <Text
+                style={[styles.briefVal, { color: isDark ? '#FFFFFF' : '#1E103C' }, isCompact && { fontSize: 13 }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
                 {roundsLabel}
               </Text>
-              <Text style={styles.briefLbl}>{modeName === 'Block 8×8' ? 'GOAL' : 'ROUNDS'}</Text>
+              <Text style={[styles.briefLbl, { color: isDark ? '#D8B4FE' : '#6D28D9' }]}>
+                ROUNDS
+              </Text>
             </View>
-            <View style={[styles.briefItem, { borderColor: '#3B82F6', backgroundColor: '#3B82F614' }]}>
-              <Ionicons name="footsteps" size={isCompact ? 20 : 23} color="#2563EB" />
-              <Text style={[styles.briefVal, { color: '#2563EB' }, isCompact && { fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit>
+
+            <View
+              style={[
+                styles.briefItem,
+                {
+                  borderColor: '#38BDF8',
+                  backgroundColor: isDark ? '#0B2240' : '#FFFFFF',
+                  overflow: 'hidden',
+                },
+              ]}
+            >
+              <CardSparkParticles color="#38BDF8" isDark={isDark} />
+              <Ionicons name="trophy" size={isCompact ? 19 : 22} color="#38BDF8" />
+              <Text
+                style={[styles.briefVal, { color: isDark ? '#FFFFFF' : '#1E103C' }, isCompact && { fontSize: 13 }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
                 {movesLabel}
               </Text>
-              <Text style={styles.briefLbl}>BUDGET</Text>
+              <Text style={[styles.briefLbl, { color: isDark ? '#BAE6FD' : '#0284C7' }]}>
+                TARGET
+              </Text>
             </View>
-            <View style={[styles.briefItem, { borderColor: '#F59E0B', backgroundColor: '#F59E0B18' }]}>
-              <Ionicons name="star" size={isCompact ? 20 : 23} color="#D97706" />
-              <Text style={[styles.briefVal, { color: '#B45309' }, isCompact && { fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit>
+
+            <View
+              style={[
+                styles.briefItem,
+                {
+                  borderColor: '#FACC15',
+                  backgroundColor: isDark ? '#2D1D0B' : '#FFFFFF',
+                  overflow: 'hidden',
+                },
+              ]}
+            >
+              <CardSparkParticles color="#FACC15" isDark={isDark} />
+              <Ionicons name="star" size={isCompact ? 19 : 22} color="#FACC15" />
+              <Text
+                style={[styles.briefVal, { color: isDark ? '#FDE047' : '#B45309' }, isCompact && { fontSize: 13 }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
                 +{rewardCoins}
               </Text>
-              <Text style={styles.briefLbl}>STARS</Text>
+              <Text style={[styles.briefLbl, { color: isDark ? '#FDE047' : '#D97706' }]}>
+                STARS
+              </Text>
             </View>
-          </View>
-
-          {/* Step-by-Step How to Play Guide */}
-          <View style={[styles.guideBox, { borderColor: modeAccent }]}>
-            <View style={styles.guideHeader}>
-              <Ionicons name="sparkles" size={15} color={modeAccent} />
-              <Text style={[styles.guideTitle, { color: modeAccent }]}>HOW TO PLAY</Text>
-            </View>
-            {guideSteps.map((stepText, idx) => (
-              <View key={idx} style={styles.guideStepRow}>
-                <View style={[styles.stepNumBadge, { backgroundColor: STEP_COLORS[idx % STEP_COLORS.length] }]}>
-                  <Text style={[styles.stepNumText, { color: '#FFFFFF' }]}>{idx + 1}</Text>
-                </View>
-                <Text style={styles.guideStepText}>{stepText}</Text>
-              </View>
-            ))}
           </View>
         </ScrollView>
 
         <View style={styles.fullBottomActions}>
           <Pressable
             onPress={onStart}
-            style={({ pressed }) => [styles.btn, styles.btnStartGreen, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.pressed]}
           >
-            <Ionicons name="play" size={19} color="#FFFFFF" />
-            <Text style={[styles.btnText, { color: '#FFFFFF', fontSize: 14.5 }]} numberOfLines={1} adjustsFontSizeToFit>
-              LET&apos;S PLAY!
+            <Ionicons name="play-circle" size={21} color="#1E103C" />
+            <Text style={[styles.btnText, { color: '#1E103C', fontSize: 15 }]} numberOfLines={1} adjustsFontSizeToFit>
+              PLAY STAGE {stageId}!
             </Text>
           </Pressable>
 
@@ -984,6 +1025,36 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     fontWeight: '900',
     color: COLORS.accentRed,
     letterSpacing: 1.4,
+  },
+  startHeroCard: {
+    width: '100%',
+    borderRadius: 26,
+    borderWidth: 2,
+    borderBottomWidth: 6,
+    paddingVertical: 22,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    marginBottom: 16,
+    overflow: 'hidden',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 7,
+  },
+  startHeroVisualRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    marginBottom: 14,
+  },
+  startAvatarRing: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   startTitle: {
     fontSize: 20,
