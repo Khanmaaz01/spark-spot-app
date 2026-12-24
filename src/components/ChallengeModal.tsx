@@ -189,7 +189,9 @@ export const StageGameArtwork: React.FC<{ modeName: string; accent: string; size
       <Line x1={18} y1={56} x2={42} y2={42} stroke="#F59E0B" strokeWidth={7} strokeLinecap="round" />
       <Line x1={42} y1={42} x2={60} y2={20} stroke="#F59E0B" strokeWidth={7} strokeLinecap="round" />
       <Circle cx={18} cy={56} r={9} fill="#EF4444" stroke="#FCA5A5" strokeWidth={2} />
-      <Circle cx={60} cy={20} r={9} fill="#22C55E" stroke="#BBF7D0" strokeWidth={2} />
+      <Rect x={52} y={17} width={16} height={18} rx={4} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.8} />
+      <Rect x={62} y={18} width={4} height={16} rx={1.5} fill="#E2E8F0" />
+      <Path d="M60 6 C63.5 10.5 64.5 14 60 16.5 C55.5 14 56.5 10.5 60 6 Z" fill="#FACC15" />
     </Svg>
   );
 };

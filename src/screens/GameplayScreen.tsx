@@ -443,7 +443,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
     });
 
     if (!candidate) {
-      setStatusMessage('All path matchsticks are aligned! Tap LIGHT MATCH!');
+      setStatusMessage('All path matchsticks are aligned! Tap LIGHT CANDLE!');
       return;
     }
 
@@ -533,7 +533,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
         const nextFailed = failedAttempts + 1;
         setFailedAttempts(nextFailed);
         setStatusMessage(
-          `Fire stopped! ${sim.litTargets}/${sim.totalTargets} targets lit. Rotate sticks & retry!`
+          `Fire stopped! ${sim.litTargets}/${sim.totalTargets} candles lit. Rotate sticks & retry!`
         );
         if (nextFailed >= MAX_ATTEMPTS) {
           setShowFailedModal(true);
@@ -634,7 +634,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
             <View style={styles.pill}>
               <Ionicons name="flag" size={15} color="#43A047" />
               <Text style={styles.pillText}>
-                Targets: {targetCount}
+                Candles: {targetCount}
               </Text>
             </View>
             <View style={styles.pill}>
@@ -645,14 +645,14 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
           </View>
 
           <Text style={styles.instruction}>
-            Tap matchsticks to rotate and connect the Flame to every Target!
+            Tap matchsticks to rotate and connect the Flame to every Candle!
           </Text>
 
           <FirstStageGuideBanner
             visible={showStageGuide}
             text={
               tutorialTargetCoord === 'IGNITE'
-                ? 'Step 2: Now tap LIGHT MATCH!'
+                ? 'Step 2: Now tap LIGHT CANDLE!'
                 : 'Step 1: Tap the glowing matchstick!'
             }
             onSkip={stageId > 1 ? () => setGuideSkipped(true) : undefined}
@@ -701,7 +701,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.statusText}>{statusMessage}</Text>
             ) : (
               <Text style={styles.statusSubText} numberOfLines={1} adjustsFontSizeToFit>
-                Align sticks from Flame to Target, then tap LIGHT MATCH!
+                Align sticks from Flame to Candle, then tap LIGHT CANDLE!
               </Text>
             )}
           </View>
@@ -730,7 +730,7 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
                 adjustsFontSizeToFit
                 minimumFontScale={0.75}
               >
-                {isIgniting ? 'IGNITING...' : 'LIGHT MATCH!'}
+                {isIgniting ? 'IGNITING...' : 'LIGHT CANDLE!'}
               </Text>
               {tutorialTargetCoord === 'IGNITE' && !isIgniting && (
                 <View pointerEvents="none" style={{ position: 'absolute', right: 16, bottom: -10 }}>

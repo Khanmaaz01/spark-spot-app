@@ -184,8 +184,9 @@ const HeroModeArtwork: React.FC<{ mode: GameMode }> = ({ mode }) => {
       />
       <Circle cx={17} cy={46} r={9.5} fill="#EF4444" stroke="#FCA5A5" strokeWidth={2} />
       <Circle cx={17} cy={46} r={3.5} fill="#FFFFFF" />
-      <Circle cx={60} cy={16} r={10.5} fill="#22C55E" stroke="#BBF7D0" strokeWidth={2} />
-      <Circle cx={60} cy={16} r={4} fill="#FFFFFF" />
+      <Rect x={53} y={12} width={14} height={15} rx={3.5} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.6} />
+      <Rect x={62} y={13} width={3.5} height={13} rx={1.5} fill="#E2E8F0" />
+      <Path d="M60 3 C63 7 64 10 60 12 C56 10 57 7 60 3 Z" fill="#FACC15" />
     </Svg>
   );
 };
