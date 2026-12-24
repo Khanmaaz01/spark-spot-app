@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Spark Spot",
-    "slug": "matchstick-mind-puzzle",
+    "slug": "sparkspot",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/sparkSpot.png",
@@ -13,14 +13,18 @@
       "package": "com.matchstickmindpuzzle.app",
       "versionCode": 3,
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#FCEFDC",
         "foregroundImage": "./assets/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
       "permissions": [
         "android.permission.INTERNET",
-        "android.permission.VIBRATE"
+        "android.permission.VIBRATE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -61,7 +65,7 @@
         {
           "image": "./assets/sparkSpot.png",
           "resizeMode": "contain",
-          "backgroundColor": "#F5EFE6"
+          "backgroundColor": "#0E0821"
         }
       ],
       [
@@ -81,6 +85,12 @@
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "4a852278-b1f2-4f35-8532-f600646bc005"
+      }
+    },
+    "owner": "khanmaaz0110"
   }
 }
