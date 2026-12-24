@@ -3,6 +3,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 import { AnimatedBackground } from '../components/AnimatedBackground';
@@ -50,6 +58,8 @@ const ARM_COORDS: { x2: number; y2: number; tipX: number; tipY: number }[] = [
 
 interface MatchTileProps {
   cell: IgniteCell;
+  rowIndex: number;
+  colIndex: number;
   cellSize: number;
   isLit: boolean;
   isHinted: boolean;
@@ -57,8 +67,111 @@ interface MatchTileProps {
   onPress: () => void;
 }
 
+const AnimatedBlockerTile: React.FC<{
+  cellSize: number;
+  isAir: boolean;
+  isDark: boolean;
+}> = ({ cellSize, isAir, isDark }) => {
+  const sway = useSharedValue(0);
+
+  useEffect(() => {
+    sway.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: isAir ? 950 : 1200, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0, { duration: isAir ? 950 : 1200, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      true
+    );
+  }, [isAir, sway]);
+
+  const animStyle = useAnimatedStyle(() =>
+    isAir
+      ? {
+          transform: [
+            { translateX: -3 + sway.value * 6 },
+            { scale: 0.96 + sway.value * 0.08 },
+          ],
+        }
+      : {
+          transform: [
+            { translateY: -2 + sway.value * 4 },
+            { scale: 0.96 + sway.value * 0.07 },
+          ],
+        }
+  );
+
+  const dropSize = Math.round(cellSize * 0.7);
+  return (
+    <View
+      style={{
+        width: cellSize,
+        height: cellSize,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Animated.View
+        style={[
+          {
+            width: dropSize,
+            height: dropSize,
+            borderRadius: dropSize / 2,
+            backgroundColor: isAir
+              ? isDark
+                ? 'rgba(56, 189, 248, 0.22)'
+                : 'rgba(14, 165, 233, 0.14)'
+              : isDark
+                ? 'rgba(30, 136, 229, 0.26)'
+                : 'rgba(30, 136, 229, 0.15)',
+            borderWidth: 1.5,
+            borderColor: isAir ? 'rgba(56, 189, 248, 0.45)' : 'rgba(100, 181, 246, 0.4)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          animStyle,
+        ]}
+      >
+        {isAir ? (
+          <Svg width={Math.max(22, cellSize * 0.46)} height={Math.max(22, cellSize * 0.46)} viewBox="0 0 40 40">
+            <Path
+              d="M6 14 H25 C29 14 31 11 29 8 C27 6 23 7 23 10"
+              stroke={isDark ? '#7DD3FC' : '#0284C7'}
+              strokeWidth={3}
+              strokeLinecap="round"
+              fill="none"
+            />
+            <Path
+              d="M4 21 H31 C35 21 37 24 35 27 C33 29 29 28 29 25"
+              stroke={isDark ? '#BAE6FD' : '#0EA5E9'}
+              strokeWidth={3}
+              strokeLinecap="round"
+              fill="none"
+            />
+            <Path
+              d="M10 28 H22"
+              stroke={isDark ? '#38BDF8' : '#0369A1'}
+              strokeWidth={2.8}
+              strokeLinecap="round"
+              fill="none"
+            />
+          </Svg>
+        ) : (
+          <Ionicons
+            name="water"
+            size={Math.max(20, cellSize * 0.44)}
+            color={isDark ? '#64B5F6' : '#1E88E5'}
+          />
+        )}
+      </Animated.View>
+    </View>
+  );
+};
+
 const MatchTileInner: React.FC<MatchTileProps> = ({
   cell,
+  rowIndex,
+  colIndex,
   cellSize,
   isLit,
   isHinted,
@@ -69,36 +182,30 @@ const MatchTileInner: React.FC<MatchTileProps> = ({
     () => rotateDirs(cell.baseDirs, cell.rotation),
     [cell.baseDirs, cell.rotation]
   );
+  const pulse = useSharedValue(1);
+
+  useEffect(() => {
+    if (cell.kind === 'start' || (cell.kind === 'target' && isLit)) {
+      pulse.value = withRepeat(
+        withSequence(
+          withTiming(1.07, { duration: 750, easing: Easing.inOut(Easing.ease) }),
+          withTiming(0.97, { duration: 750, easing: Easing.inOut(Easing.ease) })
+        ),
+        -1,
+        true
+      );
+    } else {
+      pulse.value = 1;
+    }
+  }, [cell.kind, isLit, pulse]);
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulse.value }],
+  }));
 
   if (cell.kind === 'water') {
-    const dropSize = Math.round(cellSize * 0.64);
-    return (
-      <View
-        style={{
-          width: cellSize,
-          height: cellSize,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <View
-          style={{
-            width: dropSize,
-            height: dropSize,
-            borderRadius: dropSize / 2,
-            backgroundColor: isDark ? 'rgba(30, 136, 229, 0.24)' : 'rgba(30, 136, 229, 0.14)',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Ionicons
-            name="water"
-            size={Math.max(18, cellSize * 0.4)}
-            color={isDark ? '#64B5F6' : '#1E88E5'}
-          />
-        </View>
-      </View>
-    );
+    const isAir = (rowIndex + colIndex) % 2 === 1;
+    return <AnimatedBlockerTile cellSize={cellSize} isAir={isAir} isDark={isDark} />;
   }
 
   const woodColor = isLit ? '#FFB74D' : isDark ? '#D7A86E' : '#C98E4B';
@@ -121,6 +228,7 @@ const MatchTileInner: React.FC<MatchTileProps> = ({
         },
       ]}
     >
+      <Animated.View style={pulseStyle}>
       <Svg width={cellSize} height={cellSize} viewBox="0 0 100 100">
         {isHinted && (
           <Circle cx="50" cy="50" r="36" fill="rgba(255, 193, 7, 0.26)" />
@@ -192,73 +300,73 @@ const MatchTileInner: React.FC<MatchTileProps> = ({
           </>
         )}
 
-        {/* Target White Candle */}
+        {/* Target White Candle (Large 3D) */}
         {cell.kind === 'target' && (
           <>
             <Circle
               cx="50"
-              cy="50"
-              r="25"
+              cy="52"
+              r="34"
               fill={isLit ? '#FFB300' : '#FFFFFF'}
-              opacity={isLit ? 0.34 : 0.14}
+              opacity={isLit ? 0.36 : 0.15}
             />
             {/* Candle base shadow */}
             <Rect
-              x="34"
-              y="69"
-              width="32"
-              height="6"
-              rx="3"
+              x="26"
+              y="76"
+              width="48"
+              height="8"
+              rx="4"
               fill="#94A3B8"
-              opacity={0.75}
+              opacity={0.78}
             />
             {/* White candle body */}
             <Rect
-              x="37"
-              y="42"
-              width="26"
-              height="28"
-              rx="5"
+              x="30"
+              y="34"
+              width="40"
+              height="44"
+              rx="7"
               fill="#FFFFFF"
               stroke={isLit ? '#FDE047' : '#CBD5E1'}
-              strokeWidth="2.2"
+              strokeWidth="2.6"
             />
             {/* 3D shading strip */}
             <Rect
-              x="54"
-              y="44"
-              width="6"
-              height="24"
-              rx="2.5"
+              x="59"
+              y="37"
+              width="8"
+              height="38"
+              rx="3"
               fill="#E2E8F0"
             />
             {/* Melted wax drip */}
             <Path
-              d="M38 44 Q43 48 45 43 Q48 50 51 44 Q55 47 61 44"
+              d="M32 37 Q39 43 43 36 Q48 46 53 37 Q59 42 68 37"
               stroke="#E2E8F0"
-              strokeWidth="2.5"
+              strokeWidth="3.2"
               fill="none"
               strokeLinecap="round"
             />
             {/* Candle wick */}
             <Line
               x1="50"
-              y1="42"
+              y1="34"
               x2="50"
-              y2="33"
+              y2="24"
               stroke={isLit ? '#F59E0B' : '#334155'}
-              strokeWidth="3"
+              strokeWidth="3.5"
               strokeLinecap="round"
             />
             {/* Flame when lit */}
             {isLit && (
               <>
                 <Path
-                  d="M50 13 C57 22 60 29 56 35 C54 39 46 39 44 35 C40 29 43 22 50 13 Z"
+                  d="M50 4 C59 14 62 22 57 29 C54 33 46 33 43 29 C38 22 41 14 50 4 Z"
                   fill="#FF8F00"
                 />
                 <Path
-                  d="M50 20 C54 25 55 30 53 34 C51 36 49 36 47 34 C45 30 46 25 50 20 Z"
+                  d="M50 11 C55 17 56 23 53 27 C51 29 49 29 47 27 C44 23 45 17 50 11 Z"
                   fill="#FFF59D"
                 />
               </>
@@ -266,6 +374,7 @@ const MatchTileInner: React.FC<MatchTileProps> = ({
           </>
         )}
       </Svg>
+      </Animated.View>
       {isHinted && cell.rotatable && (
         <View
           pointerEvents="none"
@@ -680,6 +789,8 @@ const GameplayContent: React.FC<Props> = ({ navigation, route }) => {
                       <MatchTile
                         key={`${r}-${c}`}
                         cell={cell}
+                        rowIndex={r}
+                        colIndex={c}
                         cellSize={cellSize}
                         isLit={isLit}
                         isHinted={
