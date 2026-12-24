@@ -129,7 +129,7 @@ export const AdBannerBar: React.FC = () => {
             Sponsored Ad Banner (320×50)
           </Text>
           <Text style={[styles.bannerSub, !darkModeEnabled && { color: '#6D28D9' }]} numberOfLines={1}>
-            {`Test ID: ${bannerUnitId}`}
+            {`Unit: ${bannerUnitId}`}
           </Text>
         </View>
         <Ionicons name="gift" size={18} color={darkModeEnabled ? '#F472B6' : '#7C3AED'} />
