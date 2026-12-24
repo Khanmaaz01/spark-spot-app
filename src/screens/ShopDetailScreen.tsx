@@ -535,18 +535,28 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               const remote = remoteMap.get(basePack.id);
               if (remote && remote.enabled === false) return null;
               const pack = remote ? { ...basePack, cost: remote.starCost, title: remote.title || basePack.title } : basePack;
+              const isDark = _themeColors.background === '#0E0821';
               return (
               <Pressable
                 key={pack.id}
                 onPress={() => setSelectedItem({ kind: 'starHint', pack })}
-                style={({ pressed }) => [styles.listCard, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.listCard, { borderColor: '#F59E0B' }, pressed && styles.pressed]}
               >
-                <View style={[styles.iconBox, { backgroundColor: _themeColors.tintYellow }]}>
-                  <Ionicons name="bulb" size={22} color="#2C241E" />
+                <View
+                  style={[
+                    styles.iconBox,
+                    {
+                      backgroundColor: isDark ? '#3B230A' : '#FEF3C7',
+                      borderWidth: 1.5,
+                      borderColor: '#F59E0B',
+                    },
+                  ]}
+                >
+                  <Ionicons name="bulb" size={24} color={isDark ? '#FACC15' : '#D97706'} />
                 </View>
                 <View style={styles.flexCol}>
                   <Text style={styles.cardTitle}>{pack.title}</Text>
-                  <Text style={styles.cardSub}>Usable across all 8 puzzle games</Text>
+                  <Text style={styles.cardSub}>Usable across all 6 puzzle games</Text>
                 </View>
                 <View style={styles.starPillBtn}>
                   <Text style={styles.starPillText}>★ {pack.cost.toLocaleString()}</Text>
@@ -558,6 +568,7 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             <Text style={[styles.sectionTitle, { marginTop: 10 }]}>MEGA HINT PACKS</Text>
             {IAP_HINT_PACKS.map((pack) => {
               const cost = getProductStarCost(pack.sku);
+              const isDark = _themeColors.background === '#0E0821';
               return (
                 <Pressable
                   key={pack.sku}
@@ -567,14 +578,23 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                       product: pack,
                       cost,
                       icon: 'bulb',
-                      accent: '#2C241E',
-                      iconBg: _themeColors.tintYellow,
+                      accent: '#F59E0B',
+                      iconBg: isDark ? '#3B230A' : '#FEF3C7',
                     })
                   }
-                  style={({ pressed }) => [styles.listCard, pressed && styles.pressed]}
+                  style={({ pressed }) => [styles.listCard, { borderColor: '#F59E0B' }, pressed && styles.pressed]}
                 >
-                  <View style={[styles.iconBox, { backgroundColor: _themeColors.tintYellow }]}>
-                    <Ionicons name="bulb" size={22} color="#2C241E" />
+                  <View
+                    style={[
+                      styles.iconBox,
+                      {
+                        backgroundColor: isDark ? '#3B230A' : '#FEF3C7',
+                        borderWidth: 1.5,
+                        borderColor: '#F59E0B',
+                      },
+                    ]}
+                  >
+                    <Ionicons name="bulb" size={24} color={isDark ? '#FACC15' : '#D97706'} />
                   </View>
                   <View style={styles.flexCol}>
                     <Text style={styles.cardTitle}>{pack.title}</Text>
@@ -914,7 +934,7 @@ const makeStyles = (COLORS: ThemeColors) =>
       minWidth: 0,
       fontSize: 16,
       fontWeight: '900',
-      color: '#FF5A36',
+      color: COLORS.textPrimary,
       letterSpacing: 0.6,
     },
     walletRow: { flexDirection: 'row', gap: 6, flexShrink: 0 },
@@ -940,7 +960,7 @@ const makeStyles = (COLORS: ThemeColors) =>
       padding: 10,
       alignItems: 'center',
     },
-    toastText: { fontSize: 12.5, fontWeight: '800', color: '#1B5E20' },
+    toastText: { fontSize: 12.5, fontWeight: '800', color: COLORS.textPrimary },
     scrollContent: { paddingVertical: 14, paddingBottom: 36, gap: 10 },
     sectionTitle: {
       fontSize: 11,
@@ -1028,9 +1048,10 @@ const makeStyles = (COLORS: ThemeColors) =>
       textAlign: 'center',
     },
     starPillBtn: {
-      backgroundColor: COLORS.tintYellow,
+      backgroundColor: '#FACC15',
       borderWidth: 1.5,
-      borderColor: COLORS.hintYellowDark,
+      borderBottomWidth: 3,
+      borderColor: '#CA8A04',
       borderRadius: 999,
       paddingHorizontal: 12,
       paddingVertical: 6,
@@ -1043,7 +1064,7 @@ const makeStyles = (COLORS: ThemeColors) =>
       backgroundColor: '#2E7D32',
       borderColor: '#1B5E20',
     },
-    starPillText: { fontSize: 11.5, fontWeight: '900', color: '#8A5600' },
+    starPillText: { fontSize: 11.5, fontWeight: '900', color: '#1E103C' },
     modalOverlay: {
       flex: 1,
       backgroundColor: 'rgba(0,0,0,0.58)',
