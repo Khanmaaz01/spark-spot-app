@@ -189,6 +189,16 @@ const StageGameArtwork: React.FC<{ modeName: string; accent: string }> = ({ mode
   );
 };
 
+const MODE_SUBTITLES: Record<string, string> = {
+  'Spark Match': 'Rotate & ignite the chain!',
+  Matchstick: 'Rotate & ignite the chain!',
+  'Spark Focus': 'Keep your eyes locked!',
+  'Spark Finder': 'Track the hidden flame!',
+  'Spark Spotter': 'Spot the odd Spark!',
+  'Spark Pattern': 'Remember the sequence!',
+  'Spark Reflex': 'Catch Sparks, dodge water!',
+};
+
 export const StageStartModal: React.FC<StageStartModalProps> = ({
   visible,
   modeName,
@@ -203,9 +213,56 @@ export const StageStartModal: React.FC<StageStartModalProps> = ({
   const { colors: _themeColors, darkModeEnabled, equippedCosmetics } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
   const { width } = useWindowDimensions();
+
+  const heroFloatY = useSharedValue(0);
+  const artScale = useSharedValue(1);
+  const artTilt = useSharedValue(-4);
+  const cardEnter = useSharedValue(0.92);
+
+  useEffect(() => {
+    if (!visible) return;
+    cardEnter.value = 0.92;
+    cardEnter.value = withSpring(1, { damping: 12, stiffness: 170 });
+    heroFloatY.value = withRepeat(
+      withSequence(
+        withTiming(-7, { duration: 1050, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0, { duration: 1050, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      true
+    );
+    artScale.value = withRepeat(
+      withSequence(
+        withTiming(1.08, { duration: 900, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0.95, { duration: 900, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      true
+    );
+    artTilt.value = withRepeat(
+      withSequence(
+        withTiming(4, { duration: 1300, easing: Easing.inOut(Easing.ease) }),
+        withTiming(-4, { duration: 1300, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      true
+    );
+  }, [visible, heroFloatY, artScale, artTilt, cardEnter]);
+
+  const heroFloatStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: heroFloatY.value }],
+  }));
+  const artAnimStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: artScale.value }, { rotate: `${artTilt.value}deg` }],
+  }));
+  const cardEnterStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: cardEnter.value }],
+  }));
+
   if (!visible) return null;
   const isCompact = width < 360;
   const modeAccent = MODE_ACCENTS[modeName] ?? '#7C3AED';
+  const modeSubtitle = MODE_SUBTITLES[modeName] ?? `${modeName} Challenge`;
   const equippedThemeId = (equippedCosmetics.sparkperson ?? 'classic') as MatchstickThemeId;
   const isDark = darkModeEnabled || _themeColors.background === '#0E0821';
 
@@ -236,8 +293,8 @@ export const StageStartModal: React.FC<StageStartModalProps> = ({
           ]}
           showsVerticalScrollIndicator={false}
         >
-          {/* 3D Hero Card showing Equipped Spark Person + Active Game Artwork */}
-          <View
+          {/* 3D Hero Card showing Animated Equipped Spark Person + Active Game Artwork */}
+          <Animated.View
             style={[
               styles.startHeroCard,
               {
@@ -245,42 +302,45 @@ export const StageStartModal: React.FC<StageStartModalProps> = ({
                 shadowColor: modeAccent,
                 backgroundColor: isDark ? '#1B1040' : '#FFFFFF',
               },
+              cardEnterStyle,
             ]}
           >
             <CardSparkParticles color={modeAccent} isDark={isDark} />
             <View style={styles.startHeroVisualRow}>
-              <View
+              <Animated.View
                 style={[
                   styles.startAvatarRing,
                   {
                     backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F5F3FF',
                     borderColor: modeAccent,
                   },
+                  heroFloatStyle,
                 ]}
               >
                 <ThemedSparkPersonSvg size={72} themeId={equippedThemeId} />
-              </View>
+              </Animated.View>
               <Ionicons name="flash" size={20} color="#FACC15" />
-              <View
+              <Animated.View
                 style={[
                   styles.startAvatarRing,
                   {
                     backgroundColor: isDark ? `${modeAccent}24` : `${modeAccent}14`,
                     borderColor: modeAccent,
                   },
+                  artAnimStyle,
                 ]}
               >
                 <StageGameArtwork modeName={modeName} accent={modeAccent} />
-              </View>
+              </Animated.View>
             </View>
 
             <Text style={[styles.fullStartTitle, { color: _themeColors.textPrimary }, isCompact && { fontSize: 22 }]}>
               LEVEL {level} • STAGE {stageId}
             </Text>
             <Text style={[styles.fullStartSub, { color: isDark ? '#D8B4FE' : '#6D28D9', marginBottom: 0 }]}>
-              {modeName} Challenge
+              {modeSubtitle}
             </Text>
-          </View>
+          </Animated.View>
 
           {/* Clean 3-Card Stage Summary */}
           <View style={styles.briefGrid}>

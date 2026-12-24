@@ -14,8 +14,11 @@ import Animated, {
 import { Ionicons } from '@expo/vector-icons';
 import { useGame } from '../context/GameContext';
 import { COLORS, ThemeColors } from '../theme';
+import { MatchstickThemeId } from '../utils/playBilling';
 import { AnimatedBackground } from './AnimatedBackground';
+import { CardSparkParticles } from './CardSparkParticles';
 import { RewardedAdModal, useAdConfig } from './AdManager';
+import { ThemedSparkPersonSvg } from './ThemedSparkPersonSvg';
 import { playSoundEffect } from '../utils/soundEffects';
 
 interface ClearStampProps {
@@ -236,7 +239,7 @@ const ClearStampContent: React.FC<ClearStampProps> = ({
   onClaim,
   onBack,
 }) => {
-  const { colors: _themeColors, coins, addCoins, soundEnabled } = useGame();
+  const { colors: _themeColors, coins, addCoins, soundEnabled, equippedCosmetics, darkModeEnabled } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
   const { width, height } = useWindowDimensions();
   const isCompact = width < 360;
@@ -472,6 +475,7 @@ const ClearStampContent: React.FC<ClearStampProps> = ({
           ))}
 
           <Animated.View style={[styles.heroCard, cardStyle]}>
+            <CardSparkParticles color="#A855F7" isDark={darkModeEnabled || _themeColors.background === '#0E0821'} />
             <View style={styles.victoryRibbon}>
               <Ionicons name="sparkles" size={12} color="#FFFFFF" />
               <Text style={styles.victoryRibbonText}>AWESOME JOB!</Text>
@@ -481,7 +485,10 @@ const ClearStampContent: React.FC<ClearStampProps> = ({
             <View style={styles.emblemWrap}>
               <Animated.View style={[styles.haloOuter, haloStyle]} />
               <View style={styles.haloInner}>
-                <Ionicons name="star" size={40} color={_themeColors.hintYellow} />
+                <ThemedSparkPersonSvg
+                  size={58}
+                  themeId={(equippedCosmetics?.sparkperson ?? 'classic') as MatchstickThemeId}
+                />
               </View>
             </View>
 
@@ -541,15 +548,15 @@ const ClearStampContent: React.FC<ClearStampProps> = ({
                 pressed && !isCollecting && styles.pressed,
               ]}
             >
-              <Ionicons name="star" size={19} color={_themeColors.textPrimary} />
-              <Text style={[styles.btnText, { flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit>
+              <Ionicons name="star" size={19} color="#1E103C" />
+              <Text style={[styles.btnText, { color: '#1E103C', flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit>
                 {isCollecting
                   ? 'COLLECTING STARS...'
                   : coinsEarned > 0
                     ? `COLLECT +${coinsEarned} STARS & NEXT`
                     : 'CONTINUE TO NEXT STAGE'}
               </Text>
-              <Ionicons name="arrow-forward" size={18} color={_themeColors.textPrimary} />
+              <Ionicons name="arrow-forward" size={18} color="#1E103C" />
             </Pressable>
           )}
           {rewardedEnabled && onClaim && coinsEarned > 0 && (
@@ -623,7 +630,7 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
   stageBadgeText: {
     fontSize: 11,
     fontWeight: '900',
-    color: '#8A5600',
+    color: COLORS.textPrimary,
     letterSpacing: 1,
   },
   starBox: {
@@ -690,15 +697,21 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     borderRadius: 28,
     borderWidth: 2.5,
     borderBottomWidth: 6,
-    borderColor: '#F59E0B',
+    borderColor: '#A855F7',
+    overflow: 'hidden',
+    shadowColor: '#A855F7',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 7,
   },
   victoryRibbon: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#FF5A36',
+    backgroundColor: '#7C3AED',
     borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    borderColor: '#C084FC',
     paddingHorizontal: 14,
     paddingVertical: 5,
     borderRadius: 999,
@@ -728,10 +741,12 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     borderColor: COLORS.hintYellow,
   },
   haloInner: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: '#2C241E',
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    backgroundColor: COLORS.cardBackground,
+    borderWidth: 2,
+    borderColor: '#FACC15',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -793,11 +808,11 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
   starRewardAmount: {
     fontSize: 22,
     fontWeight: '900',
-    color: '#8A5600',
+    color: COLORS.textPrimary,
     letterSpacing: 0.8,
   },
   rewardStatusPill: {
-    backgroundColor: 'rgba(255,255,255,0.65)',
+    backgroundColor: COLORS.cardBackground,
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 999,
