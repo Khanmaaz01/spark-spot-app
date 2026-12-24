@@ -81,17 +81,6 @@
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
         }
       ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "a46f0f3c-b02f-4bda-b22a-cf9dc274ea2f"
-      }
-    },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/a46f0f3c-b02f-4bda-b22a-cf9dc274ea2f"
-    }
+    ]
   }
 }
