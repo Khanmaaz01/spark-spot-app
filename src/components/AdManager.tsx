@@ -4,6 +4,28 @@ import { Ionicons } from '@expo/vector-icons';
 import { useGame } from '../context/GameContext';
 import { ThemeColors } from '../theme';
 
+type GoogleMobileAdsModuleType = typeof import('react-native-google-mobile-ads');
+
+function getGoogleMobileAds(): GoogleMobileAdsModuleType | null {
+  if (Platform.OS === 'web') return null;
+  if (!(NativeModules as Record<string, unknown>)?.RNGoogleMobileAdsModule) return null;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('react-native-google-mobile-ads') as GoogleMobileAdsModuleType;
+  } catch {
+    return null;
+  }
+}
+
+let adsSdkInitialized = false;
+function ensureAdsSdkInitialized() {
+  if (adsSdkInitialized) return;
+  const gma = getGoogleMobileAds();
+  if (!gma?.default) return;
+  adsSdkInitialized = true;
+  gma.default().initialize().catch(() => {});
+}
+
 export const GOOGLE_TEST_AD_IDS = {
   ANDROID_APP_ID: 'ca-app-pub-3940256099942544~3347511713',
   IOS_APP_ID: 'ca-app-pub-3940256099942544~1458002511',
@@ -62,8 +84,30 @@ export const AdBannerBar: React.FC = () => {
   const { colors: _themeColors, darkModeEnabled } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
   const { isAdFree } = useGame();
-  const { bannerEnabled, bannerUnitId } = useAdConfig();
+  const { bannerEnabled, bannerUnitId, hasNativeAdSdk } = useAdConfig();
+  const [nativeFailed, setNativeFailed] = useState(false);
+
+  useEffect(() => {
+    if (bannerEnabled && hasNativeAdSdk) {
+      ensureAdsSdkInitialized();
+    }
+  }, [bannerEnabled, hasNativeAdSdk]);
+
   if (isAdFree || !bannerEnabled) return null;
+
+  const gma = hasNativeAdSdk ? getGoogleMobileAds() : null;
+  if (gma?.BannerAd && gma?.BannerAdSize && !nativeFailed) {
+    const NativeBannerAd = gma.BannerAd;
+    return (
+      <View style={styles.bannerWrap}>
+        <NativeBannerAd
+          unitId={bannerUnitId}
+          size={gma.BannerAdSize.BANNER}
+          onAdFailedToLoad={() => setNativeFailed(true)}
+        />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.bannerWrap}>
@@ -113,15 +157,46 @@ export const InterstitialAdModal: React.FC<InterstitialAdModalProps> = ({
 const InterstitialAdContent: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { colors: _themeColors } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
-  const { interstitialUnitId } = useAdConfig();
+  const { interstitialUnitId, hasNativeAdSdk } = useAdConfig();
   const [secondsLeft, setSecondsLeft] = useState(4);
+  const [showingNative, setShowingNative] = useState(false);
 
   useEffect(() => {
+    const gma = hasNativeAdSdk ? getGoogleMobileAds() : null;
+    if (gma?.InterstitialAd && gma?.AdEventType) {
+      ensureAdsSdkInitialized();
+      const ad = gma.InterstitialAd.createForAdRequest(interstitialUnitId);
+      const unsubLoaded = ad.addAdEventListener(gma.AdEventType.LOADED, () => {
+        setShowingNative(true);
+        ad.show().catch(() => {
+          setShowingNative(false);
+        });
+      });
+      const unsubClosed = ad.addAdEventListener(gma.AdEventType.CLOSED, () => {
+        onClose();
+      });
+      const unsubError = ad.addAdEventListener(gma.AdEventType.ERROR, () => {
+        setShowingNative(false);
+      });
+      ad.load();
+      return () => {
+        unsubLoaded();
+        unsubClosed();
+        unsubError();
+      };
+    }
+    return undefined;
+  }, [hasNativeAdSdk, interstitialUnitId, onClose]);
+
+  useEffect(() => {
+    if (showingNative) return undefined;
     const id = setInterval(() => {
       setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [showingNative]);
+
+  if (showingNative) return null;
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -190,15 +265,52 @@ const RewardedAdContent: React.FC<{
 }> = ({ onRewardEarned, onCancel }) => {
   const { colors: _themeColors } = useGame();
   const styles = useMemo(() => makeStyles(_themeColors), [_themeColors]);
-  const { rewardedHints, rewardedCoins, rewardedUnitId } = useAdConfig();
+  const { rewardedHints, rewardedCoins, rewardedUnitId, hasNativeAdSdk } = useAdConfig();
   const [secondsLeft, setSecondsLeft] = useState(5);
+  const [showingNative, setShowingNative] = useState(false);
 
   useEffect(() => {
+    const gma = hasNativeAdSdk ? getGoogleMobileAds() : null;
+    if (gma?.RewardedAd && gma?.RewardedAdEventType && gma?.AdEventType) {
+      ensureAdsSdkInitialized();
+      const ad = gma.RewardedAd.createForAdRequest(rewardedUnitId);
+      let earned = false;
+      const unsubLoaded = ad.addAdEventListener(gma.RewardedAdEventType.LOADED, () => {
+        setShowingNative(true);
+        ad.show().catch(() => {
+          setShowingNative(false);
+        });
+      });
+      const unsubEarned = ad.addAdEventListener(gma.RewardedAdEventType.EARNED_REWARD, () => {
+        earned = true;
+        onRewardEarned();
+      });
+      const unsubClosed = ad.addAdEventListener(gma.AdEventType.CLOSED, () => {
+        if (!earned) onCancel();
+      });
+      const unsubError = ad.addAdEventListener(gma.AdEventType.ERROR, () => {
+        setShowingNative(false);
+      });
+      ad.load();
+      return () => {
+        unsubLoaded();
+        unsubEarned();
+        unsubClosed();
+        unsubError();
+      };
+    }
+    return undefined;
+  }, [hasNativeAdSdk, onCancel, onRewardEarned, rewardedUnitId]);
+
+  useEffect(() => {
+    if (showingNative) return undefined;
     const id = setInterval(() => {
       setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [showingNative]);
+
+  if (showingNative) return null;
 
   const completed = secondsLeft <= 0;
 
