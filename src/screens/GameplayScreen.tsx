@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
+import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 import { AnimatedBackground } from '../components/AnimatedBackground';
 import { AdBannerBar, InterstitialAdModal, useAdConfig } from '../components/AdManager';
 import {
@@ -192,31 +192,76 @@ const MatchTileInner: React.FC<MatchTileProps> = ({
           </>
         )}
 
-        {/* Target Lantern Hub */}
+        {/* Target White Candle */}
         {cell.kind === 'target' && (
           <>
             <Circle
               cx="50"
               cy="50"
-              r="23"
-              fill={isLit ? '#FFB300' : '#43A047'}
-              opacity={isLit ? 0.28 : 0.16}
+              r="25"
+              fill={isLit ? '#FFB300' : '#FFFFFF'}
+              opacity={isLit ? 0.34 : 0.14}
             />
-            <Circle
-              cx="50"
-              cy="50"
-              r="17"
-              fill={isLit ? '#FF8F00' : isDark ? '#2E7D32' : '#43A047'}
-              stroke={isLit ? '#FFE082' : '#A5D6A7'}
+            {/* Candle base shadow */}
+            <Rect
+              x="34"
+              y="69"
+              width="32"
+              height="6"
+              rx="3"
+              fill="#94A3B8"
+              opacity={0.75}
+            />
+            {/* White candle body */}
+            <Rect
+              x="37"
+              y="42"
+              width="26"
+              height="28"
+              rx="5"
+              fill="#FFFFFF"
+              stroke={isLit ? '#FDE047' : '#CBD5E1'}
+              strokeWidth="2.2"
+            />
+            {/* 3D shading strip */}
+            <Rect
+              x="54"
+              y="44"
+              width="6"
+              height="24"
+              rx="2.5"
+              fill="#E2E8F0"
+            />
+            {/* Melted wax drip */}
+            <Path
+              d="M38 44 Q43 48 45 43 Q48 50 51 44 Q55 47 61 44"
+              stroke="#E2E8F0"
+              strokeWidth="2.5"
+              fill="none"
+              strokeLinecap="round"
+            />
+            {/* Candle wick */}
+            <Line
+              x1="50"
+              y1="42"
+              x2="50"
+              y2="33"
+              stroke={isLit ? '#F59E0B' : '#334155'}
               strokeWidth="3"
+              strokeLinecap="round"
             />
-            {isLit ? (
-              <Path
-                d="M50 33 C56 41 59 47 56 54 C54 58 46 58 44 54 C41 47 44 41 50 33 Z"
-                fill="#FFF59D"
-              />
-            ) : (
-              <Circle cx="50" cy="50" r="6" fill="#FFFFFF" opacity={0.85} />
+            {/* Flame when lit */}
+            {isLit && (
+              <>
+                <Path
+                  d="M50 13 C57 22 60 29 56 35 C54 39 46 39 44 35 C40 29 43 22 50 13 Z"
+                  fill="#FF8F00"
+                />
+                <Path
+                  d="M50 20 C54 25 55 30 53 34 C51 36 49 36 47 34 C45 30 46 25 50 20 Z"
+                  fill="#FFF59D"
+                />
+              </>
             )}
           </>
         )}
