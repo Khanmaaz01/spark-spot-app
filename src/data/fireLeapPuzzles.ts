@@ -55,24 +55,14 @@ export function generateSparkFinderRound(
   const gridIdx = Math.min(GRIDS.length - 1, baseGridIdx + roundStep);
   const { rows, cols } = GRIDS[gridIdx];
 
-  let sparkCount = 1;
-  if (gridIdx === GRIDS.length - 1) {
-    // Once 5x5 (25 boxes) is reached, increase Spark Persons across stages & rounds
-    if (globalStage >= 45) {
-      sparkCount = roundIndex === 2 ? 4 : 3;
-    } else if (globalStage >= 28) {
-      sparkCount = roundIndex === 2 ? 3 : 2;
-    } else if (globalStage >= 17) {
-      sparkCount = roundIndex >= 1 ? 2 : 1;
-    } else {
-      sparkCount = 1;
-    }
-  }
+  // Keep target count fixed at 1 across all stages & rounds
+  const sparkCount = 1;
 
-  let swapCount = 6 + gridIdx * 2 + roundIndex * 3 + Math.min(14, Math.floor((globalStage - 1) / 2));
-  let swapDurationMs = Math.max(
-    145,
-    430 - gridIdx * 34 - roundIndex * 30 - Math.min(75, Math.floor((globalStage - 1) * 1.4))
+  const swapCount =
+    10 + gridIdx * 2 + roundIndex * 4 + Math.min(18, Math.floor((globalStage - 1) / 2));
+  const swapDurationMs = Math.max(
+    230,
+    500 - gridIdx * 24 - roundIndex * 24 - Math.min(70, Math.floor((globalStage - 1) * 1.2))
   );
 
   const totalBoxes = rows * cols;
