@@ -233,7 +233,8 @@ const MatchboxTile: React.FC<MatchboxTileProps> = ({
       ]}
     >
       <Pressable
-        onPress={onPress}
+        onPressIn={onPress}
+        hitSlop={6}
         style={{
           width: cellW,
           height: cellH,
@@ -401,7 +402,7 @@ export const FireLeapScreen: React.FC<Props> = ({ navigation, route }) => {
                 currentMap[boxA] = slotB;
                 currentMap[boxB] = slotA;
                 setBoxSlots([...currentMap]);
-                playSoundEffect('tap', soundEnabled);
+                playSoundEffect('shuffle', soundEnabled);
               }
             }, 180 + stepIdx * (cfg.swapDurationMs + 50));
             timersRef.current.push(tSwap);

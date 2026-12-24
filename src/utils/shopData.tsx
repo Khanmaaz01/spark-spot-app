@@ -5,6 +5,7 @@ import { COLORS } from '../theme';
 import { GameMode } from '../types/puzzle';
 import {
   MatchstickThemeDef,
+  MatchstickThemeId,
   PLAY_PRODUCTS,
   PlayProductDef,
 } from './playBilling';
@@ -15,10 +16,37 @@ export const COSMETIC_STAR_COST = 2500;
 export const THEME_STAR_COST = 3500;
 export const SPARK_PERSON_SKIN_STAR_COST = 3500;
 
+export function getSparkSkinStarCost(themeId: MatchstickThemeId): number {
+  switch (themeId) {
+    case 'classic':
+      return 0;
+    case 'obsidian':
+      return 1500;
+    case 'emerald':
+      return 2000;
+    case 'sunset':
+      return 2500;
+    case 'arctic':
+      return 3000;
+    case 'rose':
+      return 3500;
+    case 'violet':
+      return 4000;
+    case 'gold':
+      return 5000;
+    case 'titanium':
+      return 6000;
+    case 'nova':
+      return 7500;
+    default:
+      return 3500;
+  }
+}
+
 export function getProductStarCost(sku: string): number {
-  if (sku === PLAY_PRODUCTS.HINTS_10.sku) return 7000;
-  if (sku === PLAY_PRODUCTS.HINTS_30.sku) return 18000;
-  if (sku === PLAY_PRODUCTS.HINTS_80.sku) return 40000;
+  if (sku === PLAY_PRODUCTS.HINTS_10.sku) return 700;
+  if (sku === PLAY_PRODUCTS.HINTS_30.sku) return 1800;
+  if (sku === PLAY_PRODUCTS.HINTS_80.sku) return 4000;
   if (sku === PLAY_PRODUCTS.THEME_BUNDLE.sku) return 12000;
   if (sku === PLAY_PRODUCTS.MASTER_PASS.sku) return 25000;
   return 5000;

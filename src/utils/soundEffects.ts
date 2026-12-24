@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import { createAudioPlayer, AudioPlayer } from 'expo-audio';
 
-export type SoundType = 'tap' | 'snap' | 'error' | 'clear' | 'coin' | 'blast' | 'pour' | 'jump';
+export type SoundType = 'tap' | 'snap' | 'error' | 'clear' | 'coin' | 'blast' | 'pour' | 'jump' | 'shuffle';
 
 const SOUND_ASSETS: Record<SoundType, number> = {
   tap: require('../../assets/sounds/tap.wav'),
@@ -12,6 +12,7 @@ const SOUND_ASSETS: Record<SoundType, number> = {
   blast: require('../../assets/sounds/snap.wav'),
   pour: require('../../assets/sounds/pour.wav'),
   jump: require('../../assets/sounds/snap.wav'),
+  shuffle: require('../../assets/sounds/snap.wav'),
 };
 
 const BGM_ASSET = require('../../assets/sounds/bgm.wav') as number;
@@ -78,6 +79,9 @@ function playWebSound(type: SoundType) {
     playTone(260, now, 0.09, 0.18, 'square');
     playTone(140, now + 0.03, 0.12, 0.16, 'sawtooth');
     playTone(620, now + 0.02, 0.08, 0.1, 'triangle');
+  } else if (type === 'shuffle') {
+    playTone(380, now, 0.055, 0.14, 'triangle');
+    playTone(560, now + 0.035, 0.06, 0.12, 'sine');
   } else if (type === 'jump') {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();

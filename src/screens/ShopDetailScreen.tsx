@@ -25,12 +25,12 @@ import {
   GAME_UPGRADES,
   GameCosmeticDef,
   IAP_HINT_PACKS,
-  SPARK_PERSON_SKIN_STAR_COST,
   STAR_HINT_PACKS,
   StarHintPack,
   THEME_STAR_COST,
   ThemeMultiGamePreview,
   getProductStarCost,
+  getSparkSkinStarCost,
 } from '../utils/shopData';
 import { useResponsive } from '../utils/responsive';
 
@@ -486,9 +486,7 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                 const effectiveCost =
                   theme.id === 'classic'
                     ? 0
-                    : remote
-                      ? remote.starCost
-                      : SPARK_PERSON_SKIN_STAR_COST;
+                    : getSparkSkinStarCost(theme.id);
                 const isUnlocked =
                   theme.id === 'classic' || unlockedCosmetics.includes(cosmeticId);
                 const isEquipped = (equippedCosmetics.sparkperson ?? 'classic') === theme.id;
@@ -568,7 +566,7 @@ export const ShopDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             {STAR_HINT_PACKS.map((basePack) => {
               const remote = remoteMap.get(basePack.id);
               if (remote && remote.enabled === false) return null;
-              const pack = remote ? { ...basePack, cost: remote.starCost, title: remote.title || basePack.title } : basePack;
+              const pack = remote ? { ...basePack, title: remote.title || basePack.title } : basePack;
               const isDark = _themeColors.background === '#0E0821';
               return (
               <Pressable

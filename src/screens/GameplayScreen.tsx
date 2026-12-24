@@ -107,7 +107,8 @@ const MatchTileInner: React.FC<MatchTileProps> = ({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPressIn={onPress}
+      hitSlop={6}
       disabled={!cell.rotatable}
       style={({ pressed }) => [
         {

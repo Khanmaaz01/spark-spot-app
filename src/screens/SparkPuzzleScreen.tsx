@@ -297,7 +297,8 @@ const SparkPersonNode: React.FC<SparkPersonNodeProps> = ({
       ]}
     >
       <Pressable
-        onPress={onPress}
+        onPressIn={onPress}
+        hitSlop={6}
         style={{
           width: tileSize,
           height: tileSize,
@@ -472,7 +473,7 @@ export const SparkPuzzleScreen: React.FC<Props> = ({ navigation, route }) => {
                 currentMap[pA] = slotB;
                 currentMap[pB] = slotA;
                 setPersonSlots([...currentMap]);
-                playSoundEffect('tap', soundEnabled);
+                playSoundEffect('shuffle', soundEnabled);
               }
             }, 160 + stepIdx * (cfg.swapDurationMs + 55));
             timersRef.current.push(tSwap);
