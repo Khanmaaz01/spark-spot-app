@@ -41,11 +41,11 @@ const HeartBadge: React.FC<{ isLost: boolean }> = ({ isLost }) => {
   }));
 
   return (
-    <Animated.View style={[styles.heartBadge, isLost && styles.heartBadgeLost, animStyle]}>
+    <Animated.View style={[styles.heartWrap, animStyle]}>
       <Ionicons
         name={isLost ? 'heart-outline' : 'heart'}
-        size={15}
-        color={isLost ? '#C5B6A2' : _themeColors.accentRed}
+        size={17}
+        color={isLost ? _themeColors.lockedText : '#F43F5E'}
       />
     </Animated.View>
   );
@@ -86,7 +86,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
             style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
             accessibilityLabel="Back to stages"
           >
-            <Ionicons name="chevron-back" size={20} color={_themeColors.textPrimary} />
+            <Ionicons name="chevron-back" size={19} color={_themeColors.textPrimary} />
           </Pressable>
         )}
         <View style={styles.leftBlock}>
@@ -94,24 +94,16 @@ export const TopHUD: React.FC<TopHUDProps> = ({
             {t.stage} {stageId}
           </Text>
           <Text style={styles.levelText} numberOfLines={1} adjustsFontSizeToFit>
-            {t.level} {level}
+            LV.{level}
           </Text>
         </View>
       </View>
 
-      {/* Center: Hearts remaining */}
+      {/* Center: Sleek single-row Hearts pill */}
       <View style={styles.centerPill}>
-        <View style={styles.progressHeader}>
-          <Ionicons name="heart" size={12} color={_themeColors.accentRed} />
-          <Text style={styles.progressLabel} numberOfLines={1} adjustsFontSizeToFit>
-            HEARTS {heartsLeft}/{MAX_ATTEMPTS}
-          </Text>
-        </View>
-        <View style={styles.dotsRow}>
-          {Array.from({ length: MAX_ATTEMPTS }).map((_, idx) => (
-            <HeartBadge key={idx} isLost={idx >= heartsLeft} />
-          ))}
-        </View>
+        {Array.from({ length: MAX_ATTEMPTS }).map((_, idx) => (
+          <HeartBadge key={idx} isLost={idx >= heartsLeft} />
+        ))}
       </View>
 
       {/* Right: Audio, Reset & Pause buttons */}
@@ -123,7 +115,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
           accessibilityLabel="Reset stage"
         >
           <Animated.View style={spinStyle}>
-            <Ionicons name="refresh" size={20} color={_themeColors.textPrimary} />
+            <Ionicons name="refresh" size={18} color={_themeColors.textPrimary} />
           </Animated.View>
         </Pressable>
         <Pressable
@@ -131,7 +123,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
           style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
           accessibilityLabel="Pause game"
         >
-          <Ionicons name="pause" size={20} color={_themeColors.textPrimary} />
+          <Ionicons name="pause" size={18} color={_themeColors.textPrimary} />
         </Pressable>
       </View>
     </View>
@@ -146,7 +138,7 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 12,
     paddingTop: 6,
     paddingBottom: 8,
-    gap: 6,
+    gap: 8,
   },
   leftRow: {
     flexDirection: 'row',
@@ -155,79 +147,53 @@ const makeStyles = (COLORS: ThemeColors) => StyleSheet.create({
     flexShrink: 1,
   },
   leftBlock: {
-    minWidth: 54,
+    minWidth: 50,
     flexShrink: 1,
   },
   stageText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '900',
-    color: COLORS.accentRed,
+    color: COLORS.textPrimary,
     letterSpacing: 0.4,
   },
   levelText: {
     fontSize: 10,
     fontWeight: '800',
-    color: COLORS.textPrimary,
+    color: COLORS.textSecondary,
     letterSpacing: 0.6,
     marginTop: 1,
   },
   centerPill: {
-    alignItems: 'center',
-    backgroundColor: COLORS.cardBackground,
-    borderWidth: 1.5,
-    borderBottomWidth: 4,
-    borderColor: COLORS.unlockedBorder,
-    borderRadius: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    flexShrink: 1,
-    elevation: 3,
-  },
-  progressHeader: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginBottom: 4,
-  },
-  progressLabel: {
-    fontSize: 9,
-    fontWeight: '900',
-    color: COLORS.textPrimary,
-    letterSpacing: 0.8,
-  },
-  dotsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  heartBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 7,
-    borderWidth: 1.5,
-    borderColor: '#F5C2BE',
-    backgroundColor: COLORS.tintRed,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
+    backgroundColor: COLORS.cardBackground,
+    borderWidth: 1.5,
+    borderBottomWidth: 3,
+    borderColor: COLORS.unlockedBorder,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    elevation: 3,
   },
-  heartBadgeLost: {
-    backgroundColor: COLORS.tintWarm,
-    borderColor: '#D6CBB8',
+  heartWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rightBlock: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    minWidth: 68,
+    gap: 5,
     justifyContent: 'flex-end',
   },
   iconBtn: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     borderRadius: 11,
     backgroundColor: COLORS.cardBackground,
     borderWidth: 1.5,
-    borderBottomWidth: 4,
+    borderBottomWidth: 3,
     borderColor: COLORS.unlockedBorder,
     alignItems: 'center',
     justifyContent: 'center',
